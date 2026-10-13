@@ -3,6 +3,7 @@ import { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
+import Chat from '../../libs/components/Chat';
 import { Button, Stack, Typography, Tab, Tabs, IconButton, Backdrop, Pagination } from '@mui/material';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
@@ -37,6 +38,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 	const device = useDeviceDetect();
 	const router = useRouter();
+	const [chatOpen, setChatOpen] = useState<boolean>(false);
 	const { query } = router;
 
 	const articleId = query?.id as string;
@@ -255,36 +257,45 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 								<Typography className={'name'}>Community Board Article</Typography>
 							</Stack>
 						</Stack>
-						<Tabs
-							orientation="vertical"
-							aria-label="lab API tabs example"
-							TabIndicatorProps={{
-								style: { display: 'none' },
-							}}
-							onChange={tabChangeHandler}
-							value={articleCategory}
-						>
-							<Tab
-								value={'FREE'}
-								label={'Free Board'}
-								className={`tab-button ${articleCategory === 'FREE' ? 'active' : ''}`}
-							/>
-							<Tab
-								value={'RECOMMEND'}
-								label={'Recommendation'}
-								className={`tab-button ${articleCategory === 'RECOMMEND' ? 'active' : ''}`}
-							/>
-							<Tab
-								value={'NEWS'}
-								label={'News'}
-								className={`tab-button ${articleCategory === 'NEWS' ? 'active' : ''}`}
-							/>
-							<Tab
-								value={'HUMOR'}
-								label={'Humor'}
-								className={`tab-button ${articleCategory === 'HUMOR' ? 'active' : ''}`}
-							/>
-						</Tabs>
+						<Stack>
+							<Tabs
+								orientation="vertical"
+								aria-label="lab API tabs example"
+								TabIndicatorProps={{
+									style: { display: 'none' },
+								}}
+								onChange={tabChangeHandler}
+								value={articleCategory}
+							>
+								<Tab
+									value={'FREE'}
+									label={'Free Board'}
+									className={`tab-button ${articleCategory === 'FREE' ? 'active' : ''}`}
+								/>
+								<Tab
+									value={'RECOMMEND'}
+									label={'Recommendation'}
+									className={`tab-button ${articleCategory === 'RECOMMEND' ? 'active' : ''}`}
+								/>
+								<Tab
+									value={'NEWS'}
+									label={'News'}
+									className={`tab-button ${articleCategory === 'NEWS' ? 'active' : ''}`}
+								/>
+								<Tab
+									value={'HUMOR'}
+									label={'Humor'}
+									className={`tab-button ${articleCategory === 'HUMOR' ? 'active' : ''}`}
+								/>
+							</Tabs>
+							<Button
+								className={'tab-button'}
+								onClick={() => setChatOpen(true)}
+								aria-haspopup={'dialog'}
+							>
+								Open Chatting
+							</Button>
+						</Stack>
 					</Stack>
 					<div className="community-detail-config">
 						<Stack className="title-box">
@@ -523,6 +534,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 					</div>
 				</Stack>
 			</div>
+			<Chat open={chatOpen} onClose={() => setChatOpen(false)} />
 		</div>
 	);
 };

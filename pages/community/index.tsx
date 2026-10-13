@@ -6,6 +6,7 @@ import { Stack, Tab, Typography, Button, Pagination } from '@mui/material';
 import CommunityCard from '../../libs/components/common/CommunityCard';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
+import Chat from '../../libs/components/Chat';
 import { BoardArticle } from '../../libs/types/board-article/board-article';
 import { T } from '../../libs/types/common';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
@@ -26,6 +27,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 const Community: NextPage = ({ initialInput, ...props }: T) => {
 	const device = useDeviceDetect();
 	const router = useRouter();
+	const [chatOpen, setChatOpen] = useState<boolean>(false);
 	const { query } = router;
 	const articleCategory = query?.articleCategory as string;
 	const [searchCommunity, setSearchCommunity] = useState<BoardArticlesInquiry>(initialInput);
@@ -117,35 +119,44 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 								</Stack>
 							</Stack>
 
-							<TabList
-								orientation="vertical"
-								aria-label="lab API tabs example"
-								TabIndicatorProps={{
-									style: { display: 'none' },
-								}}
-								onChange={tabChangeHandler}
-							>
-								<Tab
-									value={'FREE'}
-									label={'Free Board'}
-									className={`tab-button ${searchCommunity.search.articleCategory == 'FREE' ? 'active' : ''}`}
-								/>
-								<Tab
-									value={'RECOMMEND'}
-									label={'Recommendation'}
-									className={`tab-button ${searchCommunity.search.articleCategory == 'RECOMMEND' ? 'active' : ''}`}
-								/>
-								<Tab
-									value={'NEWS'}
-									label={'News'}
-									className={`tab-button ${searchCommunity.search.articleCategory == 'NEWS' ? 'active' : ''}`}
-								/>
-								<Tab
-									value={'HUMOR'}
-									label={'Humor'}
-									className={`tab-button ${searchCommunity.search.articleCategory == 'HUMOR' ? 'active' : ''}`}
-								/>
-							</TabList>
+							<Stack>
+								<TabList
+									orientation="vertical"
+									aria-label="lab API tabs example"
+									TabIndicatorProps={{
+										style: { display: 'none' },
+									}}
+									onChange={tabChangeHandler}
+								>
+									<Tab
+										value={'FREE'}
+										label={'Free Board'}
+										className={`tab-button ${searchCommunity.search.articleCategory == 'FREE' ? 'active' : ''}`}
+									/>
+									<Tab
+										value={'RECOMMEND'}
+										label={'Recommendation'}
+										className={`tab-button ${searchCommunity.search.articleCategory == 'RECOMMEND' ? 'active' : ''}`}
+									/>
+									<Tab
+										value={'NEWS'}
+										label={'News'}
+										className={`tab-button ${searchCommunity.search.articleCategory == 'NEWS' ? 'active' : ''}`}
+									/>
+									<Tab
+										value={'HUMOR'}
+										label={'Humor'}
+										className={`tab-button ${searchCommunity.search.articleCategory == 'HUMOR' ? 'active' : ''}`}
+									/>
+								</TabList>
+								<Button
+									className={'tab-button'}
+									onClick={() => setChatOpen(true)}
+									aria-haspopup={'dialog'}
+								>
+									Open Chatting
+								</Button>
+							</Stack>
 						</Stack>
 						<Stack className="right-config">
 							<Stack className="panel-config">
@@ -255,6 +266,7 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 					</Stack>
 				)}
 			</div>
+			<Chat open={chatOpen} onClose={() => setChatOpen(false)} />
 		</div>
 	);
 };
