@@ -4,6 +4,7 @@ import useDeviceDetect from '../../hooks/useDeviceDetect';
 import Head from 'next/head';
 import Top from '../Top';
 import Footer from '../Footer';
+import ShoppingAssistant from '../ShoppingAssistant';
 import { Stack } from '@mui/material';
 import { getJwtToken, updateUserInfo } from '../../auth';
 import { useReactiveVar } from '@apollo/client';
@@ -131,6 +132,8 @@ const withLayoutBasic = (Component: any) => {
 					<Stack id={'main'}>
 						<Component {...props} />
 					</Stack>
+
+					<ShoppingAssistant />
 
 					<Stack id={'footer'}>
 						<Footer />

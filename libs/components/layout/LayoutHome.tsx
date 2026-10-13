@@ -7,6 +7,7 @@ import { Stack } from '@mui/material';
 import Link from 'next/link';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import HeaderFilter from '../homepage/HeaderFilter';
+import ShoppingAssistant from '../ShoppingAssistant';
 import { userVar } from '../../../apollo/store';
 import { useReactiveVar } from '@apollo/client';
 import { getJwtToken, updateUserInfo } from '../../auth';
@@ -65,6 +66,8 @@ const withLayoutMain = (Component: any) => {
 					<Stack id={'main'}>
 						<Component {...props} />
 					</Stack>
+
+					<ShoppingAssistant />
 
 					<Stack id={'footer'}>
 						<Footer />
