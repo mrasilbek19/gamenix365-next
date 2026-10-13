@@ -1549,3 +1549,25 @@
 		}
 	}
 }
+
+#pc-wrap,
+#mobile-wrap {
+	.home-page.store-home > .video-frame {
+		width: calc(100% - 96px);
+		max-width: 1240px;
+		height: 360px;
+		margin: 0 auto 72px;
+		background: #000;
+	}
+}
+
+@media (max-width: 600px) {
+	#pc-wrap,
+	#mobile-wrap {
+		.home-page.store-home > .video-frame {
+			width: calc(100% - 32px);
+			height: 220px;
+			margin-bottom: 40px;
+		}
+	}
+}
