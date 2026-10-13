@@ -150,6 +150,8 @@ let states,
 	waitForOrder,
 	refetches,
 	failRefetch,
+	evictions,
+	collections,
 	failLogin = false;
 const hooks = {
 	...React,
@@ -190,9 +192,13 @@ Module._load = function (request, parent, ...args) {
 		if (request.includes('sweetAlert')) return { sweetMixinErrorAlert: async () => {} };
 	}
 	if (
-		['libs/components/basket/Basket.tsx', 'pages/orders/index.tsx', 'pages/_app.tsx'].some(
-			(name) => filename === path.join(root, name),
-		)
+		[
+			'libs/components/basket/Basket.tsx',
+			'libs/components/basket/AddToBasket.tsx',
+			'pages/orders/index.tsx',
+			'pages/orders/process.tsx',
+			'pages/_app.tsx',
+		].some((name) => filename === path.join(root, name))
 	) {
 		if (request === 'react') return hooks;
 		if (request === '@mui/material')
@@ -255,6 +261,7 @@ Module._load = function (request, parent, ...args) {
 								resolveOrder = resolve;
 							});
 						if (fail) throw Error('Insufficient product stock');
+						options.update?.({ evict: (value) => evictions.push(value), gc: () => collections++ });
 						return { data: { createOrder: { _id: 'order', orderTotal: 55 } } };
 					},
 					{ loading: false },
@@ -266,6 +273,8 @@ Module._load = function (request, parent, ...args) {
 const auth = require('../libs/auth/index.ts');
 const Basket = require('../libs/components/basket/Basket.tsx').default;
 const Orders = require('../pages/orders/index.tsx').default;
+const OrderProcess = require('../pages/orders/process.tsx').default;
+const AddToBasket = require('../libs/components/basket/AddToBasket.tsx').default;
 const App = require('../pages/_app.tsx').default;
 function token(id) {
 	return (
@@ -284,6 +293,8 @@ function reset(user = { _id: 'buyer', memberStatus: 'ACTIVE', memberAddress: 'Se
 	waitForOrder = false;
 	refetches = 0;
 	failRefetch = false;
+	evictions = [];
+	collections = 0;
 	data.clear();
 	userVar({ ...userVar(), ...user });
 	cart.saveCart([{ product, itemQuantity: 2 }]);
@@ -292,7 +303,7 @@ function render(Component = Basket) {
 	cursor = 0;
 	refCursor = 0;
 	effects = [];
-	return Component({ Component: () => null, pageProps: {} });
+	return Component({ Component: () => null, pageProps: {}, product });
 }
 function nodes(node) {
 	return !node || typeof node !== 'object'
@@ -304,7 +315,7 @@ function text(node) {
 		? String(node)
 		: !node || typeof node !== 'object'
 		? ''
-		: React.Children.toArray(node.props?.children).map(text).join(' ');
+		: React.Children.toArray(node.props?.children).map(text).join('');
 }
 function order(tree, Component) {
 	if (Component === Basket)
@@ -312,14 +323,9 @@ function order(tree, Component) {
 			nodes(tree)
 				.find((node) => node.type === 'Button' && node.props.variant === 'contained')
 				.props.onClick();
-	const address = nodes(tree).find((node) => node.props?.label === 'Delivery address');
-	if (address) {
-		address.props.onChange({ target: { value: 'Seoul' } });
-		tree = render(Orders);
-	}
 	return () =>
 		nodes(tree)
-			.find((node) => node.props?.component === 'form')
+			.find((node) => node.type === 'form')
 			.props.onSubmit({ preventDefault() {} });
 }
 function select(tree, label, value) {
@@ -391,118 +397,190 @@ function select(tree, label, value) {
 		'PASS app restoration, matching cross-tab changes without write-back, owner mismatch and authentication reload/cleanup',
 	);
 
-	for (const Component of [Basket, Orders]) {
-		reset();
-		let tree = render(Component);
-		assert(
-			text(tree)
-				.replace(/\s/g, '')
-				.includes(Component === Basket ? '$55.00' : 'Estimatedtotal:$55.00'),
-		);
-		cart.saveCart([{ product: { ...product, productType: 'CHAIR' }, itemQuantity: 2 }]);
-		assert(text(render(Component)).replace(/\s/g, '').includes('$65.00'));
-		cart.saveCart([{ product, itemQuantity: 4 }]);
-		assert(
-			text(render(Component))
-				.replace(/\s/g, '')
-				.includes(Component === Basket ? 'FREE' : 'Delivery:$0.00'),
-		);
-		reset();
-		tree = render(Component);
-		await order(tree, Component)();
-		assert.deepEqual(requests[0].input, {
-			orderDeliveryType: 'DELIVERY',
-			orderAddress: 'Seoul',
-			orderItems: [{ productId: product._id, itemQuantity: 2 }],
-		});
-		assert.deepEqual(cart.cartVar(), []);
-		assert.equal(saved(), null);
-		assert(Component === Basket ? routes[0] === '/orders' : refetches === 1);
-		reset();
-		select(render(Component), 'Fulfillment', 'PICKUP');
-		await order(render(Component), Component)();
-		assert.equal(requests[0].input.orderDeliveryType, 'PICKUP');
-		assert(!('orderAddress' in requests[0].input));
-		assert.equal(saved(), null);
-		reset();
-		fail = true;
-		await order(render(Component), Component)();
-		assert.equal(cart.cartVar()[0].itemQuantity, 2);
-		assert.equal(saved().items[0].itemQuantity, 2);
-		assert.equal(routes.length, 0);
-		fail = false;
-		await order(render(Component), Component)();
-		assert.equal(saved(), null);
-		reset();
-		waitForOrder = true;
-		tree = render(Component);
-		const pending = order(tree, Component)();
-		cart.addToCart(product);
-		cart.addToCart({ ...product, _id: 'new-product', productName: 'New mouse', productType: 'MOUSE' });
-		resolveOrder();
-		await pending;
-		assert.deepEqual(
-			cart.cartVar().map((item) => [item.product._id, item.itemQuantity]),
-			[
-				[product._id, 1],
-				['new-product', 1],
-			],
-		);
-		assert.deepEqual(saved().items, cart.cartVar());
-		assert.equal(requests[0].input.orderItems[0].itemQuantity, 2);
-		reset();
-		waitForOrder = true;
-		const oldRequest = order(render(Component), Component)();
-		auth.updateUserInfo(token('another-buyer'));
-		cart.addToCart(product);
-		resolveOrder();
-		await oldRequest;
-		assert.equal(saved().memberId, 'another-buyer');
-		assert.equal(saved().items[0].itemQuantity, 1);
-		console.log(
-			'PASS',
-			Component === Basket ? 'header basket' : 'Orders checkout',
-			'inputs, delivery/pickup, failure/retry, successful persistence and pending-request changes/account isolation',
-		);
+	reset();
+	let tree = render();
+	assert(text(tree).includes('Subtotal'));
+	assert(text(tree).includes('$50.00'));
+	assert(!/Fulfillment|Delivery|Estimated total|Payment/.test(text(tree)));
+	assert(!nodes(tree).some((node) => node.props?.label === 'Delivery address'));
+	const beforeNavigation = data.get(key);
+	await order(tree, Basket)();
+	assert.deepEqual(requests, []);
+	assert.deepEqual(routes, ['/orders/process']);
+	assert.equal(data.get(key), beforeNavigation);
+	cart.cartVar([]);
+	cart.restoreCart();
+	assert.equal(cart.cartVar()[0].itemQuantity, 2);
+	assert(text(render(OrderProcess)).includes('Quantity: 2'));
+	assert.equal(requests.length, 0);
+	assert.equal(data.get(key), beforeNavigation);
+	assert(!nodes(render(Orders)).some((node) => node.type === 'form' || node.props?.component === 'form'));
+	assert.equal(data.get(key), beforeNavigation);
+	assert(text(render()).includes('$50.00'));
+
+	for (const [label, quantity] of [
+		['Increase Gaming keyboard quantity', 3],
+		['Decrease Gaming keyboard quantity', 2],
+	]) {
+		nodes(render())
+			.find((node) => node.props?.['aria-label'] === label)
+			.props.onClick();
+		assert.equal(saved().items[0].itemQuantity, quantity);
 	}
-	reset();
-	failRefetch = true;
-	await order(render(Orders), Orders)();
-	assert.equal(saved(), null);
-	assert(text(render(Orders)).includes('Order refresh failed'));
-	reset();
-	select(render(Orders), 'Quantity', '4');
-	assert.equal(saved().items[0].itemQuantity, 4);
-	nodes(render(Orders))
-		.find((node) => node.type === 'Button' && text(node) === 'Remove')
+	nodes(render())
+		.find((node) => node.props?.['aria-label'] === 'Remove Gaming keyboard')
 		.props.onClick();
 	assert.equal(saved(), null);
 	reset();
-	nodes(render(Orders))
-		.find((node) => node.type === 'Button' && text(node) === 'Clear cart')
+	nodes(render())
+		.find((node) => node.props?.['aria-label'] === 'Clear basket')
 		.props.onClick();
 	assert.equal(saved(), null);
-	reset({ _id: '', memberAddress: '' });
-	await order(render(), Basket)();
 	assert.equal(requests.length, 0);
-	assert.equal(cart.cartVar().length, 1);
+	reset();
+	cart.clearCart();
+	assert(!nodes(render()).some((node) => node.type === 'Button' && node.props.variant === 'contained'));
+	assert(text(render(OrderProcess)).includes('Your basket is empty'));
+	assert.equal(requests.length, 0);
+	reset({ _id: '', memberStatus: '', memberAddress: '' });
+	await order(render(), Basket)();
 	assert.equal(routes[0].pathname, '/account/join');
-	reset({ _id: 'buyer', memberStatus: 'BLOCK' });
-	await order(render(), Basket)();
+	assert.equal(routes[0].query.referrer, '/orders/process');
+	assert.equal(saved().items[0].itemQuantity, 2);
 	assert.equal(requests.length, 0);
+	assert(text(render(OrderProcess)).includes('Log in to continue'));
+	reset({ _id: 'buyer', memberStatus: 'BLOCK', memberAddress: '' });
+	await order(render(), Basket)();
+	assert.equal(routes.length, 0);
+	assert.equal(requests.length, 0);
+	assert(text(render()).includes('An active account is required'));
 	reset({ _id: 'buyer', memberStatus: 'ACTIVE', memberAddress: '' });
 	await order(render(), Basket)();
+	assert.equal(routes[0], '/orders/process');
 	assert.equal(requests.length, 0);
+	console.log(
+		'PASS product-only basket, quantity/remove/clear, processing navigation without mutation or storage changes, restoration and login/status gates',
+	);
+
+	reset();
+	assert(text(render(OrderProcess)).includes('$55.00'));
+	assert(text(render(OrderProcess)).includes('Payment integration coming soon'));
+	assert(text(render(OrderProcess)).includes('Online payment is not integrated'));
+	assert(!nodes(render(OrderProcess)).some((node) => node.props?.type === 'password'));
+	cart.saveCart([{ product: { ...product, productType: 'CHAIR' }, itemQuantity: 2 }]);
+	assert(text(render(OrderProcess)).includes('$65.00'));
+	cart.saveCart([{ product, itemQuantity: 4 }]);
+	assert(text(render(OrderProcess)).includes('FREE'));
+	assert(text(render(OrderProcess)).includes('$100.00'));
+	reset();
+	select(render(OrderProcess), 'Fulfillment', 'PICKUP');
+	assert(!nodes(render(OrderProcess)).some((node) => node.props?.label === 'Delivery address'));
+	assert(text(render(OrderProcess)).includes('$50.00'));
+	await order(render(OrderProcess), OrderProcess)();
+	assert.deepEqual(requests[0].input, {
+		orderDeliveryType: 'PICKUP',
+		orderItems: [{ productId: product._id, itemQuantity: 2 }],
+	});
+	assert.equal(saved(), null);
+	assert.deepEqual(routes, ['/orders']);
+
+	reset();
+	select(render(OrderProcess), 'Delivery address', '   Seoul delivery address   ');
+	await order(render(OrderProcess), OrderProcess)();
+	assert.deepEqual(requests[0].input, {
+		orderDeliveryType: 'DELIVERY',
+		orderAddress: 'Seoul delivery address',
+		orderItems: [{ productId: product._id, itemQuantity: 2 }],
+	});
+	assert.deepEqual(cart.cartVar(), []);
+	assert.equal(saved(), null);
+	assert.deepEqual(routes, ['/orders']);
+	assert.deepEqual(evictions, [{ id: 'ROOT_QUERY', fieldName: 'getMyOrders' }]);
+	assert.equal(collections, 1);
+	reset();
+	select(render(OrderProcess), 'Delivery address', '   ');
+	tree = render(OrderProcess);
+	assert(nodes(tree).find((node) => node.props?.type === 'submit').props.disabled);
+	await order(tree, OrderProcess)();
+	assert.equal(requests.length, 0);
+	assert(text(render(OrderProcess)).includes('Enter your delivery address'));
+	assert.equal(saved().items[0].itemQuantity, 2);
+	reset({ _id: 'buyer', memberStatus: 'BLOCK', memberAddress: 'Seoul' });
+	await order(render(OrderProcess), OrderProcess)();
+	assert.equal(requests.length, 0);
+	assert.equal(saved().items[0].itemQuantity, 2);
+
+	reset();
+	fail = true;
+	await order(render(OrderProcess), OrderProcess)();
+	assert.equal(cart.cartVar()[0].itemQuantity, 2);
+	assert.equal(saved().items[0].itemQuantity, 2);
+	assert(text(render(OrderProcess)).includes('Insufficient product stock'));
+	assert.equal(routes.length, 0);
+	assert.deepEqual(evictions, []);
+	cart.cartVar([]);
+	cart.restoreCart();
+	fail = false;
+	await order(render(OrderProcess), OrderProcess)();
+	assert.equal(saved(), null);
 	reset();
 	waitForOrder = true;
-	const tree = render(),
-		pending = order(tree, Basket)();
-	await order(tree, Basket)();
+	tree = render(OrderProcess);
+	const pending = order(tree, OrderProcess)();
+	await order(tree, OrderProcess)();
 	assert.equal(requests.length, 1);
+	cart.addToCart(product);
+	cart.addToCart({ ...product, _id: 'new-product', productName: 'New mouse', productType: 'MOUSE' });
 	resolveOrder();
 	await pending;
+	assert.deepEqual(
+		cart.cartVar().map((item) => [item.product._id, item.itemQuantity]),
+		[
+			[product._id, 1],
+			['new-product', 1],
+		],
+	);
+	assert.deepEqual(saved().items, cart.cartVar());
+	assert.equal(requests[0].input.orderItems[0].itemQuantity, 2);
+	reset();
+	waitForOrder = true;
+	const oldRequest = order(render(OrderProcess), OrderProcess)();
+	auth.updateUserInfo(token('another-buyer'));
+	cart.addToCart(product);
+	resolveOrder();
+	await oldRequest;
+	assert.equal(saved().memberId, 'another-buyer');
+	assert.equal(saved().items[0].itemQuantity, 1);
+	assert.equal(routes.length, 0);
 	console.log(
-		'PASS Orders quantity/remove/clear, post-order refetch failure, header login/address/status gates and duplicate-order guard',
+		'PASS processing shipping estimates, fulfillment/address validation, payment placeholder, final mutation, failure/retry, purchased-only clearing, duplicate guard and pending account isolation',
+	);
+
+	reset();
+	nodes(render(AddToBasket))
+		.find((node) => node.type === 'Button')
+		.props.onClick();
+	assert.equal(saved().items[0].itemQuantity, 3);
+	assert(!nodes(render(AddToBasket)).some((node) => node.type === 'Alert'));
+	cart.saveCart([{ product: { ...product, _id: 'other', memberId: 'other-shop' }, itemQuantity: 1 }]);
+	nodes(render(AddToBasket))
+		.find((node) => node.type === 'Button')
+		.props.onClick();
+	assert(text(render(AddToBasket)).includes('You can only order products from one shop'));
+	assert.equal(nodes(render(AddToBasket)).find((node) => node.type === 'Alert').props.severity, 'error');
+	cart.clearCart();
+	nodes(render(AddToBasket))
+		.find((node) => node.type === 'Button')
+		.props.onClick();
+	assert(!nodes(render(AddToBasket)).some((node) => node.type === 'Alert'));
+	cart.saveCart([{ product, itemQuantity: product.productLeftCount }]);
+	nodes(render(AddToBasket))
+		.find((node) => node.type === 'Button')
+		.props.onClick();
+	assert(text(render(AddToBasket)).includes('Not enough product stock'));
+	assert.equal(saved().items[0].itemQuantity, product.productLeftCount);
+	console.log(
+		'PASS Add to basket remains silent on success, updates count/persistence, retains single-shop and stock errors',
 	);
 })().catch((error) => {
 	console.error(error);
