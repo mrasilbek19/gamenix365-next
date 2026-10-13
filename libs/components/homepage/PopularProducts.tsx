@@ -1,17 +1,15 @@
 import React, { useState } from 'react';
-import { Stack, Box } from '@mui/material';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Autoplay, Navigation, Pagination } from 'swiper';
-import WestIcon from '@mui/icons-material/West';
-import EastIcon from '@mui/icons-material/East';
-import PopularProductCard from './PopularProductCard';
+import { Alert, Stack, Box, Typography } from '@mui/material';
+import ProductCard from '../product/ProductCard';
 import { Product } from '../../types/product/product';
 import Link from 'next/link';
 import { ProductsInquiry } from '../../types/product/product';
-import { useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client';
 import { GET_PRODUCTS } from '../../../apollo/user/query';
 import { T } from '../../types/common';
+import { Message } from '../../enums/common.enum';
+import { LIKE_TARGET_PRODUCT } from '../../../apollo/user/mutation';
+import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../sweetAlert';
 
 interface PopularProductsProps {
 	initialInput: ProductsInquiry;
@@ -19,17 +17,17 @@ interface PopularProductsProps {
 
 const PopularProducts = (props: PopularProductsProps) => {
 	const { initialInput } = props;
-	const device = useDeviceDetect();
 	const [popularProducts, setPopularProducts] = useState<Product[]>([]);
 
 	/** APOLLO REQUESTS **/
+	const [likeTargetProduct] = useMutation(LIKE_TARGET_PRODUCT);
 	const {
 		loading: getProductsLoading,
 		data: getProductsData,
 		error: getProductsError,
 		refetch: getProductsRefetch,
 	} = useQuery(GET_PRODUCTS, {
-		fetchPolicy: "cache-and-network",
+		fetchPolicy: 'cache-and-network',
 		variables: { input: initialInput },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
@@ -37,97 +35,60 @@ const PopularProducts = (props: PopularProductsProps) => {
 		},
 	});
 	/** HANDLERS **/
+	const likeProductHandler = async (user: T, id: string) => {
+		try {
+			if (!id) return;
+			if (!user._id) throw new Error(Message.NOT_AUTHENTICATED);
 
-	if (!popularProducts) return null;
+			await likeTargetProduct({
+				variables: { input: id },
+			});
+			await getProductsRefetch({ input: initialInput });
 
-	if (device === 'mobile') {
-		return (
-			<Stack className={'popular-products'}>
-				<Stack className={'container'}>
-					<Stack className={'info-box'}>
-						<Box component={'div'} className={'left'}>
-							<span className={'section-label'}>MOST EXPLORED</span>
-							<span>Popular products</span>
-						</Box>
-						<Link href={'/product'} className={'view-all'}>View All Products →</Link>
-					</Stack>
-					<Stack className={'card-box'}>
-						<Swiper
-							className={'popular-product-swiper'}
-							slidesPerView={'auto'}
-							centeredSlides={true}
-							spaceBetween={25}
-							modules={[Autoplay]}
-						>
-							{popularProducts.map((product: Product) => {
-								return (
-									<SwiperSlide key={product._id} className={'popular-product-slide'}>
-										<PopularProductCard product={product} />
-									</SwiperSlide>
-								);
-							})}
-						</Swiper>
-					</Stack>
+			await sweetTopSmallSuccessAlert('success', 800);
+		} catch (err: any) {
+			console.log('ERROR, likeProductHandler:', err.message);
+			sweetMixinErrorAlert(err.message).then();
+		}
+	};
+
+	return (
+		<Stack className={'popular-products'}>
+			<Stack className={'container'}>
+				<Stack className={'info-box'}>
+					<Box component={'div'} className={'left'}>
+						<span className={'section-label'}>THE COMMUNITY'S MOST EXPLORED</span>
+						<h2>Popular Products</h2>
+						<p>Gaming essentials, ranked by real product views.</p>
+					</Box>
+					<Link href={'/product'} className={'view-all'}>
+						View All Products →
+					</Link>
+				</Stack>
+				<Stack className={'popular-grid'}>
+					{getProductsLoading && popularProducts.length === 0 ? (
+						<Typography role={'status'}>Loading products...</Typography>
+					) : getProductsError ? (
+						<Alert severity={'error'}>{getProductsError.message}</Alert>
+					) : popularProducts.length === 0 ? (
+						<Typography>No products available yet.</Typography>
+					) : (
+						popularProducts.map((product: Product) => {
+							return (
+								<ProductCard key={product._id} product={product} likeProductHandler={likeProductHandler} productPage />
+							);
+						})
+					)}
 				</Stack>
 			</Stack>
-		);
-	} else {
-		return (
-			<Stack className={'popular-products'}>
-				<Stack className={'container'}>
-					<Stack className={'info-box'}>
-						<Box component={'div'} className={'left'}>
-							<span className={'section-label'}>MOST EXPLORED</span>
-							<span>Popular products</span>
-							<p>Popularity is based on views</p>
-						</Box>
-						<Box component={'div'} className={'right'}>
-							<div className={'more-box'}>
-								<Link href={'/product'}>
-									<span>View All Products</span>
-								</Link>
-								<img src="/img/icons/rightup.svg" alt="" />
-							</div>
-						</Box>
-					</Stack>
-					<Stack className={'card-box'}>
-						<Swiper
-							className={'popular-product-swiper'}
-							slidesPerView={'auto'}
-							spaceBetween={25}
-							modules={[Autoplay, Navigation, Pagination]}
-							navigation={{
-								nextEl: '.swiper-popular-next',
-								prevEl: '.swiper-popular-prev',
-							}}
-							pagination={{
-								el: '.swiper-popular-pagination',
-							}}
-						>
-							{popularProducts.map((product: Product) => {
-								return (
-									<SwiperSlide key={product._id} className={'popular-product-slide'}>
-										<PopularProductCard product={product} />
-									</SwiperSlide>
-								);
-							})}
-						</Swiper>
-					</Stack>
-					<Stack className={'pagination-box'}>
-						<WestIcon className={'swiper-popular-prev'} />
-						<div className={'swiper-popular-pagination'}></div>
-						<EastIcon className={'swiper-popular-next'} />
-					</Stack>
-				</Stack>
-			</Stack>
-		);
-	}
+		</Stack>
+	);
 };
 
 PopularProducts.defaultProps = {
 	initialInput: {
 		page: 1,
-		limit: 7,
+		limit: 4,
 		sort: 'productViews',
 		direction: 'DESC',
 		search: {},

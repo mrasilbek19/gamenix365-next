@@ -1,9 +1,7 @@
 import { NextPage } from 'next';
-import useDeviceDetect from '../libs/hooks/useDeviceDetect';
 import withLayoutMain from '../libs/components/layout/LayoutHome';
-import CommunityBoards from '../libs/components/homepage/CommunityBoards';
 import PopularProducts from '../libs/components/homepage/PopularProducts';
-import TopShops from '../libs/components/homepage/TopShops';
+import ShopByCategory from '../libs/components/homepage/ShopByCategory';
 import Events from '../libs/components/homepage/Events';
 import TopProducts from '../libs/components/homepage/TopProducts';
 import { Stack } from '@mui/material';
@@ -17,29 +15,15 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const Home: NextPage = () => {
-	const device = useDeviceDetect();
-
-	if (device === 'mobile') {
-		return (
-			<Stack className={'home-page'}>
-				<PopularProducts />
-				<Advertisement />
-				<TopProducts />
-				<TopShops />
-			</Stack>
-		);
-	} else {
-		return (
-			<Stack className={'home-page'}>
-				<PopularProducts />
-				<Advertisement />
-				<TopProducts />
-				<TopShops />
-				<Events />
-				<CommunityBoards />
-			</Stack>
-		);
-	}
+	return (
+		<Stack className={'home-page store-home'}>
+			<PopularProducts />
+			<Advertisement />
+			<TopProducts />
+			<ShopByCategory />
+			<Events />
+		</Stack>
+	);
 };
 
 export default withLayoutMain(Home);
