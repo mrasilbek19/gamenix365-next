@@ -1,75 +1,63 @@
 import React from 'react';
-import { Stack, Box } from '@mui/material';
+import { Alert, Stack, Box, Typography } from '@mui/material';
+import Link from 'next/link';
+import { useQuery } from '@apollo/client';
+import { GET_EVENTS } from '../../../apollo/user/query';
+import { GamingEvent } from '../../types/event/event';
+import { EventStatus, EventType } from '../../enums/event.enum';
+import { imageUrl } from '../../uploads';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 
-interface EventData {
-	eventTitle: string;
-	city: string;
-	description: string;
-	imageSrc: string;
-}
-const eventsData: EventData[] = [
-	{
-		eventTitle: 'Paradise City Theme Park',
-		city: 'Incheon',
-		description:
-			'Experience magic and wonder in Incheon with a visit to the night-themed indoor theme park Wonderbox at Paradise City!',
-		imageSrc: '/img/events/INCHEON.webp',
-	},
-	{
-		eventTitle: 'Taebaeksan Snow Festival',
-		city: 'Seoul',
-		description: 'If you have the opportunity to travel to South Korea, do not miss the Taebaeksan Snow Festival!',
-		imageSrc: '/img/events/SEOUL.webp',
-	},
-	{
-		eventTitle: 'Suseong Lake Event',
-		city: 'Daegu',
-		description: 'The Suseong Lake Festival is a culture and arts festival held alongside Suseongmot Lake!',
-		imageSrc: '/img/events/DAEGU.webp',
-	},
-	{
-		eventTitle: 'Sand Festival',
-		city: 'Busan',
-		description:
-			'Haeundae Sand Festival, the nation’s largest eco-friendly exhibition on sand, is held at Haeundae Beach!',
-		imageSrc: '/img/events/BUSAN.webp',
-	},
-];
-
-const EventCard = ({ event }: { event: EventData }) => {
-	const device = useDeviceDetect();
-
-	if (device === 'mobile') {
-		return <div>EVENT CARD</div>;
-	} else {
-		return (
-			<Stack
-				className="event-card"
-				style={{
-					backgroundImage: `url(${event?.imageSrc})`,
-					backgroundSize: 'cover',
-					backgroundPosition: 'center',
-					backgroundRepeat: 'no-repeat',
-				}}
-			>
-				<Box component={'div'} className={'info'}>
-					<strong>{event?.city}</strong>
-					<span>{event?.eventTitle}</span>
-				</Box>
-				<Box component={'div'} className={'more'}>
-					<span>{event?.description}</span>
-				</Box>
-			</Stack>
-		);
-	}
+const EventCard = ({ event }: { event: GamingEvent }) => {
+	return (
+		<Stack
+			component={Link}
+			href={{ pathname: '/events/detail', query: { id: event._id } }}
+			className="event-card"
+			sx={{ whiteSpace: 'normal' }}
+			style={{
+				backgroundImage: `url(${imageUrl(event.eventImage)})`,
+				backgroundSize: 'cover',
+				backgroundPosition: 'center',
+				backgroundRepeat: 'no-repeat',
+			}}
+		>
+			<Box component={'div'} className={'info'}>
+				<strong>{event.eventType === EventType.TOURNAMENT ? 'Tournament' : 'Giveaway'}</strong>
+				<span>{event.eventTitle}</span>
+				<span>
+					<time dateTime={event.eventDate}>
+						{new Date(event.eventDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+					</time>
+				</span>
+			</Box>
+			<Box component={'div'} className={'more'}>
+				<span>{event.eventDesc}</span>
+			</Box>
+		</Stack>
+	);
 };
 
 const Events = () => {
 	const device = useDeviceDetect();
 
+	/** APOLLO REQUESTS **/
+	const { data, loading, error } = useQuery(GET_EVENTS, {
+		variables: {
+			input: {
+				page: 1,
+				limit: 4,
+				sort: 'eventDate',
+				direction: 'ASC',
+				search: { eventStatus: EventStatus.PROCESS },
+			},
+		},
+		fetchPolicy: 'network-only',
+	});
+	const events: GamingEvent[] = data?.getEvents?.list ?? [];
+
 	if (device === 'mobile') {
-		return <div>EVENT CARD</div>;
+		return null;
 	} else {
 		return (
 			<Stack className={'events'}>
@@ -79,11 +67,25 @@ const Events = () => {
 							<span className={'white'}>Events</span>
 							<p className={'white'}>Events waiting your attention!</p>
 						</Box>
+						<Box component={'div'} className={'right'}>
+							<Link href={'/events'} className={'more-box'}>
+								<span>View All Events</span>
+								<img src="/img/icons/rightup.svg" alt="" />
+							</Link>
+						</Box>
 					</Stack>
 					<Stack className={'card-wrapper'}>
-						{eventsData.map((event: EventData) => {
-							return <EventCard event={event} key={event?.eventTitle} />;
-						})}
+						{loading ? (
+							<Typography role="status">Loading events...</Typography>
+						) : error ? (
+							<Alert severity="error">{error.message}</Alert>
+						) : events.length === 0 ? (
+							<Typography>No public events available yet.</Typography>
+						) : (
+							events.map((event: GamingEvent) => {
+								return <EventCard event={event} key={event._id} />;
+							})
+						)}
 					</Stack>
 				</Stack>
 			</Stack>
