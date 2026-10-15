@@ -314,3 +314,33 @@
 		font-size: 20px;
 	}
 }
+
+#orders-page .order-progress {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	padding: 16px 0;
+	margin: 0;
+	list-style: none;
+	li {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-width: 0;
+		color: var(--color-muted, #62666b);
+		font-size: 11px;
+		line-height: 1.4;
+		border-top: 2px solid var(--color-border, #dfe2e6);
+		padding-top: 8px;
+	}
+	li span {
+		flex-shrink: 0;
+	}
+	li.reached {
+		border-color: #00b8ee;
+	}
+	li[aria-current='step'] {
+		color: var(--color-text, #202124);
+		font-weight: 600;
+	}
+}

@@ -87,5 +87,9 @@
   "Browse events": "이벤트 둘러보기",
   "No posts yet.": "아직 게시글이 없습니다.",
   "Share your gaming setup or join a conversation.": "게임 환경을 공유하거나 대화에 참여하세요.",
-  "Write a post": "글 작성"
+  "Write a post": "글 작성",
+  "Awaiting Confirmation": "확인 대기",
+  "In Progress": "진행 중",
+  "Completed": "완료",
+  "Order progress": "주문 진행 상태"
 }

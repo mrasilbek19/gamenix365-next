@@ -1,4 +1,5 @@
 import EmptyState from '../../libs/components/common/EmptyState';
+import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
 import { NextPage } from 'next';
 import Link from 'next/link';
@@ -23,12 +24,13 @@ export const getStaticProps = async ({ locale }: any) => ({
 const Orders: NextPage = () => {
 	const user = useReactiveVar(userVar);
 	const client = useApolloClient();
+	const { t } = useTranslation('common');
 	const [page, setPage] = useState(1);
 	const [status, setStatus] = useState(OrderStatus.PAUSE);
 	const [message, setMessage] = useState('');
 	const tabs = [
-		{ value: OrderStatus.PAUSE, label: 'Awaiting confirmation' },
-		{ value: OrderStatus.PROCESS, label: 'In progress' },
+		{ value: OrderStatus.PAUSE, label: 'Awaiting Confirmation' },
+		{ value: OrderStatus.PROCESS, label: 'In Progress' },
 		{ value: OrderStatus.FINISHED, label: 'Completed' },
 	];
 
@@ -80,7 +82,7 @@ const Orders: NextPage = () => {
 					<div className={'order-tabs'} role="tablist" aria-label="Order status">
 						{tabs.map(tab => (
 							<button key={tab.value} role="tab" aria-selected={status === tab.value} className={status === tab.value ? 'active' : ''} onClick={() => changeStatusHandler(tab.value)}>
-								{tab.label}
+								{t(tab.label)}
 							</button>
 						))}
 					</div>
@@ -91,9 +93,14 @@ const Orders: NextPage = () => {
 						<div className={'order-card'} key={order._id}>
 							<div className={'order-summary'}>
 								<div><Typography className={'eyebrow'}>ORDER #{order._id.slice(-8).toUpperCase()}</Typography><Typography variant="body2">{new Date(order.createdAt).toLocaleDateString('en-US')}</Typography></div>
-								<span className={`order-status ${order.orderStatus.toLowerCase()}`}>{tabs.find(tab => tab.value === order.orderStatus)?.label}</span>
+								<span className={`order-status ${order.orderStatus.toLowerCase()}`}>{t(tabs.find(tab => tab.value === order.orderStatus)?.label ?? order.orderStatus)}</span>
 							</div>
-							<div className={'order-products'}>
+							<ol className="order-progress" aria-label={t('Order progress')}>
+									{tabs.map((stage, index) => <li key={stage.value} aria-current={stage.value === order.orderStatus ? 'step' : undefined} className={index <= tabs.findIndex(item => item.value === order.orderStatus) ? 'reached' : ''}>
+										<span aria-hidden="true">{index + 1}</span>{t(stage.label)}
+									</li>)}
+								</ol>
+								<div className={'order-products'}>
 								{order.orderItems?.map(item => {
 									const product = order.productData?.find(product => product._id === item.productId);
 									return (
