@@ -223,7 +223,8 @@ Module._load = function (request, parent, ...args) {
 		if (request === 'next/link') return { __esModule: true, default: 'Link' };
 		if (request === 'next/router')
 			return { useRouter: () => ({ asPath: '/product', push: async (target) => routes.push(target) }) };
-		if (request === 'next-i18next') return { appWithTranslation: (Component) => Component };
+		if (request === 'next-i18next')
+			return { appWithTranslation: (Component) => Component, useTranslation: () => ({ t: (key) => key }) };
 		if (request === 'next-i18next/serverSideTranslations') return { serverSideTranslations: async () => ({}) };
 		if (request.includes('layout/LayoutBasic')) return { __esModule: true, default: (Component) => Component };
 		if (request.includes('useBasket'))
