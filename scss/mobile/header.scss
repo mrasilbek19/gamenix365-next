@@ -44,3 +44,30 @@
 		}
 	}
 }
+
+#mobile-wrap #top {
+	.mobile-actions {
+		gap: 6px;
+
+		svg {
+			width: 20px;
+			height: 20px;
+		}
+	}
+
+	.top {
+		gap: 20px;
+		scroll-padding-inline: 16px;
+		overscroll-behavior-x: contain;
+
+		a {
+			min-height: 30px;
+			line-height: 24px;
+			transition: color 180ms ease;
+
+			&:hover {
+				color: #00b8ee;
+			}
+		}
+	}
+}

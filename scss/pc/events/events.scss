@@ -364,3 +364,34 @@
 		}
 	}
 }
+
+.public-layout #main .event-board-public {
+	max-width: 1240px;
+	padding-top: 32px;
+
+	.event-card {
+		border-radius: 6px;
+		animation: none;
+		box-shadow: none;
+	}
+
+	.event-title {
+		font-size: 20px;
+		font-weight: 600;
+		line-height: 1.4;
+	}
+
+	.event-type,
+	.event-game {
+		font-size: 12px;
+	}
+
+	.event-card-body {
+		padding: 24px;
+	}
+
+	.event-list-message,
+	.event-empty-state {
+		border-radius: 6px;
+	}
+}

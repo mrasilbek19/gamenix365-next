@@ -576,3 +576,65 @@
 		}
 	}
 }
+
+#pc-wrap,
+#mobile-wrap {
+	#my-page .container .my-page .back-frame {
+		gap: 28px;
+
+		.left-config {
+			border-radius: 6px;
+			background: var(--color-surface-soft, #f4f5f6);
+
+			.sections .section .sub-section li,
+			.sections .section .sub-section li.focus {
+				border-radius: 4px;
+			}
+		}
+
+		.main-config {
+			min-width: 0;
+
+			.main-title {
+				font-size: 26px;
+				font-weight: 600;
+				line-height: 1.3;
+			}
+
+			.list-config {
+				grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+			}
+		}
+	}
+
+	#my-page.shop-account .shop-nav li {
+		a,
+		button {
+			color: var(--color-text, #202124);
+
+			&:hover {
+				background: var(--color-accent-soft, #dff6fc);
+			}
+		}
+
+		&.focus a {
+			color: var(--color-accent-text, #007e9e);
+		}
+	}
+}
+
+html[data-theme='dark'] {
+	#pc-wrap,
+	#mobile-wrap {
+		#my-page .left-config {
+			.user-phone img,
+			.sub-section li:not(.focus) img {
+				filter: brightness(0) invert(1);
+			}
+
+			.sub-section li:not(.focus) svg {
+				fill: var(--color-text, #edf2f5);
+			}
+		}
+	}
+}

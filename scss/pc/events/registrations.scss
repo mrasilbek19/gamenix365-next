@@ -24,3 +24,21 @@
 		padding: 32px 16px;
 	}
 }
+
+.public-layout #main .event-registrations {
+	> h4 {
+		font-size: clamp(26px, 3vw, 34px);
+		font-weight: 600;
+	}
+
+	> .MuiCard-root {
+		border-radius: 6px;
+		background: var(--color-paper, #fff);
+		box-shadow: none;
+
+		p {
+			font-size: 13px;
+			line-height: 1.6;
+		}
+	}
+}

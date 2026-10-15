@@ -22,3 +22,30 @@
 		}
 	}
 }
+
+.basket-content > [role='dialog'] {
+	padding: 20px;
+	background: var(--color-paper, #fff);
+
+	> .MuiStack-root:first-child .MuiTypography-root {
+		font-size: 20px;
+		font-weight: 600;
+	}
+
+	.MuiButton-contained {
+		min-height: 40px;
+		padding: 10px 16px;
+		border-radius: 4px;
+		box-shadow: none;
+	}
+
+	a {
+		font-size: 13px;
+		line-height: 1.5;
+	}
+
+	img {
+		object-fit: contain !important;
+		background: var(--color-surface-soft, #f4f5f6);
+	}
+}

@@ -346,3 +346,41 @@
 		}
 	}
 }
+
+#pc-wrap,
+#mobile-wrap {
+	#top {
+		a:focus-visible,
+		button:focus-visible {
+			outline: 2px solid #00b8ee;
+			outline-offset: 3px;
+		}
+
+		.navbar-main {
+			.router-box {
+				gap: 20px;
+
+				a {
+					line-height: 20px;
+					transition: color 180ms ease;
+				}
+			}
+
+			.user-box {
+				gap: 12px;
+
+				.MuiIconButton-root svg,
+				.join-box svg {
+					font-size: 20px;
+				}
+			}
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#pc-wrap #top a,
+	#mobile-wrap #top a {
+		transition: none;
+	}
+}

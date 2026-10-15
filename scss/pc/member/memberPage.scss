@@ -284,3 +284,23 @@
 		}
 	}
 }
+
+#pc-wrap,
+#mobile-wrap {
+	#member-page .container .member-page .back-frame {
+		gap: 28px;
+
+		.left-config {
+			border-radius: 6px;
+			background: var(--color-surface-soft, #f4f5f6);
+
+			.sections .section .sub-section li {
+				border-radius: 4px;
+			}
+		}
+
+		.main-config .list-config {
+			grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+		}
+	}
+}

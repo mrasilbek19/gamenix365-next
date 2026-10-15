@@ -881,3 +881,75 @@
 		}
 	}
 }
+
+#pc-wrap,
+#mobile-wrap {
+	#product-detail-page .product-detail-config {
+		gap: 32px;
+
+		.product-info-config {
+			.info .left-box .title-main {
+				font-size: clamp(26px, 3vw, 36px);
+				font-weight: 600;
+				line-height: 1.25;
+				overflow-wrap: anywhere;
+			}
+
+			.images .main-image {
+				overflow: hidden;
+				background: var(--color-surface-soft, #f4f5f6);
+				border-radius: 6px;
+
+				img {
+					padding: 20px;
+					border-radius: 0;
+				}
+			}
+
+			.images .sub-img-box {
+				overflow: hidden;
+				border-radius: 4px;
+				background: var(--color-surface-soft, #f4f5f6);
+
+				img {
+					object-fit: contain;
+				}
+			}
+		}
+
+		> .MuiStack-root:nth-child(2) {
+			align-items: flex-start;
+			padding: 20px;
+			border: 1px solid var(--color-border, #dfe2e6);
+			border-radius: 6px;
+			background: var(--color-surface-soft, #f4f5f6);
+		}
+
+		.product-desc-config {
+			.left-config {
+				.prop-desc-config .bottom .info-box {
+					gap: 24px;
+				}
+
+				.prop-desc-config .bottom .left .data {
+					font-size: 24px;
+					font-weight: 700;
+					color: var(--color-text, #202124);
+				}
+
+				.reviews-config,
+				.leave-review-config {
+					border-radius: 6px;
+					box-shadow: none;
+					background: var(--color-surface-soft, #f4f5f6);
+				}
+			}
+
+			.right-config {
+				padding: 24px;
+				border-radius: 6px;
+				background: var(--color-surface-soft, #f4f5f6);
+			}
+		}
+	}
+}

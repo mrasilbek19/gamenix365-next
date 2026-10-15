@@ -260,3 +260,57 @@
 		font-weight: 800;
 	}
 }
+
+#orders-page {
+	max-width: 1240px;
+	padding-top: 40px;
+
+	.orders-heading h4 {
+		font-size: clamp(26px, 3vw, 34px);
+		font-weight: 600;
+	}
+
+	.order-card,
+	.order-account {
+		border-radius: 6px;
+		background: var(--color-paper, #fff);
+		box-shadow: none;
+	}
+
+	.order-summary {
+		flex-wrap: wrap;
+		background: transparent;
+	}
+
+	.order-product img {
+		object-fit: contain;
+		background: var(--color-surface-soft, #f4f5f6);
+	}
+
+	.order-tabs {
+		overflow-x: auto;
+
+		button {
+			min-width: 100px;
+			font-size: 12px;
+		}
+	}
+}
+
+#order-process-page {
+	max-width: 1240px;
+
+	.checkout-section {
+		border-radius: 6px;
+		box-shadow: none;
+	}
+
+	.checkout-product img {
+		object-fit: contain;
+		background: var(--color-surface-soft, #f4f5f6);
+	}
+
+	.checkout-total {
+		font-size: 20px;
+	}
+}

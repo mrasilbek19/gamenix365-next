@@ -263,3 +263,28 @@
     }
   }
 }
+
+#pc-wrap,
+#mobile-wrap {
+	.join-page .container .main {
+		border: 1px solid var(--color-border, #dfe2e6);
+		border-radius: 6px;
+		background: var(--color-paper, #fff);
+
+		.left {
+			min-width: 0;
+
+			.input-wrap .input-box input {
+				border-radius: 6px;
+				background: var(--color-surface-soft, #f4f5f6);
+				color: var(--color-text, #202124);
+			}
+
+			.register button {
+				min-height: 44px;
+				border-radius: 4px;
+				box-shadow: none;
+			}
+		}
+	}
+}

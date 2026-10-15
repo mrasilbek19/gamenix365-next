@@ -519,3 +519,42 @@
 	background: var(--color-surface, #eceeef);
 	color: var(--color-text, #202124);
 }
+
+#pc-wrap.public-layout,
+#mobile-wrap.public-layout {
+	&.basic-layout,
+	&.full-layout {
+		.container {
+			max-width: 1240px;
+		}
+	}
+
+	.header-basic {
+		padding: 40px 0 32px;
+		background: var(--color-surface-soft, #f4f5f6);
+
+		strong {
+			font-size: clamp(28px, 3vw, 38px);
+			font-weight: 600;
+			letter-spacing: -0.7px;
+			line-height: 1.2;
+			text-transform: none;
+		}
+
+		span {
+			font-size: 13px;
+		}
+	}
+}
+
+@media (min-width: 701px) and (max-width: 1000px) {
+	#pc-wrap.public-layout,
+	#mobile-wrap.public-layout {
+		&.basic-layout,
+		&.full-layout {
+			.container {
+				width: calc(100% - 48px);
+			}
+		}
+	}
+}

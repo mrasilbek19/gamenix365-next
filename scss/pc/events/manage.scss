@@ -166,3 +166,29 @@
 		}
 	}
 }
+
+.public-layout #main .event-management-page,
+#pc-wrap.admin #bunker .admin-events-page {
+	.event-board > h4 {
+		font-size: clamp(26px, 3vw, 34px);
+		font-weight: 600;
+	}
+
+	.event-board form,
+	.event-list-toolbar,
+	.event-card {
+		border-radius: 6px;
+		box-shadow: none;
+	}
+
+	.event-board form {
+		border-top-width: 1px;
+		background: var(--color-surface-soft, #f4f5f6);
+	}
+
+	.event-card .event-image {
+		height: auto;
+		aspect-ratio: 16 / 9;
+		border-radius: 4px;
+	}
+}

@@ -16,3 +16,48 @@
 		color: var(--color-text, #202124);
 	}
 }
+
+#pc-wrap.public-layout #main,
+#mobile-wrap.public-layout #main {
+	.product-big-card-box,
+	.card-config:not(.product-card) {
+		width: 100%;
+		max-width: 100%;
+		min-width: 0;
+		border: 0;
+		border-radius: 6px;
+		background: var(--color-paper, #fff);
+		box-shadow: none;
+
+		&:hover {
+			box-shadow: none;
+		}
+
+		.card-img {
+			width: 100%;
+			background-color: var(--color-surface-soft, #f4f5f6);
+			background-size: contain;
+			background-position: center;
+			background-repeat: no-repeat;
+		}
+
+		.info {
+			padding: 20px;
+			border: 0;
+			border-radius: 0;
+			background: transparent;
+
+			.title {
+				font-size: 16px;
+				line-height: 1.4;
+				white-space: normal;
+				overflow-wrap: anywhere;
+			}
+
+			.desc {
+				font-size: 12px;
+				line-height: 1.6;
+			}
+		}
+	}
+}

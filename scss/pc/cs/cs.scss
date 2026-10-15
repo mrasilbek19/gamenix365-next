@@ -273,3 +273,38 @@
     }
   }
 }
+
+#pc-wrap,
+#mobile-wrap {
+	.cs-page .container {
+		.cs-main-info {
+			.info span {
+				font-size: clamp(26px, 3vw, 34px);
+				font-weight: 600;
+			}
+
+			.btns div,
+			.btns div.active {
+				min-width: 0;
+				padding: 0 20px;
+				border-radius: 4px;
+				font-size: 13px;
+				font-weight: 600;
+			}
+		}
+
+		.cs-content {
+			.MuiAccordion-root,
+			.inquiry-form {
+				border-radius: 6px;
+				background: var(--color-surface-soft, #f4f5f6);
+			}
+
+			.wrap .answer {
+				margin-left: 0;
+				white-space: normal;
+				align-items: flex-start;
+			}
+		}
+	}
+}

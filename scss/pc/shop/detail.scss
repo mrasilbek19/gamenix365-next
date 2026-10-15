@@ -457,3 +457,29 @@
 		margin-left: 0;
 	}
 }
+
+#pc-wrap,
+#mobile-wrap {
+	.shop-detail-page {
+		.shop-info {
+			padding: 28px;
+			border-radius: 6px;
+			background: var(--color-surface-soft, #f4f5f6);
+
+			> img {
+				border-radius: 6px;
+			}
+
+			.info strong {
+				font-size: clamp(24px, 3vw, 34px);
+				font-weight: 600;
+			}
+		}
+
+		.review-box .leave-review-config {
+			border-radius: 6px;
+			box-shadow: none;
+			background: var(--color-surface-soft, #f4f5f6);
+		}
+	}
+}

@@ -677,3 +677,23 @@
 		}
 	}
 }
+
+#pc-wrap,
+#mobile-wrap {
+	#my-page #add-product-page .config {
+		border-radius: 6px;
+		background: var(--color-surface-soft, #f4f5f6);
+
+		.small-input-box .input-box,
+		.description-box .config-row > div {
+			min-width: 0;
+		}
+
+		input,
+		textarea,
+		select {
+			border-radius: 6px;
+			font-size: 14px;
+		}
+	}
+}

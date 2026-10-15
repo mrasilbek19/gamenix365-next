@@ -677,3 +677,55 @@
     }
   }
 }
+
+#pc-wrap.admin {
+	.aside .MuiDrawer-paper {
+		background: #111418;
+	}
+
+	.menu-list li {
+		border-radius: 4px;
+		font-size: 13px;
+
+		&.on {
+			background: #173743;
+			color: #59d5f8;
+		}
+	}
+
+	#bunker {
+		padding-top: 96px;
+		background: var(--color-paper, #fff);
+
+		.title,
+		.tit {
+			font-size: clamp(26px, 3vw, 34px);
+			font-weight: 600;
+		}
+
+		.search-area {
+			border-radius: 6px;
+		}
+
+		.MuiPaper-root {
+			border-radius: 6px;
+			box-shadow: none;
+		}
+
+		.table-wrap {
+			background: var(--color-paper, #fff);
+
+			thead th {
+				color: var(--color-text, #202124);
+				font-size: 12px;
+				font-weight: 600;
+			}
+		}
+	}
+}
+
+@media (max-width: 800px) {
+	#pc-wrap.admin #bunker {
+		padding: 28px 16px;
+	}
+}

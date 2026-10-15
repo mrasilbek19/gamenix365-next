@@ -80,3 +80,110 @@ html[data-theme='dark'] {
 		margin-left: auto;
 	}
 }
+
+#pc-wrap.public-layout:not(.home-layout),
+#mobile-wrap.public-layout:not(.home-layout),
+#pc-wrap.admin {
+	#main,
+	#bunker {
+		color: var(--color-text, #202124);
+
+		a:focus-visible,
+		button:focus-visible {
+			outline: 2px solid #00b8ee;
+			outline-offset: 3px;
+		}
+
+		.MuiButton-root {
+			min-height: 36px;
+			padding: 8px 14px;
+			border-radius: 4px;
+			font-size: 12px;
+			font-weight: 600;
+			line-height: 1.5;
+			text-transform: none;
+			box-shadow: none;
+			transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+		}
+
+		.MuiButton-containedPrimary:not(.Mui-disabled) {
+			background: #00b8ee;
+			color: #202124;
+
+			&:hover {
+				background: #32c8f3;
+				box-shadow: none;
+			}
+		}
+
+		.MuiOutlinedInput-root {
+			border-radius: 6px;
+			background: var(--color-paper, #fff);
+			color: var(--color-text, #202124);
+			font-size: 14px;
+
+			&:not(.Mui-error):not(.Mui-focused) .MuiOutlinedInput-notchedOutline {
+				border-color: var(--color-border, #dfe2e6);
+			}
+
+			&.Mui-focused:not(.Mui-error) .MuiOutlinedInput-notchedOutline {
+				border-color: #00b8ee;
+			}
+		}
+
+		.MuiAlert-root {
+			border-radius: 6px;
+			font-size: 13px;
+			line-height: 1.6;
+		}
+
+		.MuiChip-root {
+			border-radius: 4px;
+			font-size: 11px;
+		}
+
+		.MuiTableContainer-root,
+		.table-wrap {
+			max-width: 100%;
+			overflow-x: auto;
+			border-radius: 6px;
+			box-shadow: none;
+		}
+
+		.MuiTableCell-root {
+			border-color: var(--color-border, #dfe2e6);
+			font-size: 13px;
+			line-height: 1.6;
+		}
+
+		.MuiTableCell-head {
+			background: var(--color-surface-soft, #f4f5f6);
+			color: var(--color-text, #202124);
+			font-size: 12px;
+			font-weight: 600;
+		}
+
+		.MuiPaginationItem-root {
+			border-radius: 4px;
+			font-size: 12px;
+
+			&.Mui-selected {
+				background: var(--color-accent-soft, #dff6fc);
+				color: var(--color-accent-text, #007e9e);
+			}
+		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	#pc-wrap.public-layout:not(.home-layout),
+	#mobile-wrap.public-layout:not(.home-layout),
+	#pc-wrap.admin {
+		#main *,
+		#bunker * {
+			animation: none !important;
+			transition: none !important;
+			scroll-behavior: auto !important;
+		}
+	}
+}

@@ -466,3 +466,122 @@
 		}
 	}
 }
+
+#pc-wrap #product-list-page,
+#mobile-wrap #product-list-page {
+	background: var(--color-paper, #fff);
+
+	> .container {
+		padding-top: 112px;
+
+		.sort-button {
+			min-height: 40px;
+			border-radius: 4px;
+		}
+	}
+
+	.product-page {
+		.filter-main {
+			padding: 24px 16px;
+			background: var(--color-surface-soft, #f4f5f6);
+
+			> .find-your-home:first-child {
+				top: 24px;
+				width: min(560px, 100%);
+			}
+
+			.find-your-home .input-box .search-input {
+				height: 48px;
+				border-radius: 6px;
+			}
+		}
+
+		.category-option,
+		.subcategory-option {
+			transition: background-color 180ms ease, color 180ms ease;
+
+			&:hover {
+				background: var(--color-accent-soft, #dff6fc);
+			}
+
+			&.selected {
+				color: var(--color-accent-text, #007e9e);
+			}
+		}
+
+		.product-card {
+			min-height: 0;
+			border-radius: 0;
+			background: transparent;
+			overflow: visible;
+
+			.top {
+				position: relative;
+				height: auto;
+				aspect-ratio: 4 / 3;
+				border-radius: 6px;
+				background: var(--color-surface-soft, #f4f5f6);
+
+				> a {
+					position: absolute;
+					inset: 0;
+				}
+
+				img {
+					padding: 24px;
+				}
+			}
+
+			.bottom {
+				padding: 16px 0 0;
+
+				.product-price {
+					min-width: 0;
+					font-size: 18px;
+					font-weight: 700;
+					overflow-wrap: anywhere;
+				}
+
+				.type-buttons .buttons {
+					button:nth-of-type(2),
+					.view-cnt:last-child {
+						position: static;
+					}
+				}
+
+				.cart-button .MuiButton-root {
+					min-height: 36px;
+					padding: 6px 10px;
+					border: 1px solid var(--color-border, #dfe2e6);
+					border-radius: 4px;
+					font-size: 11px;
+					text-transform: none;
+				}
+			}
+		}
+	}
+}
+
+@media (max-width: 600px) {
+	#pc-wrap #product-list-page,
+	#mobile-wrap #product-list-page {
+		.product-page .product-card {
+			.top {
+				aspect-ratio: 1 / 1;
+
+				img {
+					padding: 12px;
+				}
+			}
+
+			.bottom {
+				grid-template-columns: minmax(0, 1fr);
+				grid-template-areas: 'name' 'stats' 'price' 'cart';
+
+				.cart-button > .MuiStack-root {
+					align-items: stretch;
+				}
+			}
+		}
+	}
+}
