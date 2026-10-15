@@ -14,6 +14,7 @@ export const GET_ALL_MEMBERS_BY_ADMIN = gql`
 				memberAuthType
 				memberPhone
 				memberNick
+				shopName
 				memberFullName
 				memberImage
 				memberAddress
@@ -73,6 +74,7 @@ export const GET_ALL_PRODUCTS_BY_ADMIN = gql`
 					memberType
 					memberStatus
 					memberNick
+					shopName
 					memberImage
 					memberPhone
 				}
@@ -110,6 +112,7 @@ export const GET_ALL_BOARD_ARTICLES_BY_ADMIN = gql`
 					memberAuthType
 					memberPhone
 					memberNick
+					shopName
 					memberFullName
 					memberImage
 					memberAddress
@@ -157,6 +160,7 @@ export const GET_COMMENTS = gql`
 					memberAuthType
 					memberPhone
 					memberNick
+					shopName
 					memberFullName
 					memberImage
 					memberAddress

@@ -15,6 +15,7 @@ export const GET_SHOPS = gql`
 				memberAuthType
 				memberPhone
 				memberNick
+				shopName
 				memberFullName
 				memberImage
 				memberAddress
@@ -52,7 +53,10 @@ export const GET_MEMBER = gql(`
 			memberStatus
 			memberAuthType
 			memberPhone
+			memberEmail
+			memberEmailVerified
 			memberNick
+			shopName
 			memberFullName
 			memberImage
 			memberAddress
@@ -114,6 +118,7 @@ export const GET_PRODUCT = gql`
 				memberType
 				memberStatus
 				memberNick
+				shopName
 				memberImage
 				memberPhone
 			}
@@ -152,6 +157,7 @@ export const GET_PRODUCTS = gql`
 					memberType
 					memberStatus
 					memberNick
+					shopName
 					memberFullName
 					memberImage
 					memberPhone
@@ -195,6 +201,7 @@ export const GET_SHOP_PRODUCTS = gql`
 					memberType
 					memberStatus
 					memberNick
+					shopName
 					memberImage
 					memberPhone
 				}
@@ -237,6 +244,7 @@ export const GET_FAVORITES = gql`
 					memberType
 					memberStatus
 					memberNick
+					shopName
 					memberImage
 					memberPhone
 				}
@@ -279,6 +287,7 @@ export const GET_VISITED = gql`
 					memberType
 					memberStatus
 					memberNick
+					shopName
 					memberImage
 					memberPhone
 				}
@@ -316,6 +325,7 @@ export const GET_BOARD_ARTICLE = gql`
 				memberAuthType
 				memberPhone
 				memberNick
+				shopName
 				memberFullName
 				memberImage
 				memberAddress
@@ -368,6 +378,7 @@ export const GET_BOARD_ARTICLES = gql`
 					memberAuthType
 					memberPhone
 					memberNick
+					shopName
 					memberFullName
 					memberImage
 					memberAddress
@@ -414,6 +425,7 @@ export const GET_COMMENTS = gql`
 					memberAuthType
 					memberPhone
 					memberNick
+					shopName
 					memberFullName
 					memberImage
 					memberAddress
@@ -467,6 +479,7 @@ export const GET_MEMBER_FOLLOWERS = gql`
 					memberAuthType
 					memberPhone
 					memberNick
+					shopName
 					memberFullName
 					memberImage
 					memberAddress
@@ -510,6 +523,7 @@ export const GET_MEMBER_FOLLOWINGS = gql`
 					memberAuthType
 					memberPhone
 					memberNick
+					shopName
 					memberFullName
 					memberImage
 					memberAddress
@@ -693,7 +707,9 @@ export const GET_EVENT_PARTICIPANTS = gql`
 				participantStatus
 				memberData {
 					_id
+					memberType
 					memberNick
+					shopName
 					memberImage
 					memberStatus
 				}

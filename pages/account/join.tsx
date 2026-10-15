@@ -17,7 +17,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 const Join: NextPage = () => {
 	const router = useRouter();
 	const device = useDeviceDetect();
-	const [input, setInput] = useState({ nick: '', password: '', phone: '', type: 'USER' });
+	const [input, setInput] = useState({ nick: '', shopName: '', password: '', phone: '', type: 'USER' });
 	const [loginView, setLoginView] = useState<boolean>(true);
 
 	/** HANDLERS **/
@@ -54,7 +54,16 @@ const Join: NextPage = () => {
 	const doSignUp = useCallback(async () => {
 		console.warn(input);
 		try {
-			await signUp(input.nick, input.password, input.phone, input.type);
+			if (input.type === 'SHOP' && (!input.shopName.trim() || input.shopName.trim().length > 100)) {
+				throw new Error('Shop Name must contain 1–100 characters.');
+			}
+			await signUp(
+				input.nick,
+				input.password,
+				input.phone,
+				input.type,
+				input.type === 'SHOP' ? input.shopName : undefined,
+			);
 			await router.push(`${router.query.referrer ?? '/'}`);
 		} catch (err: any) {
 			await sweetMixinErrorAlert(err.message);
@@ -78,10 +87,11 @@ const Join: NextPage = () => {
 						</Box>
 						<Box className={'input-wrap'}>
 							<div className={'input-box'}>
-								<span>Nickname</span>
+								<span>{loginView || input.type === 'SHOP' ? 'Username' : 'Nickname'}</span>
 								<input
 									type="text"
-									placeholder={'Enter Nickname'}
+									placeholder={loginView || input.type === 'SHOP' ? 'Enter Username' : 'Enter Nickname'}
+									aria-label={loginView || input.type === 'SHOP' ? 'Username' : 'Nickname'}
 									onChange={(e) => handleInput('nick', e.target.value)}
 									required={true}
 									onKeyDown={(event) => {
@@ -90,6 +100,23 @@ const Join: NextPage = () => {
 									}}
 								/>
 							</div>
+							{!loginView && input.type === 'SHOP' && (
+								<div className={'input-box'}>
+									<span>Shop Name</span>
+									<input
+										type="text"
+										aria-label="Shop Name"
+										placeholder="Enter your public shop name"
+										value={input.shopName}
+										onChange={(e) => handleInput('shopName', e.target.value)}
+										maxLength={100}
+										required={true}
+										onKeyDown={(event) => {
+											if (event.key === 'Enter') doSignUp();
+										}}
+									/>
+								</div>
+							)}
 							<div className={'input-box'}>
 								<span>Password</span>
 								<input
@@ -174,7 +201,13 @@ const Join: NextPage = () => {
 							) : (
 								<Button
 									variant="contained"
-									disabled={input.nick == '' || input.password == '' || input.phone == '' || input.type == ''}
+									disabled={
+										input.nick == '' ||
+										input.password == '' ||
+										input.phone == '' ||
+										input.type == '' ||
+										(input.type === 'SHOP' && !input.shopName.trim())
+									}
 									onClick={doSignUp}
 									endIcon={<img src="/img/icons/rightup.svg" alt="" />}
 								>

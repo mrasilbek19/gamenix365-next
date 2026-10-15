@@ -11,6 +11,7 @@ import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import { userVar } from '../../../apollo/store';
 import { T } from '../../types/common';
 import { GET_MEMBER_FOLLOWERS } from '../../../apollo/user/query';
+import { MemberType } from '../../enums/member.enum';
 
 interface MemberFollowsProps {
 	initialInput: FollowInquiry;
@@ -94,7 +95,11 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 									<img src={imagePath} alt="" />
 								</Stack>
 								<Stack className="information-box">
-									<Typography className="name">{follower?.followerData?.memberNick}</Typography>
+									<Typography className="name">
+										{follower?.followerData?.memberType === MemberType.SHOP
+											? follower.followerData.shopName || follower.followerData.memberNick
+											: follower?.followerData?.memberNick}
+									</Typography>
 								</Stack>
 							</Stack>
 							<Stack className={'details-box'}>

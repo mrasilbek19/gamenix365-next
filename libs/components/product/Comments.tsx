@@ -6,6 +6,7 @@ import { REMOVE_COMMENT_BY_ADMIN } from '../../../apollo/admin/mutation';
 import { GET_COMMENTS } from '../../../apollo/user/query';
 import { CREATE_COMMENT, UPDATE_COMMENT } from '../../../apollo/user/mutation';
 import { userVar } from '../../../apollo/store';
+import { MemberType } from '../../enums/member.enum';
 
 export default function Comments({ targetId, group }: { targetId: string; group: 'PRODUCT' | 'ARTICLE' | 'MEMBER' }) {
 	const user = useReactiveVar(userVar);
@@ -25,7 +26,11 @@ export default function Comments({ targetId, group }: { targetId: string; group:
 			<TextField label="Comment" value={text} inputProps={{ maxLength: 100 }} onChange={e => setText(e.target.value)} /><Button type="submit" disabled={creating || !text.trim()}>Post comment</Button>
 		</Stack>}
 		{data?.getComments?.list.map((comment: any) => <Card key={comment._id} sx={{ p: 2 }}><Stack spacing={1}>
-			<Link href={`/member?memberId=${comment.memberId}`}>{comment.memberData?.memberNick ?? 'Member'}</Link>
+			<Link href={`/member?memberId=${comment.memberId}`}>
+				{comment.memberData?.memberType === MemberType.SHOP
+					? comment.memberData.shopName || comment.memberData.memberNick
+					: comment.memberData?.memberNick ?? 'Member'}
+			</Link>
 			{editing === comment._id ? <><TextField value={editText} inputProps={{ maxLength: 100 }} onChange={e => setEditText(e.target.value)} /><Button disabled={updating || !editText.trim()} onClick={() => edit({ _id: comment._id, commentContent: editText.trim() })}>Save comment</Button><Button onClick={() => setEditing('')}>Cancel</Button></> : <Typography>{comment.commentContent}</Typography>}
 			{user.memberType === 'ADMIN' && <Button color="error" onClick={async () => { if (!window.confirm('Permanently remove this comment?')) return; try { await removeByAdmin({ variables: { input: comment._id } }); await refetch(); } catch (err: any) { setMessage(err.message); } }}>Remove as ADMIN</Button>}
 			{comment.memberId === user._id && <Stack direction="row"><Button onClick={() => { setEditing(comment._id); setEditText(comment.commentContent); }}>Edit</Button><Button color="error" disabled={updating} onClick={() => { if (window.confirm('Delete this comment?')) void edit({ _id: comment._id, commentStatus: 'DELETE' }); }}>Delete</Button></Stack>}

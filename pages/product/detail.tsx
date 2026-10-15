@@ -31,6 +31,7 @@ import { T } from '../../libs/types/common';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { CREATE_COMMENT, LIKE_TARGET_PRODUCT } from '../../apollo/user/mutation';
 import { sweetErrorHandling, sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../libs/sweetAlert';
+import { MemberType } from '../../libs/enums/member.enum';
 
 import AddToBasket from '../../libs/components/basket/AddToBasket';
 
@@ -400,7 +401,11 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 									/>
 									<Stack className={'name-phone-listings'}>
 										<Link href={`/member?memberId=${product?.memberData?._id}`}>
-											<Typography className={'name'}>{product?.memberData?.memberNick}</Typography>
+											<Typography className={'name'}>
+												{product?.memberData?.memberType === MemberType.SHOP
+													? product.memberData.shopName || product.memberData.memberNick
+													: product?.memberData?.memberNick}
+											</Typography>
 										</Link>
 										<Stack className={'phone-number'}>
 											<svg xmlns="http://www.w3.org/2000/svg" width="17" height="16" viewBox="0 0 17 16" fill="none">

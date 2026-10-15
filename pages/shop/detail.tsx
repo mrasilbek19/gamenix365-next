@@ -191,7 +191,7 @@ const ShopDetail: NextPage = ({ initialInput, initialComment, ...props }: any) =
 						alt=""
 					/>
 					<Box component={'div'} className={'info'}>
-						<strong>{shop?.memberFullName ?? shop?.memberNick}</strong>
+						<strong>{shop?.shopName || shop?.memberFullName || shop?.memberNick}</strong>
 						<Typography sx={{ whiteSpace: 'pre-wrap', maxWidth: 750 }}>{shop?.memberDesc}</Typography>
 						<Typography>{shop?.memberProducts ?? 0} products</Typography>
 					</Box>

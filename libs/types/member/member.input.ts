@@ -3,6 +3,7 @@ import { Direction } from '../../enums/common.enum';
 
 export interface MemberInput {
 	memberNick: string;
+	shopName?: string;
 	memberPassword: string;
 	memberPhone: string;
 	memberType?: MemberType;

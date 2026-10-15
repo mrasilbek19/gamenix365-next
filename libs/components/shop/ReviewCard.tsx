@@ -4,6 +4,7 @@ import { Stack, Box, Typography } from '@mui/material';
 import { Comment } from '../../types/comment/comment';
 import Moment from 'react-moment';
 import { REACT_APP_API_URL } from '../../config';
+import { MemberType } from '../../enums/member.enum';
 
 interface ReviewCardProps {
 	fromMyPage?: string;
@@ -22,7 +23,11 @@ const ReviewCard = (props: ReviewCardProps) => {
 				<div className={'left'}>
 					<img src={imagePath} alt="" />
 					<div>
-						<strong>{comment.memberData?.memberNick}</strong>
+						<strong>
+							{comment.memberData?.memberType === MemberType.SHOP
+								? comment.memberData.shopName || comment.memberData.memberNick
+								: comment.memberData?.memberNick}
+						</strong>
 						<span>
 							<Moment format={'DD MMMM'}>{comment.createdAt}</Moment>
 						</span>

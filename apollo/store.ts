@@ -10,6 +10,7 @@ export const userVar = makeVar<CustomJwtPayload>({
 	memberAuthType: '',
 	memberPhone: '',
 	memberNick: '',
+	shopName: '',
 	memberFullName: '',
 	memberImage: '',
 	memberAddress: '',

@@ -65,9 +65,15 @@ const requestJwtToken = async ({
 	}
 };
 
-export const signUp = async (nick: string, password: string, phone: string, type: string): Promise<void> => {
+export const signUp = async (
+	nick: string,
+	password: string,
+	phone: string,
+	type: string,
+	shopName?: string,
+): Promise<void> => {
 	try {
-		const { jwtToken } = await requestSignUpJwtToken({ nick, password, phone, type });
+		const { jwtToken } = await requestSignUpJwtToken({ nick, password, phone, type, shopName });
 
 		if (jwtToken) {
 			updateStorage({ jwtToken });
@@ -85,11 +91,13 @@ const requestSignUpJwtToken = async ({
 	password,
 	phone,
 	type,
+	shopName,
 }: {
 	nick: string;
 	password: string;
 	phone: string;
 	type: string;
+	shopName?: string;
 }): Promise<{ jwtToken: string }> => {
 	const apolloClient = await initializeApollo();
 
@@ -97,7 +105,13 @@ const requestSignUpJwtToken = async ({
 		const result = await apolloClient.mutate({
 			mutation: SIGN_UP,
 			variables: {
-				input: { memberNick: nick, memberPassword: password, memberPhone: phone, memberType: type },
+				input: {
+					memberNick: nick,
+					memberPassword: password,
+					memberPhone: phone,
+					memberType: type,
+					...(type === 'SHOP' && shopName !== undefined ? { shopName: shopName.trim() } : {}),
+				},
 			},
 			fetchPolicy: 'network-only',
 		});
@@ -140,6 +154,7 @@ export const updateUserInfo = (jwtToken: any) => {
 		memberAuthType: claims.memberAuthType,
 		memberPhone: claims.memberPhone ?? '',
 		memberNick: claims.memberNick ?? '',
+		shopName: claims.shopName ?? '',
 		memberFullName: claims.memberFullName ?? '',
 		memberImage:
 			claims.memberImage === null || claims.memberImage === undefined
@@ -178,6 +193,7 @@ const deleteUserInfo = () => {
 		memberAuthType: '',
 		memberPhone: '',
 		memberNick: '',
+		shopName: '',
 		memberFullName: '',
 		memberImage: '',
 		memberAddress: '',

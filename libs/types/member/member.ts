@@ -9,6 +9,9 @@ export interface Member {
 	memberAuthType: MemberAuthType;
 	memberPhone: string;
 	memberNick: string;
+	shopName?: string | null;
+	memberEmail?: string | null;
+	memberEmailVerified?: boolean | null;
 	memberPassword?: string;
 	memberFullName?: string;
 	memberImage?: string;

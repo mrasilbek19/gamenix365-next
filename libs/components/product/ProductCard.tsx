@@ -57,7 +57,7 @@ const ProductCard = (props: ProductCardType) => {
 						</Stack>
 						<Typography className="shop-name">
 							{product?.memberData?.memberType === MemberType.SHOP
-								? product.memberData.memberFullName || product.memberData.memberNick
+								? product.memberData.shopName || product.memberData.memberFullName || product.memberData.memberNick
 								: ''}
 						</Typography>
 					</Stack>

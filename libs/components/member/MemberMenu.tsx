@@ -9,6 +9,7 @@ import { userVar } from '../../../apollo/store';
 import { useQuery, useReactiveVar } from '@apollo/client';
 import { GET_MEMBER } from '../../../apollo/user/query';
 import { T } from '../../types/common';
+import { MemberType } from '../../enums/member.enum';
 
 interface MemberMenuProps {
 	subscribeHandler: any;
@@ -50,7 +51,9 @@ const MemberMenu = (props: MemberMenuProps) => {
 					/>
 				</Box>
 				<Stack className={'user-info'}>
-					<Typography className={'user-name'}>{member?.memberNick}</Typography>
+					<Typography className={'user-name'}>
+						{member?.memberType === MemberType.SHOP ? member.shopName || member.memberNick : member?.memberNick}
+					</Typography>
 					<Box component={'div'} className={'user-phone'}>
 						<img src={'/img/icons/call.svg'} alt={'icon'} />
 						<Typography className={'p-number'}>{member?.memberPhone}</Typography>

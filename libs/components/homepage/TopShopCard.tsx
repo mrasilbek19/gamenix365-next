@@ -22,7 +22,7 @@ const TopShopCard = (props: TopShopProps) => {
 			<Stack className="top-shop-card" onClick={() => router.push(`/shop/detail?shopId=${shop._id}`)}>
 				<img src={shopImage} alt="" />
 
-				<strong>{shop?.memberNick}</strong>
+				<strong>{shop?.shopName || shop?.memberNick}</strong>
 				<span>Shop · {shop?.memberFollowers ?? 0} followers</span>
 			</Stack>
 		);
@@ -31,7 +31,7 @@ const TopShopCard = (props: TopShopProps) => {
 			<Stack className="top-shop-card" onClick={() => router.push(`/shop/detail?shopId=${shop._id}`)}>
 				<img src={shopImage} alt="" />
 
-				<strong>{shop?.memberNick}</strong>
+				<strong>{shop?.shopName || shop?.memberNick}</strong>
 				<span>Shop · {shop?.memberFollowers ?? 0} followers</span>
 			</Stack>
 		);

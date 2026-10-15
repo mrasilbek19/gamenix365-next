@@ -1,35 +1,58 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
-import { Button, Stack, Typography } from '@mui/material';
+import { Alert, Button, Stack, Typography } from '@mui/material';
 import axios from 'axios';
 import { Messages, REACT_APP_API_URL } from '../../config';
 import { getJwtToken, updateStorage, updateUserInfo } from '../../auth';
-import { useMutation, useReactiveVar } from '@apollo/client';
+import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { MemberUpdate } from '../../types/member/member.update';
 import { UPDATE_MEMBER } from '../../../apollo/user/mutation';
+import { GET_MEMBER } from '../../../apollo/user/query';
+import { MemberType } from '../../enums/member.enum';
 import { sweetErrorHandling, sweetMixinSuccessAlert } from '../../sweetAlert';
 
 const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 	const device = useDeviceDetect();
 	const token = getJwtToken();
 	const user = useReactiveVar(userVar);
+	const isShop = user.memberType === MemberType.SHOP;
 	const [updateData, setUpdateData] = useState<MemberUpdate>(initialValues);
 
 	/** APOLLO REQUESTS **/
-	const [updateMember] = useMutation(UPDATE_MEMBER)
+	const [updateMember, { loading: updating }] = useMutation(UPDATE_MEMBER);
+	const {
+		data: memberData,
+		loading,
+		error,
+		refetch,
+	} = useQuery(GET_MEMBER, {
+		variables: { input: user._id },
+		skip: !isShop || !user._id,
+		fetchPolicy: 'network-only',
+	});
 
 	/** LIFECYCLES **/
 	useEffect(() => {
-		setUpdateData({
-			...updateData,
+		setUpdateData((prev) => ({
+			...prev,
 			memberNick: user.memberNick,
+			...(isShop ? { shopName: user.shopName ?? '' } : {}),
 			memberPhone: user.memberPhone,
 			memberAddress: user.memberAddress,
 			memberImage: user.memberImage,
-		});
+		}));
 	}, [user]);
+
+	useEffect(() => {
+		const member = memberData?.getMember;
+		if (!isShop || !member || member._id !== user._id) return;
+		setUpdateData((prev) => ({ ...prev, shopName: member.shopName ?? '' }));
+		if (user.shopName !== (member.shopName ?? '')) {
+			userVar({ ...userVar(), shopName: member.shopName ?? '' });
+		}
+	}, [memberData]);
 
 	/** HANDLERS **/
 	const uploadImage = async (e: any) => {
@@ -81,11 +104,23 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 		try {
 			if (!user._id) throw new Error(Messages.error2);
 
-			updateData._id = user._id;
+			const input = { ...updateData, _id: user._id };
+			if (isShop) {
+				if (input.shopName === '' && !user.shopName) {
+					delete input.shopName;
+				} else if (!input.shopName?.trim() || input.shopName.trim().length > 100) {
+					throw new Error('Shop Name must contain 1–100 characters.');
+				} else {
+					input.shopName = input.shopName.trim();
+				}
+				delete input.memberNick;
+			} else {
+				delete input.shopName;
+			}
 
 			const result = await updateMember({
 				variables: {
-					input: updateData,
+					input,
 				},
 			});
 
@@ -93,14 +128,20 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 			const jwtToken = result.data.updateMember?.accessToken;
 			await updateStorage({ jwtToken });
 			updateUserInfo(result.data.updateMember?.accessToken);
+			if (isShop) await refetch();
 
 			await sweetMixinSuccessAlert('information updated successfully.');
 		} catch (err: any) {
 			sweetErrorHandling(err).then();
 		}
-	}, [updateData]);
+	}, [updateData, user._id, isShop]);
 
 	const doDisabledCheck = () => {
+		if (isShop) {
+			if (loading || updating || error) return true;
+			if (updateData.shopName === '' && !user.shopName) return false;
+			return !updateData.shopName?.trim() || updateData.shopName.trim().length > 100;
+		}
 		if (
 			updateData.memberNick === '' ||
 			updateData.memberPhone === '' ||
@@ -121,7 +162,13 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 					<Typography className="sub-title">We are glad to see you again!</Typography>
 				</Stack>
 			</Stack>
+			{isShop && error && <Alert severity="error">{error.message}</Alert>}
 			<Stack className="top-box">
+				{isShop && (
+					<Typography className="shop-info-title" variant="h6">
+						Shop Information
+					</Typography>
+				)}
 				<Stack className="photo-box">
 					<Typography className="title">Photo</Typography>
 					<Stack className="image-big-box">
@@ -156,10 +203,41 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 						<input
 							type="text"
 							placeholder="Your username"
+							aria-label="Username"
+							readOnly={isShop}
 							value={updateData.memberNick}
 							onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberNick: value })}
 						/>
 					</Stack>
+					{isShop && (
+						<>
+							<Stack className="input-box">
+								<Typography className="title">Shop Name</Typography>
+								<input
+									type="text"
+									aria-label="Shop Name"
+									placeholder="Your public shop name"
+									value={updateData.shopName ?? ''}
+									maxLength={100}
+									required
+									onChange={({ target: { value } }) => setUpdateData({ ...updateData, shopName: value })}
+								/>
+								<Typography className="shop-name-help">
+									Public business name. Your login username stays the same.
+								</Typography>
+							</Stack>
+							<Stack className="input-box">
+								<Typography className="title">Email</Typography>
+								<input
+									type="email"
+									aria-label="Email"
+									value={memberData?.getMember?._id === user._id ? memberData.getMember.memberEmail ?? '' : ''}
+									placeholder={loading ? 'Loading...' : 'Not provided'}
+									readOnly
+								/>
+							</Stack>
+						</>
+					)}
 					<Stack className="input-box">
 						<Typography className="title">Phone</Typography>
 						<input
@@ -203,13 +281,13 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 };
 
 MyProfile.defaultProps = {
-initialValues: {
-	_id: '',
-	memberImage: '',
-	memberNick: '',
-	memberPhone: '',
-	memberAddress: '',
-},
+	initialValues: {
+		_id: '',
+		memberImage: '',
+		memberNick: '',
+		memberPhone: '',
+		memberAddress: '',
+	},
 };
 
 export default MyProfile;

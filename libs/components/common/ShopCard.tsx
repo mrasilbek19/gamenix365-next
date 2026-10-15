@@ -18,7 +18,7 @@ interface ShopCardProps {
 const ShopCard = (props: ShopCardProps) => {
 	const { shop, likeMemberHandler } = props;
 	const user = useReactiveVar(userVar);
-	const shopName = shop.memberFullName || shop.memberNick;
+	const shopName = shop.shopName || shop.memberFullName || shop.memberNick;
 	const shopLink = { pathname: '/shop/detail', query: { shopId: shop._id } };
 	const imagePath: string = shop?.memberImage
 		? `${REACT_APP_API_URL}/${shop?.memberImage}`

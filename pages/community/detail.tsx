@@ -27,6 +27,7 @@ import { GET_BOARD_ARTICLE, GET_COMMENTS } from '../../apollo/user/query';
 import { Messages } from '../../libs/config';
 import { sweetConfirmAlert, sweetMixinErrorAlert, sweetMixinSuccessAlert, sweetTopSmallSuccessAlert } from '../../libs/sweetAlert';
 import { CommentUpdate } from '../../libs/types/comment/comment.update';
+import { MemberType } from '../../libs/enums/member.enum';
 const ToastViewerComponent = dynamic(() => import('../../libs/components/community/TViewer'), { ssr: false });
 
 export const getStaticProps = async ({ locale }: any) => ({
@@ -332,7 +333,9 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 												onClick={() => goMemberPage(boardArticle?.memberData?._id)}
 											/>
 											<Typography className="member-nick" onClick={() => goMemberPage(boardArticle?.memberData?._id)}>
-												{boardArticle?.memberData?.memberNick}
+												{boardArticle?.memberData?.memberType === MemberType.SHOP
+													? boardArticle.memberData.shopName || boardArticle.memberData.memberNick
+													: boardArticle?.memberData?.memberNick}
 											</Typography>
 											<Stack className="divider"></Stack>
 											<Moment className={'time-added'} format={'DD.MM.YY HH:mm'}>
@@ -415,7 +418,11 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 												>
 													<img src={getCommentMemberImage(commentData?.memberData?.memberImage)} alt="" />
 													<Stack className="name-date-column">
-														<Typography className="name">{commentData?.memberData?.memberNick}</Typography>
+														<Typography className="name">
+															{commentData?.memberData?.memberType === MemberType.SHOP
+																? commentData.memberData.shopName || commentData.memberData.memberNick
+																: commentData?.memberData?.memberNick}
+														</Typography>
 														<Typography className="date">
 															<Moment className={'time-added'} format={'DD.MM.YY HH:mm'}>
 																{commentData?.createdAt}

@@ -13,6 +13,7 @@ export const UPDATE_MEMBER_BY_ADMIN = gql`
 			memberAuthType
 			memberPhone
 			memberNick
+			shopName
 			memberFullName
 			memberImage
 			memberAddress

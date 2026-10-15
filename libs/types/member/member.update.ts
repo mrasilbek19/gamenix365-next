@@ -2,6 +2,7 @@ import { MemberStatus, MemberType } from '../../enums/member.enum';
 
 export interface MemberUpdate {
 	_id: string;
+	shopName?: string;
 	memberType?: MemberType;
 	memberStatus?: MemberStatus;
 	memberPhone?: string;
@@ -16,6 +17,7 @@ export interface MemberUpdate {
 
 export interface AdminMemberUpdate {
 	_id: string;
+	shopName?: string;
 	memberType?: MemberType;
 	memberStatus?: MemberStatus;
 	memberPhone?: string;

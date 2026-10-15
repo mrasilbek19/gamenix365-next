@@ -49,7 +49,7 @@ const MyMenu = () => {
 					/>
 					<Stack className={'shop-info'}>
 						<Typography className={'shop-label'}>Seller account</Typography>
-						<Typography className={'shop-name'}>{user?.memberNick}</Typography>
+						<Typography className={'shop-name'}>{user.shopName || user.memberFullName || user.memberNick}</Typography>
 						<Typography className={'shop-phone'}>{user?.memberPhone}</Typography>
 					</Stack>
 				</Stack>

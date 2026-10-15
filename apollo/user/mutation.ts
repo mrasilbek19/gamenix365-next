@@ -13,6 +13,7 @@ export const SIGN_UP = gql`
 			memberAuthType
 			memberPhone
 			memberNick
+			shopName
 			memberFullName
 			memberImage
 			memberAddress
@@ -42,6 +43,7 @@ export const LOGIN = gql`
 			memberAuthType
 			memberPhone
 			memberNick
+			shopName
 			memberFullName
 			memberImage
 			memberAddress
@@ -70,6 +72,7 @@ export const UPDATE_MEMBER = gql`
 			memberAuthType
 			memberPhone
 			memberNick
+			shopName
 			memberFullName
 			memberImage
 			memberAddress
@@ -99,6 +102,7 @@ export const LIKE_TARGET_MEMBER = gql`
 			memberAuthType
 			memberPhone
 			memberNick
+			shopName
 			memberFullName
 			memberImage
 			memberAddress

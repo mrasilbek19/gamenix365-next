@@ -530,6 +530,22 @@
 		background: var(--color-surface-soft, #f4f5f6);
 		box-shadow: none;
 
+		.shop-info-title {
+			font-size: 18px;
+			font-weight: 600;
+		}
+
+		.shop-name-help {
+			color: var(--color-muted, #62666b);
+			font-size: 12px;
+			line-height: 1.5;
+		}
+
+		input[readonly] {
+			background: var(--color-surface, #eceeef);
+			color: var(--color-muted, #62666b);
+		}
+
 		.small-input-box {
 			display: grid;
 			grid-template-columns: repeat(2, minmax(0, 1fr));

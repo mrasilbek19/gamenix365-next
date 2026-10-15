@@ -11,6 +11,7 @@ import IconButton from '@mui/material/IconButton';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import { MemberType } from '../../enums/member.enum';
 
 interface CommunityCardProps {
 	boardArticle: BoardArticle;
@@ -62,7 +63,9 @@ const CommunityCard = (props: CommunityCardProps) => {
 							goMemberPage(boardArticle?.memberData?._id as string);
 						}}
 					>
-						{boardArticle?.memberData?.memberNick}
+						{boardArticle?.memberData?.memberType === MemberType.SHOP
+							? boardArticle.memberData.shopName || boardArticle.memberData.memberNick
+							: boardArticle?.memberData?.memberNick}
 					</Typography>
 					<Typography className="title">{boardArticle?.articleTitle}</Typography>
 				</Stack>

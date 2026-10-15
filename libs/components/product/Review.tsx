@@ -7,6 +7,7 @@ import Moment from 'react-moment';
 import { useRouter } from 'next/router';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
+import { MemberType } from '../../enums/member.enum';
 
 interface ReviewProps {
 	comment: Comment;
@@ -34,7 +35,9 @@ const Review = (props: ReviewProps) => {
 					<img src={imagePath} alt="" className={'img-box'} />
 					<Stack>
 						<Typography className={'name'} onClick={() => goMemberPage(comment?.memberData?._id as string)}>
-							{comment.memberData?.memberNick}
+							{comment.memberData?.memberType === MemberType.SHOP
+								? comment.memberData.shopName || comment.memberData.memberNick
+								: comment.memberData?.memberNick}
 						</Typography>
 						<Typography className={'date'}>
 							<Moment format={'DD MMMM, YYYY'}>{comment.createdAt}</Moment>

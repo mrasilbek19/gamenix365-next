@@ -7,6 +7,7 @@ export interface CustomJwtPayload extends JwtPayload {
 	memberAuthType: string;
 	memberPhone: string;
 	memberNick: string;
+	shopName?: string;
 	memberFullName?: string;
 	memberImage?: string;
 	memberAddress?: string;
