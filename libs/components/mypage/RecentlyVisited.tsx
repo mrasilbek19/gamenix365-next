@@ -1,7 +1,8 @@
+import EmptyState from '../common/EmptyState';
 import React, { useState } from 'react';
 import { NextPage } from 'next';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
-import { Pagination, Stack, Typography } from '@mui/material';
+import { Pagination, Stack, Typography, Alert } from '@mui/material';
 import ProductCard from '../product/ProductCard';
 import { Product } from '../../types/product/product';
 import { T } from '../../types/common';
@@ -22,6 +23,7 @@ const RecentlyVisited: NextPage = () => {
 		refetch: getVisitedRefetch,
 	} = useQuery(GET_VISITED, {
 		fetchPolicy: 'network-only',
+		notifyOnNetworkStatusChange: true,
 		variables: {
 			input: searchVisited,
 		},
@@ -44,15 +46,21 @@ const RecentlyVisited: NextPage = () => {
 				</Stack>
 			</Stack>
 			<Stack className="favorites-list-box">
-				{recentlyVisited?.length ? (
+				{getVisitedLoading ? (
+					<Typography role="status">Loading products...</Typography>
+				) : getVisitedError ? (
+					<Alert severity="error">{getVisitedError.message}</Alert>
+				) : recentlyVisited?.length ? (
 					recentlyVisited?.map((product: Product) => {
 						return <ProductCard key={product._id} product={product} recentlyVisited={true} />;
 					})
 				) : (
-					<div className={'no-data'}>
-						<img src="/img/icons/icoAlert.svg" alt="" />
-						<p>No Recently Visited Products found!</p>
-					</div>
+					<EmptyState
+						title="No recently viewed products."
+						description="Products you open will appear here."
+						actionLabel="Browse products"
+						href="/product"
+					/>
 				)}
 			</Stack>
 			{recentlyVisited?.length ? (

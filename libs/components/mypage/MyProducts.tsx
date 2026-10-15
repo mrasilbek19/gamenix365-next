@@ -1,6 +1,7 @@
+import EmptyState from '../common/EmptyState';
 import React, { useState } from 'react';
 import { NextPage } from 'next';
-import { Pagination, Stack, Typography } from '@mui/material';
+import { Pagination, Stack, Typography, Alert } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { ProductCard } from './ProductCard';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
@@ -99,7 +100,10 @@ const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 			</Stack>
 			<Stack className="product-list-box">
 				<Stack className="tab-name-box">
-					<Typography onClick={() => changeStatusHandler(ProductStatus.PAUSE)} className={searchFilter.search.productStatus === 'PAUSE' ? 'active-tab-name' : 'tab-name'}>
+					<Typography
+						onClick={() => changeStatusHandler(ProductStatus.PAUSE)}
+						className={searchFilter.search.productStatus === 'PAUSE' ? 'active-tab-name' : 'tab-name'}
+					>
 						Paused
 					</Typography>
 					<Typography
@@ -124,11 +128,17 @@ const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 						{searchFilter.search.productStatus !== 'FINISHED' && <Typography className="title-text">Action</Typography>}
 					</Stack>
 
-					{shopProducts?.length === 0 ? (
-						<div className={'no-data'}>
-							<img src="/img/icons/icoAlert.svg" alt="" />
-							<p>No Product found!</p>
-						</div>
+					{getShopProductsLoading ? (
+						<Typography role="status">Loading products...</Typography>
+					) : getShopProductsError ? (
+						<Alert severity="error">{getShopProductsError.message}</Alert>
+					) : shopProducts?.length === 0 ? (
+						<EmptyState
+							title="No shop products found."
+							description="Add a product or choose another status."
+							actionLabel="Add product"
+							href="/mypage?category=addProduct"
+						/>
 					) : (
 						shopProducts.map((product: Product) => {
 							return (

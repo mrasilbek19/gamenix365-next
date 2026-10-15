@@ -1,3 +1,4 @@
+import EmptyState from '../common/EmptyState';
 import React from 'react';
 import { Alert, Stack, Box, Typography } from '@mui/material';
 import Link from 'next/link';
@@ -60,7 +61,7 @@ const Events = () => {
 					) : error ? (
 						<Alert severity="error">{error.message}</Alert>
 					) : events.length === 0 ? (
-						<Typography>No public events available yet.</Typography>
+						<EmptyState title="No public events available yet." description="Check back for upcoming gaming events." actionLabel="View all events" href="/events" />
 					) : (
 						events.map((event: GamingEvent) => {
 							return <EventCard event={event} key={event._id} />;

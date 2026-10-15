@@ -1,3 +1,4 @@
+import EmptyState from '../common/EmptyState';
 import React, { useState } from 'react';
 import { Alert, Badge, Button, Divider, IconButton, Menu, Stack, Typography } from '@mui/material';
 import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
@@ -70,12 +71,7 @@ export default function Basket({ light = false }: { light?: boolean }) {
 					</Stack>
 					{message && <Alert severity="error">{message}</Alert>}
 					{!cartItems.length ? (
-						<>
-							<Typography>Your basket is empty.</Typography>
-							<Link href="/product" onClick={() => setAnchor(null)}>
-								Browse products
-							</Link>
-						</>
+						<EmptyState title="Your basket is empty." actionLabel="Browse products" href="/product" onAction={() => setAnchor(null)} />
 					) : (
 						<>
 							<Stack spacing={2} sx={{ maxHeight: 300, overflowY: 'auto' }}>

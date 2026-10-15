@@ -1,8 +1,9 @@
 import React, { ChangeEvent, MouseEvent, useEffect, useState } from 'react';
 import { NextPage } from 'next';
-import { Box, Button, Menu, MenuItem, Pagination, Stack, Typography } from '@mui/material';
+import { Box, Button, Menu, MenuItem, Pagination, Stack, Typography, Alert } from '@mui/material';
 import ProductCard from '../../libs/components/product/ProductCard';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
+import EmptyState from '../../libs/components/common/EmptyState';
 import Filter from '../../libs/components/product/Filter';
 import { useRouter } from 'next/router';
 import { ProductsInquiry } from '../../libs/types/product/product';
@@ -68,13 +69,9 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 	/** HANDLERS **/
 	const handlePaginationChange = async (event: ChangeEvent<unknown>, value: number) => {
 		const inputObj = { ...searchFilter, page: value };
-		await router.push(
-			`/product?input=${JSON.stringify(inputObj)}`,
-			`/product?input=${JSON.stringify(inputObj)}`,
-			{
-				scroll: false,
-			},
-		);
+		await router.push(`/product?input=${JSON.stringify(inputObj)}`, `/product?input=${JSON.stringify(inputObj)}`, {
+			scroll: false,
+		});
 		setCurrentPage(value);
 		await getProductsRefetch({ input: inputObj });
 	};
@@ -106,11 +103,9 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 		}
 		setSortingOpen(false);
 		setAnchorEl(null);
-		await router.push(
-			`/product?input=${JSON.stringify(inputObj)}`,
-			`/product?input=${JSON.stringify(inputObj)}`,
-			{ scroll: false },
-		);
+		await router.push(`/product?input=${JSON.stringify(inputObj)}`, `/product?input=${JSON.stringify(inputObj)}`, {
+			scroll: false,
+		});
 	};
 
 	const likeProductHandler = async (user: T, id: string) => {
@@ -130,7 +125,6 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 		}
 	};
 
-	if (getProductsError) return <Typography>{getProductsError.message}</Typography>;
 
 	return (
 		<div id="product-list-page" style={{ position: 'relative' }}>
@@ -141,33 +135,27 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 					</Stack>
 					<Stack className="main-config" mb={'76px'}>
 						<Box component={'div'} className={'results-toolbar'}>
-							<Typography className={'catalog-count'}>Showing {products.length} of {total} products</Typography>
+							<Typography className={'catalog-count'}>
+								Showing {products.length} of {total} products
+							</Typography>
 							<Box component={'div'} className={'right'}>
 								<span>Sort by</span>
 								<div>
-									<Button className={'sort-button'} onClick={sortingClickHandler} endIcon={<KeyboardArrowDownRoundedIcon />}>
+									<Button
+										className={'sort-button'}
+										onClick={sortingClickHandler}
+										endIcon={<KeyboardArrowDownRoundedIcon />}
+									>
 										{filterSortName}
 									</Button>
 									<Menu anchorEl={anchorEl} open={sortingOpen} onClose={sortingCloseHandler} sx={{ paddingTop: '5px' }}>
-										<MenuItem
-											onClick={sortingHandler}
-											id={'new'}
-											disableRipple
-										>
+										<MenuItem onClick={sortingHandler} id={'new'} disableRipple>
 											New
 										</MenuItem>
-										<MenuItem
-											onClick={sortingHandler}
-											id={'lowest'}
-											disableRipple
-										>
+										<MenuItem onClick={sortingHandler} id={'lowest'} disableRipple>
 											Lowest Price
 										</MenuItem>
-										<MenuItem
-											onClick={sortingHandler}
-											id={'highest'}
-											disableRipple
-										>
+										<MenuItem onClick={sortingHandler} id={'highest'} disableRipple>
 											Highest Price
 										</MenuItem>
 									</Menu>
@@ -175,15 +163,24 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 							</Box>
 						</Box>
 						<Stack className={'list-config'}>
-							{products?.length === 0 ? (
-								<div className={'no-data'}>
-									<img src="/img/icons/icoAlert.svg" alt="" />
-									<p>No Products found!</p>
-								</div>
+							{getProductsLoading ? (
+								<Typography role="status">Loading products...</Typography>
+							) : getProductsError ? <Alert severity="error">{getProductsError.message}</Alert> : products.length === 0 ? (
+								<EmptyState
+									title="No products found."
+									description="Try changing your filters."
+									actionLabel="Reset filters"
+									onAction={() => router.push({ pathname: '/product', query: { input: JSON.stringify(initialInput) } })}
+								/>
 							) : (
 								products.map((product: Product) => {
 									return (
-										<ProductCard product={product} likeProductHandler={likeProductHandler} productPage={true} key={product?._id} />
+										<ProductCard
+											product={product}
+											likeProductHandler={likeProductHandler}
+											productPage={true}
+											key={product?._id}
+										/>
 									);
 								})
 							)}

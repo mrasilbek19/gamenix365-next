@@ -1,8 +1,10 @@
+import { userVar } from '../../apollo/store';
+import EmptyState from '../../libs/components/common/EmptyState';
 import React, { useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { TabContext, TabList, TabPanel } from '@mui/lab';
-import { Stack, Tab, Typography, Button, Pagination } from '@mui/material';
+import { Stack, Tab, Typography, Button, Pagination, Alert } from '@mui/material';
 import CommunityCard from '../../libs/components/common/CommunityCard';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
@@ -12,7 +14,7 @@ import { T } from '../../libs/types/common';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { BoardArticlesInquiry } from '../../libs/types/board-article/board-article.input';
 import { BoardArticleCategory } from '../../libs/enums/board-article.enum';
-import { useMutation, useQuery } from '@apollo/client';
+import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { LIKE_TARGET_BOARD_ARTICLE } from '../../apollo/user/mutation';
 import { GET_BOARD_ARTICLES } from '../../apollo/user/query';
 import { Messages } from '../../libs/config';
@@ -27,6 +29,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 const Community: NextPage = ({ initialInput, ...props }: T) => {
 	const device = useDeviceDetect();
 	const router = useRouter();
+	const user = useReactiveVar(userVar);
 	const [chatOpen, setChatOpen] = useState<boolean>(false);
 	const { query } = router;
 	const articleCategory = query?.articleCategory as string;
@@ -149,11 +152,7 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 										className={`tab-button ${searchCommunity.search.articleCategory == 'HUMOR' ? 'active' : ''}`}
 									/>
 								</TabList>
-								<Button
-									className={'tab-button'}
-									onClick={() => setChatOpen(true)}
-									aria-haspopup={'dialog'}
-								>
+								<Button className={'tab-button'} onClick={() => setChatOpen(true)} aria-haspopup={'dialog'}>
 									Open Chatting
 								</Button>
 							</Stack>
@@ -184,61 +183,105 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 
 								<TabPanel value="FREE">
 									<Stack className="list-box">
-										{totalCount ? (
+										{!boardArticlesLoading && !getBoardArticlesError && totalCount ? (
 											boardArticles?.map((boardArticle: BoardArticle) => {
-												return <CommunityCard boardArticle={boardArticle} key={boardArticle?._id}
-													likeArticleHandler={likeArticleHandler} />;
+												return (
+													<CommunityCard
+														boardArticle={boardArticle}
+														key={boardArticle?._id}
+														likeArticleHandler={likeArticleHandler}
+													/>
+												);
 											})
+										) : boardArticlesLoading ? (
+											<Typography role="status">Loading posts...</Typography>
+										) : getBoardArticlesError ? (
+											<Alert severity="error">{getBoardArticlesError.message}</Alert>
 										) : (
-											<Stack className={'no-data'}>
-												<img src="/img/icons/icoAlert.svg" alt="" />
-												<p>No Article found!</p>
-											</Stack>
+											<EmptyState
+												title="No posts yet."
+												description="Share your gaming setup or join a conversation."
+												actionLabel="Write a post"
+												href={user._id ? "/mypage?category=writeArticle" : "/account/join?referrer=%2Fmypage%3Fcategory%3DwriteArticle"}
+											/>
 										)}
 									</Stack>
 								</TabPanel>
 								<TabPanel value="RECOMMEND">
 									<Stack className="list-box">
-										{totalCount ? (
+										{!boardArticlesLoading && !getBoardArticlesError && totalCount ? (
 											boardArticles?.map((boardArticle: BoardArticle) => {
-												return <CommunityCard
-													boardArticle={boardArticle}
-													key={boardArticle?._id}
-													likeArticleHandler={likeArticleHandler} />;
+												return (
+													<CommunityCard
+														boardArticle={boardArticle}
+														key={boardArticle?._id}
+														likeArticleHandler={likeArticleHandler}
+													/>
+												);
 											})
+										) : boardArticlesLoading ? (
+											<Typography role="status">Loading posts...</Typography>
+										) : getBoardArticlesError ? (
+											<Alert severity="error">{getBoardArticlesError.message}</Alert>
 										) : (
-											<Stack className={'no-data'}>
-												<img src="/img/icons/icoAlert.svg" alt="" />
-												<p>No Article found!</p>
-											</Stack>
+											<EmptyState
+												title="No posts yet."
+												description="Share your gaming setup or join a conversation."
+												actionLabel="Write a post"
+												href={user._id ? "/mypage?category=writeArticle" : "/account/join?referrer=%2Fmypage%3Fcategory%3DwriteArticle"}
+											/>
 										)}
 									</Stack>
 								</TabPanel>
 								<TabPanel value="NEWS">
 									<Stack className="list-box">
-										{totalCount ? (
+										{!boardArticlesLoading && !getBoardArticlesError && totalCount ? (
 											boardArticles?.map((boardArticle: BoardArticle) => {
-												return <CommunityCard boardArticle={boardArticle} key={boardArticle?._id} likeArticleHandler={likeArticleHandler} />;
+												return (
+													<CommunityCard
+														boardArticle={boardArticle}
+														key={boardArticle?._id}
+														likeArticleHandler={likeArticleHandler}
+													/>
+												);
 											})
+										) : boardArticlesLoading ? (
+											<Typography role="status">Loading posts...</Typography>
+										) : getBoardArticlesError ? (
+											<Alert severity="error">{getBoardArticlesError.message}</Alert>
 										) : (
-											<Stack className={'no-data'}>
-												<img src="/img/icons/icoAlert.svg" alt="" />
-												<p>No Article found!</p>
-											</Stack>
+											<EmptyState
+												title="No posts yet."
+												description="Share your gaming setup or join a conversation."
+												actionLabel="Write a post"
+												href={user._id ? "/mypage?category=writeArticle" : "/account/join?referrer=%2Fmypage%3Fcategory%3DwriteArticle"}
+											/>
 										)}
 									</Stack>
 								</TabPanel>
 								<TabPanel value="HUMOR">
 									<Stack className="list-box">
-										{totalCount ? (
+										{!boardArticlesLoading && !getBoardArticlesError && totalCount ? (
 											boardArticles?.map((boardArticle: BoardArticle) => {
-												return <CommunityCard boardArticle={boardArticle} key={boardArticle?._id} likeArticleHandler={likeArticleHandler} />;
+												return (
+													<CommunityCard
+														boardArticle={boardArticle}
+														key={boardArticle?._id}
+														likeArticleHandler={likeArticleHandler}
+													/>
+												);
 											})
+										) : boardArticlesLoading ? (
+											<Typography role="status">Loading posts...</Typography>
+										) : getBoardArticlesError ? (
+											<Alert severity="error">{getBoardArticlesError.message}</Alert>
 										) : (
-											<Stack className={'no-data'}>
-												<img src="/img/icons/icoAlert.svg" alt="" />
-												<p>No Article found!</p>
-											</Stack>
+											<EmptyState
+												title="No posts yet."
+												description="Share your gaming setup or join a conversation."
+												actionLabel="Write a post"
+												href={user._id ? "/mypage?category=writeArticle" : "/account/join?referrer=%2Fmypage%3Fcategory%3DwriteArticle"}
+											/>
 										)}
 									</Stack>
 								</TabPanel>

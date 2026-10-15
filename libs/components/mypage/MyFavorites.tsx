@@ -1,7 +1,8 @@
+import EmptyState from '../common/EmptyState';
 import React, { useState } from 'react';
 import { NextPage } from 'next';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
-import { Pagination, Stack, Typography } from '@mui/material';
+import { Pagination, Stack, Typography, Alert } from '@mui/material';
 import ProductCard from '../product/ProductCard';
 import { Product } from '../../types/product/product';
 import { T } from '../../types/common';
@@ -69,15 +70,28 @@ const MyFavorites: NextPage = () => {
 				</Stack>
 			</Stack>
 			<Stack className="favorites-list-box">
-				{myFavorites?.length ? (
+				{getFavoritesLoading ? (
+					<Typography role="status">Loading products...</Typography>
+				) : getFavoritesError ? (
+					<Alert severity="error">{getFavoritesError.message}</Alert>
+				) : myFavorites?.length ? (
 					myFavorites?.map((product: Product) => {
-						return <ProductCard key={product._id} product={product} likeProductHandler={likeProductHandler} myFavorites={true} />;
+						return (
+							<ProductCard
+								key={product._id}
+								product={product}
+								likeProductHandler={likeProductHandler}
+								myFavorites={true}
+							/>
+						);
 					})
 				) : (
-					<div className={'no-data'}>
-						<img src="/img/icons/icoAlert.svg" alt="" />
-						<p>No Favorites found!</p>
-					</div>
+					<EmptyState
+						title="No favorites yet."
+						description="Save products you like to find them here."
+						actionLabel="Browse products"
+						href="/product"
+					/>
 				)}
 			</Stack>
 			{myFavorites?.length ? (

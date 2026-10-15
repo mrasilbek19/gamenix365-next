@@ -1,3 +1,4 @@
+import EmptyState from '../../libs/components/common/EmptyState';
 import React, { useState } from 'react';
 import { NextPage } from 'next';
 import Link from 'next/link';
@@ -85,7 +86,7 @@ const Orders: NextPage = () => {
 					</div>
 					{message && <Alert severity="error">{message}</Alert>}
 					{loading ? <Typography className={'order-empty'}>Loading orders...</Typography> : error ? <Alert severity="error">{error.message}</Alert> : orders.length === 0 ? (
-						<div className={'order-empty'}><Typography variant="h6">No orders here yet</Typography><Typography>Your {tabs.find(tab => tab.value === status)?.label.toLowerCase()} orders will appear here.</Typography><Link href="/product">Browse products</Link></div>
+						<EmptyState title="No orders here yet." description="Orders with this status will appear here." actionLabel="Browse products" href="/product" />
 					) : orders.map(order => (
 						<div className={'order-card'} key={order._id}>
 							<div className={'order-summary'}>

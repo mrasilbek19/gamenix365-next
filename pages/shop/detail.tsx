@@ -1,10 +1,11 @@
+import EmptyState from '../../libs/components/common/EmptyState';
 import React, { ChangeEvent, useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import ProductBigCard from '../../libs/components/common/ProductBigCard';
 import ReviewCard from '../../libs/components/shop/ReviewCard';
-import { Box, Button, Pagination, Stack, Typography } from '@mui/material';
+import { Box, Button, Pagination, Stack, Typography, Alert } from '@mui/material';
 import StarIcon from '@mui/icons-material/Star';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { useRouter } from 'next/router';
@@ -180,7 +181,8 @@ const ShopDetail: NextPage = ({ initialInput, initialComment, ...props }: any) =
 		}
 	};
 
-	if (getMemberError || (shop && shop.memberType !== 'SHOP')) return <Typography>Shop unavailable.</Typography>;
+	if (getMemberError) return <Alert severity="error">{getMemberError.message}</Alert>;
+	if (shop && shop.memberType !== 'SHOP') return <Typography>Shop unavailable.</Typography>;
 
 	return (
 		<Stack className={'shop-detail-page'}>
@@ -199,7 +201,8 @@ const ShopDetail: NextPage = ({ initialInput, initialComment, ...props }: any) =
 				<Stack className={'shop-home-list'}>
 					<ProductCategories types={searchFilter.search.typeList} onChange={types => setSearchFilter(selectProductTypes(searchFilter, types))} />
 					<Stack className={'card-wrap'}>
-						{shopProducts.map((product: Product) => {
+						{getProductsLoading ? <Typography role="status">Loading products...</Typography> : getProductsError ? <Alert severity="error">{getProductsError.message}</Alert> : !shopProducts.length && <EmptyState title="No shop products found." description="Try another category or explore other shops." actionLabel="Browse shops" href="/shop" />}
+						{!getProductsLoading && !getProductsError && shopProducts.map((product: Product) => {
 							return (
 								<div className={'wrap-main'} key={product?._id}>
 									<ProductBigCard product={product} likeProductHandler={likeProductHandler} key={product?._id} />

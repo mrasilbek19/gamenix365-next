@@ -1,3 +1,4 @@
+import EmptyState from '../common/EmptyState';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Alert, Button, Card, MenuItem, Pagination, Stack, TextField, Typography } from '@mui/material';
@@ -61,7 +62,7 @@ const MyRegistrations = () => {
 			{message && <Alert severity="error">{message}</Alert>}
 			{error && <Alert severity="error">{error.message}</Alert>}
 			{loading && <Typography>Loading registrations...</Typography>}
-			{!loading && !error && !registrations.length && <Typography>No registrations found.</Typography>}
+			{!loading && !error && !registrations.length && <EmptyState title="No registrations found." actionLabel="Browse events" href="/events" />}
 			{registrations.map((registration) => {
 				const event = registration.eventData;
 				const canCancel =

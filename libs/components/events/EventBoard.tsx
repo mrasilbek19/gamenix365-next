@@ -1,3 +1,4 @@
+import EmptyState from '../common/EmptyState';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Alert, Button, Card, MenuItem, Pagination, Stack, TextField, Typography } from '@mui/material';
@@ -406,13 +407,9 @@ const EventBoard = ({
 				!error &&
 				!events.length &&
 				(mode === 'public' ? (
-					<Stack className={'event-empty-state'}>
-						<CalendarTodayOutlinedIcon />
-						<Typography variant={'h6'}>No events found</Typography>
-						<Typography>Try another event type or check back for upcoming community events.</Typography>
-					</Stack>
+					<EmptyState title="No events found." description="Try another event type or check back soon." />
 				) : (
-					<Typography>No events found.</Typography>
+					<EmptyState title="No events found." description="Try another event type or status." />
 				))}
 			<div
 				className={'event-list'}
