@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
 	Stack,
 	Typography,
@@ -35,14 +35,29 @@ const Filter = (props: FilterType) => {
 	const mobile = useMediaQuery('(max-width:800px)');
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	const [searchText, setSearchText] = useState<string>('');
+	const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	/** LIFECYCLES **/
 	useEffect(() => {
 		if (updateUrl) setSearchText(searchFilter?.search?.text ?? '');
 	}, [searchFilter.search.text, updateUrl]);
 
+	useEffect(() => {
+		if (!updateUrl || searchText.trim() === (searchFilter.search.text ?? '')) return;
+		searchTimer.current = setTimeout(() => {
+			searchHandler(searchText);
+		}, 400);
+		return () => {
+			if (searchTimer.current) clearTimeout(searchTimer.current);
+		};
+	}, [searchText, searchFilter, updateUrl]);
+
 	/** HANDLERS **/
 	const searchHandler = async (text: string) => {
+		if (searchTimer.current) clearTimeout(searchTimer.current);
+		text = updateUrl ? text.trim() : text;
+		setSearchText(text);
+		if (updateUrl && text === (searchFilter.search.text ?? '')) return;
 		const inputObj = {
 			...searchFilter,
 			page: updateUrl ? 1 : searchFilter.page,
