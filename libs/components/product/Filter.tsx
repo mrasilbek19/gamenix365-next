@@ -1,11 +1,24 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Stack, Typography, OutlinedInput, InputAdornment, Tooltip, IconButton, Button } from '@mui/material';
+import {
+	Stack,
+	Typography,
+	OutlinedInput,
+	InputAdornment,
+	Tooltip,
+	IconButton,
+	Button,
+	Drawer,
+	useMediaQuery,
+} from '@mui/material';
 import { ProductsInquiry } from '../../types/product/product';
 import { useRouter } from 'next/router';
 import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import ProductCategories from './ProductCategories';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded';
+import { useTranslation } from 'next-i18next';
 import { ProductType } from '../../enums/product.enum';
 
 interface FilterType {
@@ -18,6 +31,9 @@ interface FilterType {
 const Filter = (props: FilterType) => {
 	const { searchFilter, setSearchFilter, initialInput, updateUrl = true } = props;
 	const router = useRouter();
+	const { t } = useTranslation('common');
+	const mobile = useMediaQuery('(max-width:800px)');
+	const [filtersOpen, setFiltersOpen] = useState(false);
 	const [searchText, setSearchText] = useState<string>('');
 
 	/** LIFECYCLES **/
@@ -35,11 +51,9 @@ const Filter = (props: FilterType) => {
 		setSearchText(text);
 		setSearchFilter(inputObj);
 		if (!updateUrl) return;
-		await router.push(
-			`/product?input=${JSON.stringify(inputObj)}`,
-			`/product?input=${JSON.stringify(inputObj)}`,
-			{ scroll: false },
-		);
+		await router.push(`/product?input=${JSON.stringify(inputObj)}`, `/product?input=${JSON.stringify(inputObj)}`, {
+			scroll: false,
+		});
 	};
 
 	const productTypeSelectHandler = useCallback(
@@ -173,54 +187,8 @@ const Filter = (props: FilterType) => {
 		}
 	};
 
-	return (
-		<Stack className={'filter-main'}>
-			<Stack className={'find-your-home'} mb={'40px'}>
-				<Typography className={'title-main'}>Find Your Equipment</Typography>
-				<Stack className={'input-box'}>
-					<OutlinedInput
-						value={searchText}
-						type={'text'}
-						className={'search-input'}
-						placeholder={'What are you looking for?'}
-						inputProps={{ 'aria-label': 'Search products' }}
-						startAdornment={
-							updateUrl ? (
-								<InputAdornment position="start">
-									<IconButton size="small" aria-label="Search products" onClick={() => searchHandler(searchText)}>
-										<SearchRoundedIcon />
-									</IconButton>
-								</InputAdornment>
-							) : undefined
-						}
-						onChange={(e: any) => setSearchText(e.target.value)}
-						onKeyDown={(event: any) => {
-							if (event.key == 'Enter') {
-								searchHandler(searchText);
-							}
-						}}
-						endAdornment={
-							<InputAdornment position="end">
-								<IconButton
-									size="small"
-									aria-label="Clear product search"
-									onClick={() => searchHandler('')}
-								>
-									<CancelRoundedIcon fontSize="small" />
-								</IconButton>
-							</InputAdornment>
-						}
-					/>
-					{!updateUrl && <img src={'/img/icons/search_icon.png'} alt={''} />}
-					{!updateUrl && (
-						<Tooltip title="Reset">
-							<IconButton onClick={refreshHandler}>
-								<RefreshIcon />
-							</IconButton>
-						</Tooltip>
-					)}
-				</Stack>
-			</Stack>
+	const filterOptions = (
+		<>
 			{updateUrl && (
 				<ProductCategories
 					layout="sidebar"
@@ -260,6 +228,91 @@ const Filter = (props: FilterType) => {
 				<Button className="reset-product-filters" onClick={refreshHandler}>
 					Reset filters
 				</Button>
+			)}
+		</>
+	);
+
+	return (
+		<Stack className={'filter-main'}>
+			<Stack className={'find-your-home'} mb={'40px'}>
+				<Typography className={'title-main'}>Find Your Equipment</Typography>
+				<Stack className={'input-box'}>
+					<OutlinedInput
+						value={searchText}
+						type={'text'}
+						className={'search-input'}
+						placeholder={'What are you looking for?'}
+						inputProps={{ 'aria-label': 'Search products' }}
+						startAdornment={
+							updateUrl ? (
+								<InputAdornment position="start">
+									<IconButton size="small" aria-label="Search products" onClick={() => searchHandler(searchText)}>
+										<SearchRoundedIcon />
+									</IconButton>
+								</InputAdornment>
+							) : undefined
+						}
+						onChange={(e: any) => setSearchText(e.target.value)}
+						onKeyDown={(event: any) => {
+							if (event.key == 'Enter') {
+								searchHandler(searchText);
+							}
+						}}
+						endAdornment={
+							<InputAdornment position="end">
+								<IconButton size="small" aria-label="Clear product search" onClick={() => searchHandler('')}>
+									<CancelRoundedIcon fontSize="small" />
+								</IconButton>
+							</InputAdornment>
+						}
+					/>
+					{!updateUrl && <img src={'/img/icons/search_icon.png'} alt={''} />}
+					{!updateUrl && (
+						<Tooltip title="Reset">
+							<IconButton onClick={refreshHandler}>
+								<RefreshIcon />
+							</IconButton>
+						</Tooltip>
+					)}
+				</Stack>
+			</Stack>
+			{mobile && updateUrl ? (
+				<>
+					<Button
+						className="mobile-filter-trigger"
+						variant="outlined"
+						startIcon={<FilterListRoundedIcon />}
+						aria-haspopup="dialog"
+						aria-expanded={filtersOpen}
+						onClick={() => setFiltersOpen(true)}
+					>
+						{t('Filters')}
+					</Button>
+					<Drawer
+						anchor="bottom"
+						open={filtersOpen}
+						onClose={() => setFiltersOpen(false)}
+						disablePortal
+						PaperProps={{
+							className: 'mobile-product-filters',
+							role: 'dialog',
+							'aria-labelledby': 'product-filters-title',
+						}}
+					>
+						<Stack className="filter-drawer-heading" direction="row" justifyContent="space-between" alignItems="center">
+							<Typography id="product-filters-title">{t('Filters')}</Typography>
+							<IconButton aria-label={t('Close filters')} onClick={() => setFiltersOpen(false)}>
+								<CloseRoundedIcon />
+							</IconButton>
+						</Stack>
+						{filterOptions}
+						<Button className="filter-drawer-done" variant="contained" onClick={() => setFiltersOpen(false)}>
+							{t('Show products')}
+						</Button>
+					</Drawer>
+				</>
+			) : (
+				filterOptions
 			)}
 		</Stack>
 	);

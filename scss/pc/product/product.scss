@@ -585,3 +585,39 @@
 		}
 	}
 }
+
+@media (max-width: 800px) {
+	#pc-wrap #product-list-page,
+	#mobile-wrap #product-list-page {
+		.product-page .filter-main {
+			padding: 0;
+			background: transparent;
+		}
+		.mobile-filter-trigger {
+			width: 100%;
+			justify-content: flex-start;
+			min-height: 40px;
+			border-radius: 4px;
+		}
+		.mobile-product-filters {
+			max-height: 85vh;
+			padding: 20px;
+			gap: 20px;
+			border-radius: 6px 6px 0 0;
+			background: var(--color-paper, #fff);
+			color: var(--color-text, #202124);
+			.filter-drawer-heading p {
+				font-size: 18px;
+				font-weight: 600;
+			}
+			.find-your-home {
+				flex-shrink: 0;
+			}
+			.filter-drawer-done {
+				min-height: 40px;
+				border-radius: 4px;
+				flex-shrink: 0;
+			}
+		}
+	}
+}
