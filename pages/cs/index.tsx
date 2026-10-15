@@ -1,7 +1,9 @@
 import React from 'react';
+import { useTranslation } from 'next-i18next';
+import Inquiry from '../../libs/components/cs/Inquiry';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
-import { Box, Stack } from '@mui/material';
+import { Box, Stack, Tabs, Tab } from '@mui/material';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import Notice from '../../libs/components/cs/Notice';
@@ -17,6 +19,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 const CS: NextPage = () => {
 	const device = useDeviceDetect();
 	const router = useRouter();
+	const { t } = useTranslation('common');
 
 	/** HANDLERS **/
 	const changeTabHandler = (tab: string) => {
@@ -29,40 +32,46 @@ const CS: NextPage = () => {
 			{ scroll: false },
 		);
 	};
-	const tab = router.query.tab ?? 'notice';
+	const tab = ['notice', 'faq', 'contact'].includes(String(router.query.tab)) ? String(router.query.tab) : 'notice';
 
 	return (
 		<Stack className={'cs-page'}>
 			<Stack className={'container'}>
 				<Box component={'div'} className={'cs-main-info'}>
 					<Box component={'div'} className={'info'}>
-						<span>Cs center</span>
-						<p>I will answer your questions</p>
+						<span>{t('Help and Support')}</span>
+						<p>{t('Help with gaming equipment, orders, accounts and events.')}</p>
 					</Box>
-					<Box component={'div'} className={'btns'}>
-						<div
-							className={tab == 'notice' ? 'active' : ''}
-							onClick={() => {
-								changeTabHandler('notice');
-							}}
-						>
-							Notice
-						</div>
-						<div
-							className={tab == 'faq' ? 'active' : ''}
-							onClick={() => {
-								changeTabHandler('faq');
-							}}
-						>
-							FAQ
-						</div>
-					</Box>
+					<Tabs
+						className="support-tabs"
+						value={tab}
+						onChange={(_, value) => changeTabHandler(value)}
+						aria-label={t('Support sections')}
+						variant="scrollable"
+						scrollButtons="auto"
+					>
+						<Tab value="notice" label={t('Announcements')} id="support-tab-notice" aria-controls="support-panel" />
+						<Tab value="faq" label={t('FAQ')} id="support-tab-faq" aria-controls="support-panel" />
+						<Tab
+							value="contact"
+							label={t('Contact and account help')}
+							id="support-tab-contact"
+							aria-controls="support-panel"
+						/>
+					</Tabs>
 				</Box>
 
-				<Box component={'div'} className={'cs-content'}>
+				<Box
+					component={'div'}
+					className={'cs-content'}
+					role="tabpanel"
+					id="support-panel"
+					aria-labelledby={`support-tab-${tab}`}
+				>
 					{tab === 'notice' && <Notice />}
 
 					{tab === 'faq' && <Faq />}
+					{tab === 'contact' && <Inquiry />}
 				</Box>
 			</Stack>
 		</Stack>
