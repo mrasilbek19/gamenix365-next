@@ -55,5 +55,10 @@
 	"My registrations": "Мои регистрации",
 	"Filters": "Фильтры",
 	"Close filters": "Закрыть фильтры",
-	"Show products": "Показать товары"
+	"Show products": "Показать товары",
+	"Open product image": "Открыть изображение товара",
+	"Product images": "Изображения товара",
+	"Close image viewer": "Закрыть просмотр изображений",
+	"Previous image": "Предыдущее изображение",
+	"Next image": "Следующее изображение"
 }

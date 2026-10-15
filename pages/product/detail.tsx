@@ -1,5 +1,5 @@
-import React, { ChangeEvent, useEffect, useState } from 'react';
-import { Box, Button, Checkbox, CircularProgress, Stack, Typography } from '@mui/material';
+import React, { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { Box, Button, Checkbox, CircularProgress, Stack, Typography, Dialog, IconButton } from '@mui/material';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutFull from '../../libs/components/layout/LayoutFull';
 import { NextPage } from 'next';
@@ -33,6 +33,10 @@ import { CREATE_COMMENT, LIKE_TARGET_PRODUCT } from '../../apollo/user/mutation'
 import { sweetErrorHandling, sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../libs/sweetAlert';
 import { MemberType } from '../../libs/enums/member.enum';
 
+import { useTranslation } from 'next-i18next';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import { imageUrl } from '../../libs/uploads';
+
 import AddToBasket from '../../libs/components/basket/AddToBasket';
 
 SwiperCore.use([Autoplay, Navigation, Pagination]);
@@ -46,10 +50,15 @@ export const getStaticProps = async ({ locale }: any) => ({
 const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 	const device = useDeviceDetect();
 	const router = useRouter();
+	const { t } = useTranslation('common');
 	const user = useReactiveVar(userVar);
 	const [productId, setProductId] = useState<string | null>(null);
 	const [product, setProduct] = useState<Product | null>(null);
 	const [slideImage, setSlideImage] = useState<string>('');
+	const [imageViewerOpen, setImageViewerOpen] = useState(false);
+	const mainImageRef = useRef<HTMLButtonElement>(null);
+	const productImages = (product?.productImages ?? []).filter(Boolean);
+	const imageIndex = Math.max(0, productImages.indexOf(slideImage));
 	const [destinationProducts, setDestinationProducts] = useState<Product[]>([]);
 	const [commentInquiry, setCommentInquiry] = useState<CommentsInquiry>(initialComment);
 	const [productComments, setProductComments] = useState<Comment[]>([]);
@@ -145,6 +154,15 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 	}, [commentInquiry]);
 
 	/** HANDLERS **/
+	useEffect(() => {
+		setImageViewerOpen(false);
+	}, [productId]);
+
+	const moveImageHandler = (direction: number) => {
+		if (!productImages.length) return;
+		setSlideImage(productImages[(imageIndex + direction + productImages.length) % productImages.length]);
+	};
+
 	const changeImageHandler = (image: string) => {
 		setSlideImage(image);
 	};
@@ -157,7 +175,7 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 			await likeTargetProduct({
 				variables: { input: id },
 			});
-			await getProductRefetch({ input: id })
+			await getProductRefetch({ input: id });
 			await getProductsRefetch({
 				input: {
 					page: 1,
@@ -216,7 +234,9 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 								<Stack className={'top-box'}>
 									<Typography className={'city'}>{product?.productType}</Typography>
 									<Stack className={'divider'}></Stack>
-									<Stack className={'buy-rent-box'}><Typography className={'buy-rent'}>{product?.productStatus}</Typography></Stack>
+									<Stack className={'buy-rent-box'}>
+										<Typography className={'buy-rent'}>{product?.productStatus}</Typography>
+									</Stack>
 									<Stack className={'divider'}></Stack>
 									<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none">
 										<g clipPath="url(#clip0_6505_6282)">
@@ -246,7 +266,11 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 									</Stack>
 									<Stack className="button-box">
 										{product?.meLiked && product?.meLiked[0]?.myFavorite ? (
-											<FavoriteIcon color="primary" fontSize={'medium'} onClick={() => likeProductHandler(user, product!._id)} />
+											<FavoriteIcon
+												color="primary"
+												fontSize={'medium'}
+												onClick={() => likeProductHandler(user, product!._id)}
+											/>
 										) : (
 											<FavoriteBorderIcon
 												fontSize={'medium'}
@@ -257,19 +281,33 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 										<Typography>{product?.productLikes}</Typography>
 									</Stack>
 								</Stack>
-								<Typography>${(product?.productPrice ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
+								<Typography>
+									$
+									{(product?.productPrice ?? 0).toLocaleString('en-US', {
+										minimumFractionDigits: 2,
+										maximumFractionDigits: 2,
+									})}
+								</Typography>
 							</Stack>
 						</Stack>
 						<Stack className={'images'}>
-							<Stack className={'main-image'}>
+							<Stack
+								component="button"
+								ref={mainImageRef}
+								type="button"
+								className={'main-image'}
+								aria-label={t('Open product image')}
+								disabled={!productImages.length}
+								onClick={() => setImageViewerOpen(true)}
+							>
 								<img
-									src={slideImage ? `${REACT_APP_API_URL}/${slideImage}` : '/img/product/bigImage.png'}
-									alt={'main-image'}
+									src={slideImage ? imageUrl(slideImage) : '/img/product/bigImage.png'}
+									alt={product?.productName ?? ''}
 								/>
 							</Stack>
 							<Stack className={'sub-images'}>
-								{product?.productImages.map((subImg: string) => {
-									const imagePath: string = `${REACT_APP_API_URL}/${subImg}`;
+								{productImages.map((subImg: string) => {
+									const imagePath: string = imageUrl(subImg);
 									return (
 										<Stack className={'sub-img-box'} onClick={() => changeImageHandler(subImg)} key={subImg}>
 											<img src={imagePath} alt={'sub-image'} />
@@ -279,14 +317,55 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 							</Stack>
 						</Stack>
 					</Stack>
+					<Dialog
+						open={imageViewerOpen && productImages.length > 0}
+						onClose={() => setImageViewerOpen(false)}
+						maxWidth="lg"
+						fullWidth
+						className="product-image-viewer"
+						TransitionProps={{ onExited: () => mainImageRef.current?.focus() }}
+						aria-label={t('Product images')}
+						onKeyDown={(event: React.KeyboardEvent) => {
+							if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+								event.preventDefault();
+								moveImageHandler(event.key === 'ArrowLeft' ? -1 : 1);
+							}
+						}}
+					>
+						<Stack className="image-viewer-toolbar" direction="row" alignItems="center" justifyContent="space-between">
+							<Typography>
+								{imageIndex + 1} / {productImages.length}
+							</Typography>
+							<IconButton aria-label={t('Close image viewer')} onClick={() => setImageViewerOpen(false)}>
+								<CloseRoundedIcon />
+							</IconButton>
+						</Stack>
+						<img
+							className="image-viewer-photo"
+							src={imageUrl(productImages[imageIndex])}
+							alt={product?.productName ?? ''}
+						/>
+						{productImages.length > 1 && (
+							<Stack className="image-viewer-controls" direction="row" justifyContent="space-between">
+								<IconButton aria-label={t('Previous image')} onClick={() => moveImageHandler(-1)}>
+									<WestIcon />
+								</IconButton>
+								<IconButton aria-label={t('Next image')} onClick={() => moveImageHandler(1)}>
+									<EastIcon />
+								</IconButton>
+							</Stack>
+						)}
+					</Dialog>
 					{product && <AddToBasket product={product} />}
 					<Stack className={'product-desc-config'}>
 						<Stack className={'left-config'}>
 							<Stack className={'options-config'}>
-								<Stack className={'option'}><Stack className={'option-includes'}>
-									<Typography className={'title'}>Category</Typography>
-									<Typography className={'option-data'}>{product?.productType}</Typography>
-								</Stack></Stack>
+								<Stack className={'option'}>
+									<Stack className={'option-includes'}>
+										<Typography className={'title'}>Category</Typography>
+										<Typography className={'option-data'}>{product?.productType}</Typography>
+									</Stack>
+								</Stack>
 							</Stack>
 							<Stack className={'prop-desc-config'}>
 								<Stack className={'top'}>
@@ -299,9 +378,14 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 										<Stack className={'left'}>
 											<Box component={'div'} className={'info'}>
 												<Typography className={'title'}>Price</Typography>
-												<Typography className={'data'}>${(product?.productPrice ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
+												<Typography className={'data'}>
+													$
+													{(product?.productPrice ?? 0).toLocaleString('en-US', {
+														minimumFractionDigits: 2,
+														maximumFractionDigits: 2,
+													})}
+												</Typography>
 											</Box>
-
 										</Stack>
 										<Stack className={'right'}>
 											<Box component={'div'} className={'info'}>
@@ -312,7 +396,6 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 												<Typography className={'title'}>Product Type</Typography>
 												<Typography className={'data'}>{product?.productType}</Typography>
 											</Box>
-
 										</Stack>
 									</Stack>
 								</Stack>
@@ -441,7 +524,9 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 							</Stack>
 							<Stack className={'info-box'}>
 								<Typography className={'sub-title'}>Message</Typography>
-								<textarea placeholder={'Hello, I am interested in \n' + (product?.productName ?? 'this product')}></textarea>
+								<textarea
+									placeholder={'Hello, I am interested in \n' + (product?.productName ?? 'this product')}
+								></textarea>
 							</Stack>
 							<Stack className={'info-box'}>
 								<Button className={'send-message'}>
