@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
-import { Alert, Stack, Box, Typography } from '@mui/material';
+import { Alert, Stack, Box, Typography, IconButton } from '@mui/material';
 import Link from 'next/link';
+import useDeviceDetect from '../../hooks/useDeviceDetect';
+import WestIcon from '@mui/icons-material/West';
+import EastIcon from '@mui/icons-material/East';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay, Navigation, Pagination } from 'swiper';
 import ProductCard from '../product/ProductCard';
 import { ProductsInquiry } from '../../types/product/product';
 import { Product } from '../../types/product/product';
@@ -17,6 +22,7 @@ interface TopProductsProps {
 
 const TopProducts = (props: TopProductsProps) => {
 	const { initialInput } = props;
+	const device = useDeviceDetect();
 	const [topProducts, setTopProducts] = useState<Product[]>([]);
 
 	/** APOLLO REQUESTS **/
@@ -60,15 +66,28 @@ const TopProducts = (props: TopProductsProps) => {
 			<Stack className={'container'}>
 				<Stack className={'info-box'}>
 					<Box component={'div'} className={'left'}>
-						<span className={'section-label'}>TOP PRODUCTS</span>
-						<h2>Editor's Picks</h2>
-						<p>A closer look at the marketplace's highest-ranked equipment.</p>
+						<span className={'section-label'}>READY TO GAME</span>
+						<h2>Top products</h2>
+						{device !== 'mobile' && <p>Check out our Top Products</p>}
 					</Box>
-					<Link href={'/product'} className={'view-all'}>
-						Explore All Equipment →
-					</Link>
+					<Box component={'div'} className={'right'}>
+						<Link href={'/product'} className={'view-all'}>
+							View All Products →
+						</Link>
+						{device !== 'mobile' && (
+							<div className={'pagination-box'}>
+								<IconButton className={'swiper-top-prev'} aria-label="Previous top products">
+									<WestIcon />
+								</IconButton>
+								<div className={'swiper-top-pagination'}></div>
+								<IconButton className={'swiper-top-next'} aria-label="Next top products">
+									<EastIcon />
+								</IconButton>
+							</div>
+						)}
+					</Box>
 				</Stack>
-				<Stack className={'picks-grid'}>
+				<Stack className={'card-box'}>
 					{getProductsLoading && topProducts.length === 0 ? (
 						<Typography role={'status'}>Loading top products...</Typography>
 					) : getProductsError ? (
@@ -76,11 +95,23 @@ const TopProducts = (props: TopProductsProps) => {
 					) : topProducts.length === 0 ? (
 						<Typography>No top products available yet.</Typography>
 					) : (
-						topProducts.map((product: Product) => {
-							return (
-								<ProductCard key={product._id} product={product} likeProductHandler={likeProductHandler} productPage />
-							);
-						})
+						<Swiper
+							className={'top-product-swiper'}
+							slidesPerView={'auto'}
+							centeredSlides={device === 'mobile'}
+							spaceBetween={15}
+							modules={[Autoplay, Navigation, Pagination]}
+							navigation={{ nextEl: '.swiper-top-next', prevEl: '.swiper-top-prev' }}
+							pagination={{ el: '.swiper-top-pagination' }}
+						>
+							{topProducts.map((product: Product) => {
+								return (
+									<SwiperSlide className={'top-product-slide'} key={product._id}>
+										<ProductCard product={product} likeProductHandler={likeProductHandler} productPage />
+									</SwiperSlide>
+								);
+							})}
+						</Swiper>
 					)}
 				</Stack>
 			</Stack>
@@ -91,7 +122,7 @@ const TopProducts = (props: TopProductsProps) => {
 TopProducts.defaultProps = {
 	initialInput: {
 		page: 1,
-		limit: 3,
+		limit: 8,
 		sort: 'productRank',
 		direction: 'DESC',
 		search: {},
