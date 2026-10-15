@@ -1,3 +1,4 @@
+import { formatDate } from '../../date';
 import { Menu, MenuItem, Stack, Typography } from '@mui/material';
 import React, { useState } from 'react';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
@@ -6,7 +7,6 @@ import ModeIcon from '@mui/icons-material/Mode';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { ShopProductsInquiry } from '../../types/product/product';
 import { Product } from '../../types/product/product';
-import Moment from 'react-moment';
 import { useRouter } from 'next/router';
 import { ProductStatus } from '../../enums/product.enum';
 
@@ -65,7 +65,7 @@ export const ProductCard = (props: ProductCardProps) => {
 			</Stack>
 			<Stack className="date-box">
 				<Typography className="date">
-					<Moment format="DD MMMM, YYYY">{product.createdAt}</Moment>
+					<span>{formatDate(product.createdAt, router.locale)}</span>
 				</Typography>
 			</Stack>
 			<Stack className="status-box">

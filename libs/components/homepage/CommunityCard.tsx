@@ -1,8 +1,9 @@
+import { formatDate } from '../../date';
+import { useRouter } from 'next/router';
 import React from 'react';
 import Link from 'next/link';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { Box } from '@mui/material';
-import Moment from 'react-moment';
 import { BoardArticle } from '../../types/board-article/board-article';
 
 interface CommunityCardProps {
@@ -14,6 +15,7 @@ interface CommunityCardProps {
 const CommunityCard = (props: CommunityCardProps) => {
 	const { vertical, article, index } = props;
 	const device = useDeviceDetect();
+	const router = useRouter();
 	const articleImage = article?.articleImage
 		? `${process.env.REACT_APP_API_URL}/${article?.articleImage}`
 		: '/img/event.svg';
@@ -42,7 +44,7 @@ const CommunityCard = (props: CommunityCardProps) => {
 							<div>
 								<strong>{article.articleTitle}</strong>
 								<span>
-									<Moment format="DD.MM.YY">{article?.createdAt}</Moment>
+									<span>{formatDate(article?.createdAt, router.locale)}</span>
 								</span>
 							</div>
 						</Box>

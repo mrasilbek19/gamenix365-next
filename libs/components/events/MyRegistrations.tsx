@@ -1,3 +1,5 @@
+import { formatDateTime } from '../../date';
+import { useRouter } from 'next/router';
 import EmptyState from '../common/EmptyState';
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -11,6 +13,7 @@ import { ParticipantStatus } from '../../enums/event.enum';
 import { sweetConfirmAlert } from '../../sweetAlert';
 
 const MyRegistrations = () => {
+	const router = useRouter();
 	const user = useReactiveVar(userVar);
 	const [page, setPage] = useState(1);
 	const [status, setStatus] = useState('');
@@ -82,7 +85,7 @@ const MyRegistrations = () => {
 							<Typography>Application: {registration.participantStatus}</Typography>
 							{event && (
 								<Typography>
-									{new Date(event.eventStart).toLocaleString()} · {event.eventStatus}
+									{formatDateTime(event.eventStart, router.locale)} · {event.eventStatus}
 									{event.deletedAt ? ' · Removed' : ''}
 								</Typography>
 							)}

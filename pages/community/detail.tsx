@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../libs/date';
 import React, { useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
@@ -7,7 +8,6 @@ import Chat from '../../libs/components/Chat';
 import { Button, Stack, Typography, Tab, Tabs, IconButton, Backdrop, Pagination } from '@mui/material';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
-import Moment from 'react-moment';
 import { userVar } from '../../apollo/store';
 import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
 import ThumbUpAltIcon from '@mui/icons-material/ThumbUpAlt';
@@ -338,9 +338,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 													: boardArticle?.memberData?.memberNick}
 											</Typography>
 											<Stack className="divider"></Stack>
-											<Moment className={'time-added'} format={'DD.MM.YY HH:mm'}>
-												{boardArticle?.createdAt}
-											</Moment>
+											<span className={'time-added'}>{formatDateTime(boardArticle?.createdAt, router.locale)}</span>
 										</Stack>
 									</Stack>
 									<Stack className="info">
@@ -424,9 +422,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 																: commentData?.memberData?.memberNick}
 														</Typography>
 														<Typography className="date">
-															<Moment className={'time-added'} format={'DD.MM.YY HH:mm'}>
-																{commentData?.createdAt}
-															</Moment>
+															<span className={'time-added'}>{formatDateTime(commentData?.createdAt, router.locale)}</span>
 														</Typography>
 													</Stack>
 												</Stack>

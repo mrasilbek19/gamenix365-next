@@ -1,3 +1,5 @@
+import { formatDate } from '../../libs/date';
+import { useRouter } from 'next/router';
 import EmptyState from '../../libs/components/common/EmptyState';
 import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
@@ -22,6 +24,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const Orders: NextPage = () => {
+	const router = useRouter();
 	const user = useReactiveVar(userVar);
 	const client = useApolloClient();
 	const { t } = useTranslation('common');
@@ -92,7 +95,7 @@ const Orders: NextPage = () => {
 					) : orders.map(order => (
 						<div className={'order-card'} key={order._id}>
 							<div className={'order-summary'}>
-								<div><Typography className={'eyebrow'}>ORDER #{order._id.slice(-8).toUpperCase()}</Typography><Typography variant="body2">{new Date(order.createdAt).toLocaleDateString('en-US')}</Typography></div>
+								<div><Typography className={'eyebrow'}>ORDER #{order._id.slice(-8).toUpperCase()}</Typography><Typography variant="body2">{formatDate(order.createdAt, router.locale)}</Typography></div>
 								<span className={`order-status ${order.orderStatus.toLowerCase()}`}>{t(tabs.find(tab => tab.value === order.orderStatus)?.label ?? order.orderStatus)}</span>
 							</div>
 							<ol className="order-progress" aria-label={t('Order progress')}>

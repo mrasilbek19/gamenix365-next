@@ -1,3 +1,6 @@
+import { enUS, ko, ru } from 'date-fns/locale';
+import { formatDate, formatDateTime } from '../../date';
+import { useRouter } from 'next/router';
 import EmptyState from '../common/EmptyState';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -40,6 +43,7 @@ const EventBoard = ({
 	mode?: 'public' | 'shop' | 'admin';
 	showCreateForm?: boolean;
 }) => {
+	const router = useRouter();
 	const user = useReactiveVar(userVar);
 	const [page, setPage] = useState(1);
 	const [type, setType] = useState('');
@@ -242,7 +246,7 @@ const EventBoard = ({
 							))}
 						</TextField>
 					)}
-					<LocalizationProvider dateAdapter={AdapterDateFns}>
+					<LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={router.locale === 'kr' ? ko : router.locale === 'ru' ? ru : enUS}>
 						<Typography variant="subtitle1">Event schedule</Typography>
 						<Typography variant="body2" color="text.secondary">
 							Times use your local time zone ({Intl.DateTimeFormat().resolvedOptions().timeZone}). Use 24-hour time.
@@ -453,29 +457,15 @@ const EventBoard = ({
 											<CalendarTodayOutlinedIcon />
 											<Stack>
 												<Typography component={'time'} dateTime={event.eventDate}>
-													{new Date(event.eventDate).toLocaleDateString(undefined, {
-														month: 'short',
-														day: 'numeric',
-														year: 'numeric',
-													})}
+													{formatDate(event.eventDate, router.locale)}
 												</Typography>
 												<Typography className={'event-time'}>
 													<time dateTime={event.eventStart}>
-														{new Date(event.eventStart).toLocaleString(undefined, {
-															month: 'short',
-															day: 'numeric',
-															hour: 'numeric',
-															minute: '2-digit',
-														})}
+														{formatDateTime(event.eventStart, router.locale)}
 													</time>
 													{' – '}
 													<time dateTime={event.eventEnd}>
-														{new Date(event.eventEnd).toLocaleString(undefined, {
-															month: 'short',
-															day: 'numeric',
-															hour: 'numeric',
-															minute: '2-digit',
-														})}
+														{formatDateTime(event.eventEnd, router.locale)}
 													</time>
 												</Typography>
 											</Stack>
@@ -530,7 +520,7 @@ const EventBoard = ({
 											{(['eventDate', 'eventStart', 'eventEnd'] as const).map((key) => (
 												<Typography className={'event-info-row'} key={key}>
 													<span>{{ eventDate: 'Scheduled', eventStart: 'Start', eventEnd: 'End' }[key]}</span>
-													<time dateTime={event[key]}>{new Date(event[key]).toLocaleString()}</time>
+													<time dateTime={event[key]}>{formatDateTime(event[key], router.locale)}</time>
 												</Typography>
 											))}
 											<Typography className={'event-info-row'}>
@@ -544,7 +534,7 @@ const EventBoard = ({
 										<Typography>
 											{event.eventType} · {event.eventGame} · {event.eventStatus}
 										</Typography>
-										<Typography>{new Date(event.eventStart).toLocaleString()}</Typography>
+										<Typography>{formatDateTime(event.eventStart, router.locale)}</Typography>
 									</>
 								)}
 								<Typography className={'event-prize'}>Prize: {event.eventPrize}</Typography>

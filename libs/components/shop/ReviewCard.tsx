@@ -1,8 +1,9 @@
+import { formatDate } from '../../date';
+import { useRouter } from 'next/router';
 import React from 'react';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { Stack, Box, Typography } from '@mui/material';
 import { Comment } from '../../types/comment/comment';
-import Moment from 'react-moment';
 import { REACT_APP_API_URL } from '../../config';
 import { MemberType } from '../../enums/member.enum';
 
@@ -13,6 +14,7 @@ interface ReviewCardProps {
 const ReviewCard = (props: ReviewCardProps) => {
 	const { fromMyPage, comment } = props;
 	const device = useDeviceDetect();
+	const router = useRouter();
 	const imagePath: string = comment?.memberData?.memberImage
 		? `${REACT_APP_API_URL}/${comment?.memberData?.memberImage}`
 		: '/img/profile/defaultUser.svg';
@@ -29,7 +31,7 @@ const ReviewCard = (props: ReviewCardProps) => {
 								: comment.memberData?.memberNick}
 						</strong>
 						<span>
-							<Moment format={'DD MMMM'}>{comment.createdAt}</Moment>
+							<span>{formatDate(comment.createdAt, router.locale, { month: 'short', day: 'numeric' })}</span>
 						</span>
 					</div>
 				</div>

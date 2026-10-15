@@ -1,3 +1,5 @@
+import { formatDate } from '../../date';
+import { useRouter } from 'next/router';
 import EmptyState from '../common/EmptyState';
 import React from 'react';
 import { Alert, Stack, Box, Typography } from '@mui/material';
@@ -9,6 +11,7 @@ import { EventStatus, EventType } from '../../enums/event.enum';
 import { imageUrl } from '../../uploads';
 
 const EventCard = ({ event }: { event: GamingEvent }) => {
+	const router = useRouter();
 	return (
 		<Stack component={Link} href={{ pathname: '/events/detail', query: { id: event._id } }} className={'event-card'}>
 			<Box component={'div'} className={'event-image'}>
@@ -18,7 +21,7 @@ const EventCard = ({ event }: { event: GamingEvent }) => {
 				<span className={'event-type'}>{event.eventType === EventType.TOURNAMENT ? 'Tournament' : 'Giveaway'}</span>
 				<h3>{event.eventTitle}</h3>
 				<time dateTime={event.eventDate}>
-					{new Date(event.eventDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+					{formatDate(event.eventDate, router.locale)}
 				</time>
 				<p>{event.eventDesc}</p>
 			</Stack>

@@ -1,3 +1,4 @@
+import { formatDate, formatRelativeDate } from '../../libs/date';
 import React, { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { Box, Button, Checkbox, CircularProgress, Stack, Typography, Dialog, IconButton } from '@mui/material';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
@@ -14,7 +15,6 @@ import EastIcon from '@mui/icons-material/East';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { useRouter } from 'next/router';
 import { Product } from '../../libs/types/product/product';
-import moment from 'moment';
 import { REACT_APP_API_URL } from '../../libs/config';
 import { userVar } from '../../apollo/store';
 import { CommentInput, CommentsInquiry } from '../../libs/types/comment/comment.input';
@@ -255,7 +255,7 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 											</clipPath>
 										</defs>
 									</svg>
-									<Typography className={'date'}>{moment().diff(product?.createdAt, 'days')} days ago</Typography>
+									<Typography className={'date'}>{formatRelativeDate(product?.createdAt, router.locale)}</Typography>
 								</Stack>
 							</Stack>
 							<Stack className={'right-box'}>
@@ -390,7 +390,7 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 										<Stack className={'right'}>
 											<Box component={'div'} className={'info'}>
 												<Typography className={'title'}>Listed</Typography>
-												<Typography className={'data'}>{moment(product?.createdAt).format('YYYY')}</Typography>
+												<Typography className={'data'}>{formatDate(product?.createdAt, router.locale, { year: 'numeric' })}</Typography>
 											</Box>
 											<Box component={'div'} className={'info'}>
 												<Typography className={'title'}>Product Type</Typography>

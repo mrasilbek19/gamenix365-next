@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../libs/date';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
@@ -30,7 +31,7 @@ function EventDetail() {
 	return <Stack className={'event-detail'} spacing={2} sx={{ p: { xs: 2, md: 4 }, maxWidth: 1000, mx: 'auto', width: '100%' }}>
 		<Typography variant="h4">{event.eventTitle}</Typography><img src={imageUrl(event.eventImage)} alt={event.eventTitle} style={{ maxHeight: 360, width: '100%', objectFit: 'contain' }} />
 		<Typography>{event.eventDesc}</Typography><Typography>{event.eventType} · {event.eventGame} · {event.eventStatus}</Typography>
-		<Typography>Scheduled: {new Date(event.eventDate).toLocaleString()}</Typography><Typography>Starts: {new Date(event.eventStart).toLocaleString()} · Ends: {new Date(event.eventEnd).toLocaleString()}</Typography>
+		<Typography>Scheduled: {formatDateTime(event.eventDate, router.locale)}</Typography><Typography>Starts: {formatDateTime(event.eventStart, router.locale)} · Ends: {formatDateTime(event.eventEnd, router.locale)}</Typography>
 		<Typography>Prize: {event.eventPrize} · Capacity: {event.eventMaxParticipants} approved participants</Typography><Link href={`/shop/detail?shopId=${event.eventOrganizer}`}>Organizer shop</Link>
 		{message && <Alert severity="error">{message}</Alert>}{registrations.error && <Alert severity="error">{registrations.error.message}</Alert>}
 		{enabled && <><Typography>My application: {application?.participantStatus ?? 'Not applied'}</Typography>
