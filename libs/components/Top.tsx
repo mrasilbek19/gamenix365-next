@@ -3,7 +3,10 @@ import { useState } from 'react';
 import { useRouter, withRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import { getJwtToken, logOut, updateUserInfo } from '../auth';
-import { Stack, Box } from '@mui/material';
+import { Stack, Box, Drawer, Typography } from '@mui/material';
+import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import { MemberType } from '../enums/member.enum';
 import MenuItem from '@mui/material/MenuItem';
 import Button from '@mui/material/Button';
 import { alpha, styled } from '@mui/material/styles';
@@ -39,6 +42,7 @@ const Top = () => {
 	const [bgColor, setBgColor] = useState<boolean>(false);
 	const [logoutAnchor, setLogoutAnchor] = React.useState<null | HTMLElement>(null);
 	const logoutOpen = Boolean(logoutAnchor);
+	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
 	/** LIFECYCLES **/
 	useEffect(() => {
@@ -61,6 +65,10 @@ const Top = () => {
 		const jwt = getJwtToken();
 		if (jwt) updateUserInfo(jwt);
 	}, []);
+
+	useEffect(() => {
+		setMobileMenuOpen(false);
+	}, [router.asPath, user._id]);
 
 	/** HANDLERS **/
 	const themeChangeHandler = () => {
@@ -198,6 +206,42 @@ const Top = () => {
 		</div>
 	);
 
+	const navigation = (
+		<>
+			<Link href={'/'} aria-current={router.pathname === '/' ? 'page' : undefined}>
+				<div>{t('Home')}</div>
+			</Link>
+			<Link href={'/product'} aria-current={router.pathname === '/product' ? 'page' : undefined}>
+				<div>{t('Products')}</div>
+			</Link>
+			<Link href={'/shop'} aria-current={router.pathname === '/shop' ? 'page' : undefined}>
+				<div> {t('Shops')} </div>
+			</Link>
+			{user?._id && (
+				<Link href={'/orders'} aria-current={router.pathname === '/orders' ? 'page' : undefined}>
+					<div>{t('Orders')}</div>
+				</Link>
+			)}
+			<Link href={'/events'} aria-current={router.pathname === '/events' ? 'page' : undefined}>
+				<div>{t('Events')}</div>
+			</Link>
+			<Link
+				href={'/community?articleCategory=FREE'}
+				aria-current={router.pathname === '/community' ? 'page' : undefined}
+			>
+				<div> {t('Community')} </div>
+			</Link>
+			{user?._id && (
+				<Link href={'/mypage'} aria-current={router.pathname === '/mypage' ? 'page' : undefined}>
+					<div> {t('My Page')} </div>
+				</Link>
+			)}
+			<Link href={'/cs'} aria-current={router.pathname === '/cs' ? 'page' : undefined}>
+				<div> {t('CS')} </div>
+			</Link>
+		</>
+	);
+
 	if (device == 'mobile') {
 		return (
 			<Stack className={'mobile-header'}>
@@ -215,36 +259,53 @@ const Top = () => {
 						</Link>
 						<Basket light />
 						{languageControls}
+						<IconButton
+							className="mobile-menu-toggle"
+							aria-label={t('Open menu')}
+							aria-expanded={mobileMenuOpen}
+							aria-haspopup="dialog"
+							onClick={() => setMobileMenuOpen(true)}
+						>
+							<MenuRoundedIcon />
+						</IconButton>
 					</Stack>
 				</Box>
-				<Stack className={'top'}>
-					<Link href={'/'} aria-current={router.pathname === '/' ? 'page' : undefined}>
-						<div>{t('Home')}</div>
-					</Link>
-					<Link href={'/product'} aria-current={router.pathname === '/product' ? 'page' : undefined}>
-						<div>{t('Products')}</div>
-					</Link>
-					<Link href={'/shop'} aria-current={router.pathname === '/shop' ? 'page' : undefined}>
-						<div> {t('Shops')} </div>
-					</Link>
-					{user?._id && (
-						<Link href={'/orders'} aria-current={router.pathname === '/orders' ? 'page' : undefined}>
-							<div>{t('Orders')}</div>
-						</Link>
-					)}
-					<Link href={'/events'} aria-current={router.pathname === '/events' ? 'page' : undefined}>
-						<div>{t('Events')}</div>
-					</Link>
-					<Link
-						href={'/community?articleCategory=FREE'}
-						aria-current={router.pathname === '/community' ? 'page' : undefined}
+				<Drawer
+					anchor="right"
+					open={mobileMenuOpen}
+					onClose={() => setMobileMenuOpen(false)}
+					PaperProps={{ className: 'gamenix-mobile-nav', role: 'dialog', 'aria-labelledby': 'mobile-menu-title' }}
+				>
+					<Stack className="mobile-nav-heading" direction="row" alignItems="center" justifyContent="space-between">
+						<Typography id="mobile-menu-title">{t('Menu')}</Typography>
+						<IconButton aria-label={t('Close menu')} onClick={() => setMobileMenuOpen(false)}>
+							<CloseRoundedIcon />
+						</IconButton>
+					</Stack>
+					<Stack
+						component="nav"
+						aria-label={t('Main navigation')}
+						onClick={(event: React.MouseEvent<HTMLElement>) => {
+							if ((event.target as HTMLElement).closest('a')) setMobileMenuOpen(false);
+						}}
 					>
-						<div> {t('Community')} </div>
-					</Link>
-					<Link href={'/cs'} aria-current={router.pathname === '/cs' ? 'page' : undefined}>
-						<div> {t('CS')} </div>
-					</Link>
-				</Stack>
+						{navigation}
+						{user.memberType === MemberType.SHOP && (
+							<>
+								<Link href="/mypage?category=myProducts">{t('My Products')}</Link>
+								<Link href="/events/manage">{t('My Events')}</Link>
+							</>
+						)}
+						{user.memberType === MemberType.USER && <Link href="/events/registrations">{t('My registrations')}</Link>}
+						{user.memberType === MemberType.ADMIN && <Link href="/_admin/users">{t('Administration')}</Link>}
+						{!user._id && <Link href="/account/join">{t('Login/Signup')}</Link>}
+					</Stack>
+					{user._id && (
+						<Button className="mobile-nav-logout" onClick={() => logOut()} startIcon={<Logout />}>
+							{t('Logout')}
+						</Button>
+					)}
+				</Drawer>
 			</Stack>
 		);
 	} else {
@@ -261,37 +322,7 @@ const Top = () => {
 							</Link>
 						</Box>
 						<Box component={'div'} className={'router-box'}>
-							<Link href={'/'} aria-current={router.pathname === '/' ? 'page' : undefined}>
-								<div>{t('Home')}</div>
-							</Link>
-							<Link href={'/product'} aria-current={router.pathname === '/product' ? 'page' : undefined}>
-								<div>{t('Products')}</div>
-							</Link>
-							<Link href={'/shop'} aria-current={router.pathname === '/shop' ? 'page' : undefined}>
-								<div> {t('Shops')} </div>
-							</Link>
-							{user?._id && (
-								<Link href={'/orders'} aria-current={router.pathname === '/orders' ? 'page' : undefined}>
-									<div>{t('Orders')}</div>
-								</Link>
-							)}
-							<Link href={'/events'} aria-current={router.pathname === '/events' ? 'page' : undefined}>
-								<div>{t('Events')}</div>
-							</Link>
-							<Link
-								href={'/community?articleCategory=FREE'}
-								aria-current={router.pathname === '/community' ? 'page' : undefined}
-							>
-								<div> {t('Community')} </div>
-							</Link>
-							{user?._id && (
-								<Link href={'/mypage'} aria-current={router.pathname === '/mypage' ? 'page' : undefined}>
-									<div> {t('My Page')} </div>
-								</Link>
-							)}
-							<Link href={'/cs'} aria-current={router.pathname === '/cs' ? 'page' : undefined}>
-								<div> {t('CS')} </div>
-							</Link>
+							{navigation}
 						</Box>
 						<Box component={'div'} className={'user-box'}>
 							<Basket light />

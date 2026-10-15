@@ -44,5 +44,13 @@
 	"Change language": "Сменить язык",
 	"Your setup. Your community. Gamenix365.": "Ваше игровое место. Ваше сообщество. Gamenix365.",
   "Switch to dark mode": "Включить тёмный режим",
-  "Switch to light mode": "Включить светлый режим"
+  "Switch to light mode": "Включить светлый режим",
+	"Menu": "Меню",
+	"Open menu": "Открыть меню",
+	"Close menu": "Закрыть меню",
+	"Main navigation": "Основная навигация",
+	"Administration": "Администрирование",
+	"My Products": "Мои товары",
+	"My Events": "Мои события",
+	"My registrations": "Мои регистрации"
 }
