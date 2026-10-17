@@ -55,6 +55,9 @@ global.window = {
 	},
 };
 global.localStorage = window.localStorage;
+window.sessionStorage = window.localStorage;
+window.crypto = require('node:crypto').webcrypto;
+window.location.assign = (url) => hostedRedirects.push(url);
 const key = cart.basketStorageKey;
 const product = {
 	_id: '507f1f77bcf86cd799439011',
@@ -153,6 +156,10 @@ let states,
 	evictions,
 	collections,
 	failLogin = false;
+let checkoutAvailable = false,
+	sessionFailure = false,
+	sessionRequests = [],
+	hostedRedirects = [];
 const hooks = {
 	...React,
 	useMemo(callback) {
@@ -247,7 +254,10 @@ Module._load = function (request, parent, ...args) {
 				useReactiveVar: (variable) => variable(),
 				useApolloClient: () => ({ query: async () => ({ data: { getMember: userVar() } }) }),
 				useQuery: () => ({
-					data: { getMyOrders: [] },
+					data: {
+						getMyOrders: [],
+						getTestCheckoutAvailability: { enabled: checkoutAvailable, buyerCountries: ['US'] },
+					},
 					loading: false,
 					refetch: async () => {
 						refetches++;
@@ -256,6 +266,21 @@ Module._load = function (request, parent, ...args) {
 				}),
 				useMutation: () => [
 					async (options) => {
+						if (options.variables.input.idempotencyKey) {
+							sessionRequests.push(options.variables.input);
+							if (sessionFailure) throw Error('Synthetic session interruption');
+							return {
+								data: {
+									createTestCheckoutSession: {
+										paymentId: '507f1f77bcf86cd799439019',
+										status: 'PENDING',
+										environment: 'SANDBOX',
+										currency: 'USD',
+										checkoutUrl: 'https://checkout.portone.io/fixture-only',
+									},
+								},
+							};
+						}
 						requests.push(options.variables);
 						if (waitForOrder)
 							await new Promise((resolve) => {
@@ -263,7 +288,7 @@ Module._load = function (request, parent, ...args) {
 							});
 						if (fail) throw Error('Insufficient product stock');
 						options.update?.({ evict: (value) => evictions.push(value), gc: () => collections++ });
-						return { data: { createOrder: { _id: 'order', orderTotal: 55 } } };
+						return { data: { createOrder: { _id: '507f1f77bcf86cd799439018', orderTotal: 55 } } };
 					},
 					{ loading: false },
 				],
@@ -285,6 +310,10 @@ function token(id) {
 	);
 }
 function reset(user = { _id: 'buyer', memberStatus: 'ACTIVE', memberAddress: 'Seoul' }) {
+	checkoutAvailable = false;
+	sessionFailure = false;
+	sessionRequests = [];
+	hostedRedirects = [];
 	states = [];
 	refs = [];
 	effects = [];
@@ -358,6 +387,7 @@ function select(tree, label, value) {
 	failLogin = true;
 	await auth.logIn('wrong', 'password');
 	failLogin = false;
+
 	assert.equal(saved().memberId, '');
 	assert.equal(cart.cartVar().length, 1);
 	console.log(
@@ -555,6 +585,27 @@ function select(tree, label, value) {
 	assert.equal(routes.length, 0);
 	console.log(
 		'PASS processing shipping estimates, fulfillment/address validation, payment placeholder, final mutation, failure/retry, purchased-only clearing, duplicate guard and pending account isolation',
+	);
+
+	reset();
+	checkoutAvailable = true;
+	sessionFailure = true;
+	select(render(OrderProcess), 'Buyer country', 'US');
+	await order(render(OrderProcess), OrderProcess)();
+	assert.equal(requests.length, 1);
+	assert.equal(sessionRequests.length, 1);
+	assert.equal(cart.cartVar().length, 0);
+	assert(text(render(OrderProcess)).includes('Your order has been created'));
+	const resume = nodes(render(OrderProcess)).find((node) => node.type === 'Button');
+	sessionFailure = false;
+	await resume.props.onClick();
+	assert.equal(requests.length, 1);
+	assert.equal(sessionRequests.length, 2);
+	assert.deepEqual(sessionRequests[0], sessionRequests[1]);
+	assert.deepEqual(hostedRedirects, ['https://checkout.portone.io/fixture-only']);
+	assert(!('amountMinor' in sessionRequests[0]));
+	console.log(
+		'PASS guarded sandbox flow, existing-order preservation, idempotent session retry and allowlisted redirect (synthetic responses only)',
 	);
 
 	reset();

@@ -68,7 +68,13 @@ function createIsomorphicLink() {
 					...getHeaders(),
 				},
 			}));
-			console.warn('requesting.. ', operation);
+			if (
+				!['CreateTestCheckoutSession', 'GetPaymentStatus', 'GetTestCheckoutAvailability'].includes(
+					operation.operationName,
+				)
+			) {
+				console.warn('requesting.. ', operation);
+			}
 			return forward(operation);
 		});
 
