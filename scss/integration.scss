@@ -1,0 +1,113 @@
+// Adapted Petora notification, rating and account details using Gamenix theme tokens.
+.notification-panel,
+.rating-panel {
+	min-width: 0;
+	width: 100%;
+	p {
+		line-height: 1.6;
+	}
+	a {
+		white-space: normal;
+		overflow-wrap: anywhere;
+	}
+	.MuiButton-root {
+		border-radius: 10px;
+	}
+}
+.notification-item {
+	padding: 14px;
+	border: 1px solid var(--color-border, #e5e7eb);
+	border-radius: 12px;
+	transition: background-color 0.18s ease, border-color 0.18s ease;
+	&.unread {
+		background: var(--color-hover, rgba(90, 110, 240, 0.08));
+		border-left: 3px solid #6875e8;
+	}
+	&:hover {
+		background: var(--color-hover, rgba(90, 110, 240, 0.05));
+	}
+}
+.notif-bell-btn {
+	transition: transform 0.2s ease;
+	&:hover {
+		transform: translateY(-2px);
+	}
+	&:focus-visible {
+		outline: 2px solid #6875e8;
+		outline-offset: 2px;
+	}
+	&.ringing svg {
+		animation: gamenix-bell 0.85s ease;
+		transform-origin: 50% 12%;
+	}
+}
+.integration-empty {
+	padding: 28px 16px;
+	text-align: center;
+	color: var(--color-muted, #62666b);
+}
+.rating-panel {
+	padding: 24px 0;
+}
+.rating-summary,
+.rating-form {
+	padding: 24px;
+	border: 1px solid var(--color-border, #e5e7eb);
+	border-radius: 16px;
+	background: var(--color-surface, #fff);
+}
+.rating-card {
+	padding: 20px;
+	border-radius: 14px !important;
+	box-shadow: none !important;
+}
+.rating-image {
+	width: 80px;
+	height: 80px;
+	border-radius: 10px;
+	object-fit: cover;
+}
+.owned-article {
+	width: 285px;
+	max-width: 100%;
+	.community-general-card-config {
+		max-width: 100%;
+	}
+}
+@keyframes gamenix-bell {
+	20%,
+	60% {
+		transform: rotate(12deg);
+	}
+	40%,
+	80% {
+		transform: rotate(-12deg);
+	}
+}
+@media (max-width: 600px) {
+	.rating-summary,
+	.rating-form,
+	.rating-card {
+		padding: 16px;
+	}
+	.rating-panel > .MuiStack-root:first-child {
+		flex-wrap: wrap;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.notif-bell-btn,
+	.notification-item {
+		transition: none;
+	}
+	.notif-bell-btn.ringing svg {
+		animation: none;
+	}
+}
+
+#top .notif-bell-btn {
+	color: #fff;
+}
+.shop-nav a[aria-disabled='true'] {
+	opacity: 0.45;
+	cursor: default;
+}
