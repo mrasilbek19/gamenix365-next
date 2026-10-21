@@ -68,13 +68,6 @@ function createIsomorphicLink() {
 					...getHeaders(),
 				},
 			}));
-			if (
-				!['CreateTestCheckoutSession', 'GetPaymentStatus', 'GetTestCheckoutAvailability'].includes(
-					operation.operationName,
-				)
-			) {
-				console.warn('requesting.. ', operation);
-			}
 			return forward(operation);
 		});
 
@@ -96,7 +89,8 @@ function createIsomorphicLink() {
 			webSocketImpl: LoggingWebSocket,
 		});
 
-		const errorLink = onError(({ graphQLErrors, networkError, response }) => {
+		const errorLink = onError(({ graphQLErrors, networkError, operation }) => {
+			if (operation.getContext().handleErrorsLocally) return;
 			if (graphQLErrors) {
 				graphQLErrors.map(({ message, locations, path, extensions }) => {
 					console.log(`[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`);

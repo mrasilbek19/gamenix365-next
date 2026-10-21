@@ -385,7 +385,7 @@ function select(tree, label, value) {
 	assert.deepEqual(cart.cartVar(), []);
 	reset({ _id: '', memberStatus: '', memberAddress: '' });
 	failLogin = true;
-	await auth.logIn('wrong', 'password');
+	await assert.rejects(auth.logIn('wrong', 'password'));
 	failLogin = false;
 
 	assert.equal(saved().memberId, '');

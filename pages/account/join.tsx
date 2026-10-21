@@ -1,11 +1,13 @@
+import { useTranslation } from 'next-i18next';
 import React, { useCallback, useState } from 'react';
 import { NextPage } from 'next';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
-import { Box, Button, Checkbox, FormControlLabel, FormGroup, Stack } from '@mui/material';
+import { Box, Button, Stack, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { useRouter } from 'next/router';
 import { logIn, signUp } from '../../libs/auth';
 import { sweetMixinErrorAlert } from '../../libs/sweetAlert';
+import PasswordRecovery from '../../libs/components/account/PasswordRecovery';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 
 export const getStaticProps = async ({ locale }: any) => ({
@@ -15,24 +17,17 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const Join: NextPage = () => {
+	const { t } = useTranslation('common');
 	const router = useRouter();
 	const device = useDeviceDetect();
-	const [input, setInput] = useState({ nick: '', shopName: '', password: '', phone: '', type: 'USER' });
+	const [input, setInput] = useState({ nick: '', shopName: '', password: '', phone: '', email: '', type: 'USER' });
+	const [busy, setBusy] = useState(false);
+	const [recoveryOpen, setRecoveryOpen] = useState(false);
 	const [loginView, setLoginView] = useState<boolean>(true);
 
 	/** HANDLERS **/
 	const viewChangeHandler = (state: boolean) => {
 		setLoginView(state);
-	};
-
-	const checkUserTypeHandler = (e: any) => {
-		const checked = e.target.checked;
-		if (checked) {
-			const value = e.target.name;
-			handleInput('type', value);
-		} else {
-			handleInput('type', 'USER');
-		}
 	};
 
 	const handleInput = useCallback((name: any, value: any) => {
@@ -42,18 +37,31 @@ const Join: NextPage = () => {
 	}, []);
 
 	const doLogin = useCallback(async () => {
-		console.warn(input);
+		if (busy) return;
+		setBusy(true);
 		try {
 			await logIn(input.nick, input.password);
-			await router.push(`${router.query.referrer ?? '/'}`);
+			const referrer = router.query.referrer;
+			await router.push(
+				typeof referrer === 'string' && referrer.startsWith('/') && !referrer.startsWith('//') ? referrer : '/',
+			);
 		} catch (err: any) {
 			await sweetMixinErrorAlert(err.message);
+		} finally {
+			setBusy(false);
 		}
-	}, [input]);
+	}, [input, busy, router]);
 
 	const doSignUp = useCallback(async () => {
-		console.warn(input);
+		if (busy) return;
+		setBusy(true);
 		try {
+			if (input.nick.trim().length < 3 || input.nick.trim().length > 12)
+				throw new Error('Username must contain 3–12 characters.');
+			if (input.password.length < 5 || input.password.length > 12 || !input.password.trim())
+				throw new Error('Password must contain 5–12 characters.');
+			if (input.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim()))
+				throw new Error('Enter a valid email address.');
 			if (input.type === 'SHOP' && (!input.shopName.trim() || input.shopName.trim().length > 100)) {
 				throw new Error('Shop Name must contain 1–100 characters.');
 			}
@@ -63,17 +71,30 @@ const Join: NextPage = () => {
 				input.phone,
 				input.type,
 				input.type === 'SHOP' ? input.shopName : undefined,
+				input.email,
 			);
-			await router.push(`${router.query.referrer ?? '/'}`);
+			const referrer = router.query.referrer;
+			await router.push(
+				typeof referrer === 'string' && referrer.startsWith('/') && !referrer.startsWith('//') ? referrer : '/',
+			);
 		} catch (err: any) {
 			await sweetMixinErrorAlert(err.message);
+		} finally {
+			setBusy(false);
 		}
-	}, [input]);
-
-	console.log('+input: ', input);
+	}, [input, busy, router]);
 
 	return (
 		<Stack className={'join-page'}>
+			<PasswordRecovery
+				open={recoveryOpen}
+				onClose={() => setRecoveryOpen(false)}
+				onComplete={() => {
+					setRecoveryOpen(false);
+					setLoginView(true);
+					handleInput('password', '');
+				}}
+			/>
 			<Stack className={'container'}>
 				<Stack className={'main'}>
 					<Stack className={'left'}>
@@ -82,16 +103,16 @@ const Join: NextPage = () => {
 							<span>GAMENIX365</span>
 						</Box>
 						<Box className={'info'}>
-							<span>{loginView ? 'login' : 'signup'}</span>
-							<p>{loginView ? 'Login' : 'Sign'} in with this account across the following sites.</p>
+							<span>{loginView ? t("login") : t("signup")}</span>
+							<p>{loginView ? t("Welcome back to your gaming community.") : t("Create your Gamenix365 account.")}</p>
 						</Box>
 						<Box className={'input-wrap'}>
 							<div className={'input-box'}>
-								<span>{loginView || input.type === 'SHOP' ? 'Username' : 'Nickname'}</span>
+								<span>{loginView || input.type === 'SHOP' ? t("Username") : t("Nickname")}</span>
 								<input
 									type="text"
-									placeholder={loginView || input.type === 'SHOP' ? 'Enter Username' : 'Enter Nickname'}
-									aria-label={loginView || input.type === 'SHOP' ? 'Username' : 'Nickname'}
+									placeholder={loginView || input.type === 'SHOP' ? t("Enter Username") : t("Enter Nickname")}
+									aria-label={loginView || input.type === 'SHOP' ? t("Username") : t("Nickname")}
 									onChange={(e) => handleInput('nick', e.target.value)}
 									required={true}
 									onKeyDown={(event) => {
@@ -102,11 +123,11 @@ const Join: NextPage = () => {
 							</div>
 							{!loginView && input.type === 'SHOP' && (
 								<div className={'input-box'}>
-									<span>Shop Name</span>
+									<span>{t("Shop Name")}</span>
 									<input
 										type="text"
-										aria-label="Shop Name"
-										placeholder="Enter your public shop name"
+										aria-label={t("Shop Name")}
+										placeholder={t("Enter your public shop name")}
 										value={input.shopName}
 										onChange={(e) => handleInput('shopName', e.target.value)}
 										maxLength={100}
@@ -118,10 +139,12 @@ const Join: NextPage = () => {
 								</div>
 							)}
 							<div className={'input-box'}>
-								<span>Password</span>
+								<span>{t("Password (5–12 characters)")}</span>
 								<input
-									type="text"
-									placeholder={'Enter Password'}
+									type="password"
+									autoComplete={loginView ? 'current-password' : 'new-password'}
+									placeholder={t("Enter Password")}
+									value={input.password}
 									onChange={(e) => handleInput('password', e.target.value)}
 									required={true}
 									onKeyDown={(event) => {
@@ -132,10 +155,10 @@ const Join: NextPage = () => {
 							</div>
 							{!loginView && (
 								<div className={'input-box'}>
-									<span>Phone</span>
+									<span>{t("Phone")}</span>
 									<input
 										type="text"
-										placeholder={'Enter Phone'}
+										placeholder={t("Enter Phone")}
 										onChange={(e) => handleInput('phone', e.target.value)}
 										required={true}
 										onKeyDown={(event) => {
@@ -144,48 +167,44 @@ const Join: NextPage = () => {
 									/>
 								</div>
 							)}
+							{!loginView && (
+								<div className="input-box">
+									<span>{t("Email (optional, for password recovery)")}</span>
+									<input
+										type="email"
+										aria-label={t("Email")}
+										autoComplete="email"
+										value={input.email}
+										onChange={(e) => handleInput('email', e.target.value)}
+									/>
+								</div>
+							)}
 						</Box>
 						<Box className={'register'}>
 							{!loginView && (
 								<div className={'type-option'}>
-									<span className={'text'}>I want to be registered as:</span>
-									<div>
-										<FormGroup>
-											<FormControlLabel
-												control={
-													<Checkbox
-														size="small"
-														name={'USER'}
-														onChange={checkUserTypeHandler}
-														checked={input?.type == 'USER'}
-													/>
-												}
-												label="User"
-											/>
-										</FormGroup>
-										<FormGroup>
-											<FormControlLabel
-												control={
-													<Checkbox
-														size="small"
-														name={'SHOP'}
-														onChange={checkUserTypeHandler}
-														checked={input?.type == 'SHOP'}
-													/>
-												}
-												label="Shop"
-											/>
-										</FormGroup>
-									</div>
+									<span className={'text'}>{t("Register as")}</span>
+									<ToggleButtonGroup
+										value={input.type}
+										exclusive
+										fullWidth
+										aria-label={t("Account type")}
+										onChange={(_, value) => {
+											if (value) handleInput('type', value);
+										}}
+									>
+										<ToggleButton value="USER">{t("User")}</ToggleButton>
+										<ToggleButton value="SHOP">{t("Shop")}</ToggleButton>
+									</ToggleButtonGroup>
 								</div>
 							)}
 
+							{!loginView && input.type === 'SHOP' && (
+								<p>{t("Your shop will be reviewed by an administrator before you can sell or organize events.")}</p>
+							)}
 							{loginView && (
 								<div className={'remember-info'}>
-									<FormGroup>
-										<FormControlLabel control={<Checkbox defaultChecked size="small" />} label="Remember me" />
-									</FormGroup>
-									<a>Lost your password?</a>
+									<Button size="small" onClick={() => setRecoveryOpen(true)}>{t("Lost your password?")}{' '}</Button>
 								</div>
 							)}
 
@@ -193,15 +212,16 @@ const Join: NextPage = () => {
 								<Button
 									variant="contained"
 									endIcon={<img src="/img/icons/rightup.svg" alt="" />}
-									disabled={input.nick == '' || input.password == ''}
+									disabled={busy || input.nick == '' || input.password == ''}
 									onClick={doLogin}
 								>
-									LOGIN
+									{busy ? t("Logging in...") : t("LOGIN")}
 								</Button>
 							) : (
 								<Button
 									variant="contained"
 									disabled={
+										busy ||
 										input.nick == '' ||
 										input.password == '' ||
 										input.phone == '' ||
@@ -211,26 +231,22 @@ const Join: NextPage = () => {
 									onClick={doSignUp}
 									endIcon={<img src="/img/icons/rightup.svg" alt="" />}
 								>
-									SIGNUP
+									{busy ? t("Creating account...") : t("SIGNUP")}
 								</Button>
 							)}
 						</Box>
 						<Box className={'ask-info'}>
 							{loginView ? (
-								<p>
-									Not registered yet?
-									<b
+								<p>{t("Not registered yet?")}{' '}<b
 										onClick={() => {
 											viewChangeHandler(false);
 										}}
 									>
-										SIGNUP
+										{busy ? t("Creating account...") : t("SIGNUP")}
 									</b>
 								</p>
 							) : (
-								<p>
-									Have account?
-									<b onClick={() => viewChangeHandler(true)}> LOGIN</b>
+								<p>{t("Have account?")}{' '}<b onClick={() => viewChangeHandler(true)}>{' '}{t("LOGIN")}</b>
 								</p>
 							)}
 						</Box>

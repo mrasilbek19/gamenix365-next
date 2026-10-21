@@ -1,8 +1,11 @@
+import { translateMessage } from '../../i18n';
+import { useTranslation } from 'next-i18next';
 import React, { useCallback, useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 import axios from 'axios';
+import { imageUrl } from '../../uploads';
 import { Messages, REACT_APP_API_URL } from '../../config';
 import { getJwtToken, updateStorage, updateUserInfo } from '../../auth';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
@@ -14,10 +17,13 @@ import { MemberType } from '../../enums/member.enum';
 import { sweetErrorHandling, sweetMixinSuccessAlert } from '../../sweetAlert';
 
 const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
+	const { t } = useTranslation('common');
 	const device = useDeviceDetect();
 	const token = getJwtToken();
 	const user = useReactiveVar(userVar);
 	const isShop = user.memberType === MemberType.SHOP;
+	const [email, setEmail] = useState('');
+	const [password, setPassword] = useState('');
 	const [updateData, setUpdateData] = useState<MemberUpdate>(initialValues);
 
 	/** APOLLO REQUESTS **/
@@ -29,7 +35,7 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 		refetch,
 	} = useQuery(GET_MEMBER, {
 		variables: { input: user._id },
-		skip: !isShop || !user._id,
+		skip: !user._id,
 		fetchPolicy: 'network-only',
 	});
 
@@ -39,26 +45,41 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 			...prev,
 			memberNick: user.memberNick,
 			...(isShop ? { shopName: user.shopName ?? '' } : {}),
+			memberFullName: user.memberFullName,
+			memberDesc: user.memberDesc,
 			memberPhone: user.memberPhone,
 			memberAddress: user.memberAddress,
 			memberImage: user.memberImage,
 		}));
-	}, [user]);
+	}, [
+		user._id,
+		user.memberNick,
+		user.memberPhone,
+		user.memberAddress,
+		user.memberImage,
+		user.memberFullName,
+		user.memberDesc,
+		user.shopName,
+		isShop,
+	]);
 
 	useEffect(() => {
 		const member = memberData?.getMember;
-		if (!isShop || !member || member._id !== user._id) return;
+		if (!member || member._id !== user._id) return;
+		setEmail(member.memberEmail ?? '');
 		setUpdateData((prev) => ({ ...prev, shopName: member.shopName ?? '' }));
 		if (user.shopName !== (member.shopName ?? '')) {
 			userVar({ ...userVar(), shopName: member.shopName ?? '' });
 		}
-	}, [memberData]);
+	}, [memberData, user._id, user.shopName]);
 
 	/** HANDLERS **/
 	const uploadImage = async (e: any) => {
 		try {
-			const image = e.target.files[0];
-			console.log('+image:', image);
+			const image = e.target.files?.[0];
+			if (!image) return;
+			if (!['image/jpeg', 'image/jpg', 'image/png'].includes(image.type) || image.size > 15000000)
+				throw new Error('Choose a JPG or PNG image under 15 MB.');
 
 			const formData = new FormData();
 			formData.append(
@@ -89,14 +110,16 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 				},
 			});
 
-			const responseImage = response.data.data.imageUploader;
-			console.log('+responseImage: ', responseImage);
+			if (response.data.errors?.length) throw new Error(response.data.errors[0].message);
+			const responseImage = response.data.data?.imageUploader;
+			if (!responseImage) throw new Error('Image upload failed. Please try again.');
+
 			updateData.memberImage = responseImage;
 			setUpdateData({ ...updateData });
 
 			return `${REACT_APP_API_URL}/${responseImage}`;
 		} catch (err) {
-			console.log('Error, uploadImage:', err);
+			void sweetErrorHandling(err);
 		}
 	};
 
@@ -104,7 +127,19 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 		try {
 			if (!user._id) throw new Error(Messages.error2);
 
-			const input = { ...updateData, _id: user._id };
+			const input: MemberUpdate = { ...updateData, _id: user._id };
+			if (!input.memberFullName?.trim()) delete input.memberFullName;
+			else if (input.memberFullName.trim().length < 3 || input.memberFullName.trim().length > 100)
+				throw new Error('Full name must contain 3–100 characters.');
+			const normalizedEmail = email.trim().toLowerCase();
+			if (normalizedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail))
+				throw new Error('Enter a valid email address.');
+			if (normalizedEmail !== (memberData?.getMember?.memberEmail ?? '')) input.memberEmail = normalizedEmail || null;
+			if (password) {
+				if (password.length < 5 || password.length > 12 || !password.trim())
+					throw new Error('Use 5–12 characters for your password.');
+				input.memberPassword = password;
+			}
 			if (isShop) {
 				if (input.shopName === '' && !user.shopName) {
 					delete input.shopName;
@@ -128,59 +163,44 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 			const jwtToken = result.data.updateMember?.accessToken;
 			await updateStorage({ jwtToken });
 			updateUserInfo(result.data.updateMember?.accessToken);
-			if (isShop) await refetch();
+			setPassword('');
+			await refetch();
 
 			await sweetMixinSuccessAlert('information updated successfully.');
 		} catch (err: any) {
 			sweetErrorHandling(err).then();
 		}
-	}, [updateData, user._id, isShop]);
+	}, [updateData, user._id, isShop, email, password, memberData, refetch, updateMember, user.shopName]);
 
-	const doDisabledCheck = () => {
-		if (isShop) {
-			if (loading || updating || error) return true;
-			if (updateData.shopName === '' && !user.shopName) return false;
-			return !updateData.shopName?.trim() || updateData.shopName.trim().length > 100;
-		}
-		if (
-			updateData.memberNick === '' ||
-			updateData.memberPhone === '' ||
-			updateData.memberAddress === '' ||
-			updateData.memberImage === ''
-		) {
-			return true;
-		}
-	};
-
-	console.log('+updateData', updateData);
+	const doDisabledCheck = () =>
+		loading ||
+		updating ||
+		!!error ||
+		user.memberStatus !== 'ACTIVE' ||
+		!updateData.memberNick?.trim() ||
+		!updateData.memberPhone?.trim() ||
+		(isShop &&
+			(!!updateData.shopName || !!user.shopName) &&
+			(!updateData.shopName?.trim() || updateData.shopName.trim().length > 100));
 
 	return (
 		<div id="my-profile-page">
 			<Stack className="main-title-box">
 				<Stack className="right-box">
-					<Typography className="main-title">My Profile</Typography>
-					<Typography className="sub-title">We are glad to see you again!</Typography>
+					<Typography className="main-title">{t("My Profile")}</Typography>
+					<Typography className="sub-title">{t("We are glad to see you again!")}</Typography>
 				</Stack>
 			</Stack>
-			{isShop && error && <Alert severity="error">{error.message}</Alert>}
+			{error && <Alert severity="error">{translateMessage(error.message)}</Alert>}
 			<Stack className="top-box">
 				{isShop && (
-					<Typography className="shop-info-title" variant="h6">
-						Shop Information
-					</Typography>
+					<Typography className="shop-info-title" variant="h6">{t("Shop Information")}{' '}</Typography>
 				)}
 				<Stack className="photo-box">
-					<Typography className="title">Photo</Typography>
+					<Typography className="title">{t("Photo")}</Typography>
 					<Stack className="image-big-box">
 						<Stack className="image-box">
-							<img
-								src={
-									updateData?.memberImage
-										? `${REACT_APP_API_URL}/${updateData?.memberImage}`
-										: `/img/profile/defaultUser.svg`
-								}
-								alt=""
-							/>
+							<img src={imageUrl(updateData.memberImage)} alt="" />
 						</Stack>
 						<Stack className="upload-big-box">
 							<input
@@ -191,19 +211,19 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 								accept="image/jpg, image/jpeg, image/png"
 							/>
 							<label htmlFor="hidden-input" className="labeler">
-								<Typography>Upload Profile Image</Typography>
+								<Typography>{t("Upload Profile Image")}</Typography>
 							</label>
-							<Typography className="upload-text">A photo must be in JPG, JPEG or PNG format!</Typography>
+							<Typography className="upload-text">{t("A photo must be in JPG, JPEG or PNG format!")}</Typography>
 						</Stack>
 					</Stack>
 				</Stack>
 				<Stack className="small-input-box">
 					<Stack className="input-box">
-						<Typography className="title">Username</Typography>
+						<Typography className="title">{t("Username")}</Typography>
 						<input
 							type="text"
-							placeholder="Your username"
-							aria-label="Username"
+							placeholder={t("Your username")}
+							aria-label={t("Username")}
 							readOnly={isShop}
 							value={updateData.memberNick}
 							onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberNick: value })}
@@ -212,54 +232,83 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 					{isShop && (
 						<>
 							<Stack className="input-box">
-								<Typography className="title">Shop Name</Typography>
+								<Typography className="title">{t("Shop Name")}</Typography>
 								<input
 									type="text"
-									aria-label="Shop Name"
-									placeholder="Your public shop name"
+									aria-label={t("Shop Name")}
+									placeholder={t("Your public shop name")}
 									value={updateData.shopName ?? ''}
 									maxLength={100}
 									required
 									onChange={({ target: { value } }) => setUpdateData({ ...updateData, shopName: value })}
 								/>
-								<Typography className="shop-name-help">
-									Public business name. Your login username stays the same.
-								</Typography>
-							</Stack>
-							<Stack className="input-box">
-								<Typography className="title">Email</Typography>
-								<input
-									type="email"
-									aria-label="Email"
-									value={memberData?.getMember?._id === user._id ? memberData.getMember.memberEmail ?? '' : ''}
-									placeholder={loading ? 'Loading...' : 'Not provided'}
-									readOnly
-								/>
+								<Typography className="shop-name-help">{t("Public business name. Your login username stays the same.")}{' '}</Typography>
 							</Stack>
 						</>
 					)}
 					<Stack className="input-box">
-						<Typography className="title">Phone</Typography>
+						<Typography className="title">{t("Phone")}</Typography>
 						<input
 							type="text"
-							placeholder="Your Phone"
+							placeholder={t("Your Phone")}
 							value={updateData.memberPhone}
 							onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberPhone: value })}
 						/>
 					</Stack>
 				</Stack>
+				<Stack className="small-input-box">
+					<Stack className="input-box">
+						<Typography className="title">{t("Private email (password recovery)")}</Typography>
+						<input
+							type="email"
+							aria-label={t("Private email")}
+							value={email}
+							maxLength={254}
+							onChange={(e) => setEmail(e.target.value)}
+							disabled={loading}
+						/>
+					</Stack>
+					<Stack className="input-box">
+						<Typography className="title">{t("Full name")}</Typography>
+						<input
+							aria-label={t("Full name")}
+							value={updateData.memberFullName ?? ''}
+							onChange={(e) => setUpdateData({ ...updateData, memberFullName: e.target.value })}
+						/>
+					</Stack>
+					<Stack className="input-box">
+						<Typography className="title">{t("New password (optional)")}</Typography>
+						<input
+							type="password"
+							aria-label={t("New password")}
+							autoComplete="new-password"
+							placeholder={t("Leave blank to keep current password")}
+							value={password}
+							maxLength={12}
+							onChange={(e) => setPassword(e.target.value)}
+						/>
+					</Stack>
+				</Stack>
 				<Stack className="address-box">
-					<Typography className="title">Address</Typography>
+					<Typography className="title">{t("About me / shop")}</Typography>
+					<input
+						aria-label={t("About me")}
+						value={updateData.memberDesc ?? ''}
+						onChange={(e) => setUpdateData({ ...updateData, memberDesc: e.target.value })}
+					/>
+				</Stack>
+				<Stack className="address-box">
+					<Typography className="title">{t("Address")}</Typography>
 					<input
 						type="text"
-						placeholder="Your address"
+						placeholder={t("Your address")}
 						value={updateData.memberAddress}
 						onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberAddress: value })}
 					/>
 				</Stack>
 				<Stack className="about-me-box">
 					<Button className="update-button" onClick={updateProductHandler} disabled={doDisabledCheck()}>
-						<Typography>Update Profile</Typography>
+						<Typography>{t("Update Profile")}</Typography>
 						<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 13 13" fill="none">
 							<g clipPath="url(#clip0_7065_6985)">
 								<path

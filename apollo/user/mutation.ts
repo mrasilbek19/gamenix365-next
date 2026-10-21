@@ -476,3 +476,20 @@ export const CREATE_TEST_CHECKOUT_SESSION = gql`
 		createTestCheckoutSession(input: $input) { paymentId status environment currency checkoutUrl expiresAt }
 	}
 `;
+
+/** PASSWORD RECOVERY **/
+export const REQUEST_PASSWORD_RESET = gql`
+	mutation RequestPasswordReset($input: PasswordResetRequestInput!) {
+		requestPasswordReset(input: $input)
+	}
+`;
+export const VERIFY_PASSWORD_RESET_CODE = gql`
+	mutation VerifyPasswordResetCode($input: PasswordResetVerifyInput!) {
+		verifyPasswordResetCode(input: $input)
+	}
+`;
+export const RESET_PASSWORD = gql`
+	mutation ResetPassword($input: PasswordResetInput!) {
+		resetPassword(input: $input)
+	}
+`;

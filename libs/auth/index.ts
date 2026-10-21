@@ -2,13 +2,16 @@ import decodeJWT from 'jwt-decode';
 import { initializeApollo } from '../../apollo/client';
 import { userVar } from '../../apollo/store';
 import { CustomJwtPayload } from '../types/customJwtPayload';
-import { sweetMixinErrorAlert } from '../sweetAlert';
 import { LOGIN, SIGN_UP } from '../../apollo/user/mutation';
 import { clearCart, restoreCart } from '../cart';
 
 export function getJwtToken(): any {
 	if (typeof window !== 'undefined') {
-		return localStorage.getItem('accessToken') ?? '';
+		try {
+			return localStorage.getItem('accessToken') ?? '';
+		} catch {
+			return '';
+		}
 	}
 }
 
@@ -17,52 +20,15 @@ export function setJwtToken(token: string) {
 }
 
 export const logIn = async (nick: string, password: string): Promise<void> => {
-	try {
-		const { jwtToken } = await requestJwtToken({ nick, password });
-
-		if (jwtToken) {
-			updateStorage({ jwtToken });
-			updateUserInfo(jwtToken);
-		}
-	} catch (err) {
-		console.warn('login err', err);
-		logOut();
-		// throw new Error('Login Err');
-	}
-};
-
-const requestJwtToken = async ({
-	nick,
-	password,
-}: {
-	nick: string;
-	password: string;
-}): Promise<{ jwtToken: string }> => {
-	const apolloClient = await initializeApollo();
-
-	try {
-		const result = await apolloClient.mutate({
-			mutation: LOGIN,
-			variables: { input: { memberNick: nick, memberPassword: password } },
-			fetchPolicy: 'network-only',
-		});
-
-		console.log('---------- login ----------');
-		const { accessToken } = result?.data?.login;
-
-		return { jwtToken: accessToken };
-	} catch (err: any) {
-		console.log('request token err', err.graphQLErrors);
-		switch (err.graphQLErrors[0].message) {
-			case 'Definer: login and password do not match':
-				await sweetMixinErrorAlert('Please check your password again');
-				break;
-			case 'Definer: user has been blocked!':
-				await sweetMixinErrorAlert('User has been blocked!');
-				break;
-		}
-		throw new Error('token error');
-	}
+	const { data } = await initializeApollo().mutate({
+		mutation: LOGIN,
+		context: { handleErrorsLocally: true },
+		variables: { input: { memberNick: nick.trim(), memberPassword: password } },
+	});
+	const jwtToken = data?.login?.accessToken;
+	if (!jwtToken) throw new Error('Unable to log in. Please try again.');
+	updateStorage({ jwtToken });
+	updateUserInfo(jwtToken);
 };
 
 export const signUp = async (
@@ -71,67 +37,26 @@ export const signUp = async (
 	phone: string,
 	type: string,
 	shopName?: string,
+	memberEmail?: string,
 ): Promise<void> => {
-	try {
-		const { jwtToken } = await requestSignUpJwtToken({ nick, password, phone, type, shopName });
-
-		if (jwtToken) {
-			updateStorage({ jwtToken });
-			updateUserInfo(jwtToken);
-		}
-	} catch (err) {
-		console.warn('login err', err);
-		logOut();
-		// throw new Error('Login Err');
-	}
-};
-
-const requestSignUpJwtToken = async ({
-	nick,
-	password,
-	phone,
-	type,
-	shopName,
-}: {
-	nick: string;
-	password: string;
-	phone: string;
-	type: string;
-	shopName?: string;
-}): Promise<{ jwtToken: string }> => {
-	const apolloClient = await initializeApollo();
-
-	try {
-		const result = await apolloClient.mutate({
-			mutation: SIGN_UP,
-			variables: {
-				input: {
-					memberNick: nick,
-					memberPassword: password,
-					memberPhone: phone,
-					memberType: type,
-					...(type === 'SHOP' && shopName !== undefined ? { shopName: shopName.trim() } : {}),
-				},
+	const { data } = await initializeApollo().mutate({
+		mutation: SIGN_UP,
+		context: { handleErrorsLocally: true },
+		variables: {
+			input: {
+				memberNick: nick.trim(),
+				memberPassword: password,
+				memberPhone: phone.trim(),
+				memberType: type,
+				...(type === 'SHOP' && shopName !== undefined ? { shopName: shopName.trim() } : {}),
+				...(memberEmail?.trim() ? { memberEmail: memberEmail.trim().toLowerCase() } : {}),
 			},
-			fetchPolicy: 'network-only',
-		});
-
-		console.log('---------- login ----------');
-		const { accessToken } = result?.data?.signup;
-
-		return { jwtToken: accessToken };
-	} catch (err: any) {
-		console.log('request token err', err.graphQLErrors);
-		switch (err.graphQLErrors[0].message) {
-			case 'Definer: login and password do not match':
-				await sweetMixinErrorAlert('Please check your password again');
-				break;
-			case 'Definer: user has been blocked!':
-				await sweetMixinErrorAlert('User has been blocked!');
-				break;
-		}
-		throw new Error('token error');
-	}
+		},
+	});
+	const jwtToken = data?.signup?.accessToken;
+	if (!jwtToken) throw new Error('Unable to register. Please try again.');
+	updateStorage({ jwtToken });
+	updateUserInfo(jwtToken);
 };
 
 export const updateStorage = ({ jwtToken }: { jwtToken: any }) => {
@@ -142,7 +67,15 @@ export const updateStorage = ({ jwtToken }: { jwtToken: any }) => {
 export const updateUserInfo = (jwtToken: any) => {
 	if (!jwtToken) return false;
 
-	const claims = decodeJWT<CustomJwtPayload>(jwtToken);
+	let claims: CustomJwtPayload;
+	try {
+		claims = decodeJWT<CustomJwtPayload>(jwtToken);
+		if (!claims._id || (claims.exp && claims.exp * 1000 <= Date.now())) throw new Error('Session expired');
+	} catch {
+		deleteStorage();
+		deleteUserInfo();
+		return false;
+	}
 	if (claims._id !== userVar()._id) {
 		if (userVar()._id) clearCart();
 		restoreCart(claims._id ?? '', !userVar()._id);
