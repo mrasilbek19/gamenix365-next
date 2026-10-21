@@ -933,5 +933,16 @@
   "An account already uses this email. Sign in with your existing method; account linking is not enabled.": "Аккаунт с этой почтой уже существует. Войдите прежним способом; привязка аккаунтов недоступна.",
   "This account cannot use Google sign-in.": "Этот аккаунт не может использовать вход через Google.",
   "Use Continue with Google to sign in to this account.": "Войдите в этот аккаунт через Google.",
-  "enum.MemberAuthType.GOOGLE": "Google"
+  "enum.MemberAuthType.GOOGLE": "Google",
+  "Your order has been created": "Ваш заказ создан",
+  "Awaiting confirmation. No payment has been collected.": "Заказ ожидает подтверждения. Оплата не списана.",
+  "Order number": "Номер заказа",
+  "Total payment amount": "Сумма к оплате",
+  "KakaoPay test payment": "Тестовая оплата KakaoPay",
+  "Checking payment availability...": "Проверяем доступность оплаты...",
+  "Payment availability could not be checked. Your order is saved; do not place it again.": "Не удалось проверить доступность оплаты. Заказ сохранён; не оформляйте его повторно.",
+  "KakaoPay requires KRW prices. This order is in USD and cannot be paid with KakaoPay.": "KakaoPay требует цены в KRW. Этот заказ в USD нельзя оплатить через KakaoPay.",
+  "A verified KakaoPay test channel is also required.": "Также требуется проверенный тестовый канал KakaoPay.",
+  "KakaoPay is currently unavailable": "KakaoPay сейчас недоступен",
+  "View My Orders": "Посмотреть мои заказы"
 }

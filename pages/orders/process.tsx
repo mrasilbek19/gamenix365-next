@@ -12,6 +12,8 @@ import { cartVar, clearPurchasedCart } from '../../libs/cart';
 import { OrderDeliveryType } from '../../libs/enums/order.enum';
 import { imageUrl } from '../../libs/uploads';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
+import KakaoPayCheckout from '../../libs/components/payment/KakaoPayCheckout';
+import { Order } from '../../libs/types/order/order';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 
 export const getStaticProps = async ({ locale }: any) => ({
@@ -28,6 +30,7 @@ const OrderProcess: NextPage = () => {
 	const [delivery, setDelivery] = useState(OrderDeliveryType.DELIVERY);
 	const [address, setAddress] = useState(user.memberAddress ?? '');
 	const [message, setMessage] = useState('');
+	const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
 	const ordering = useRef(false);
 	const subtotal = cart.reduce((total, item) => total + item.product.productPrice * item.itemQuantity, 0);
 	const fee =
@@ -46,11 +49,14 @@ const OrderProcess: NextPage = () => {
 	useEffect(() => {
 		setAddress(user.memberAddress ?? '');
 	}, [user._id, user.memberAddress]);
+	useEffect(() => {
+		setCreatedOrder(null);
+	}, [user._id]);
 
 	/** HANDLERS **/
 	const confirmOrderHandler = async (event: React.FormEvent) => {
 		event.preventDefault();
-		if (ordering.current || !cart.length) return;
+		if (ordering.current || createdOrder || !cart.length) return;
 		if (!user._id) {
 			await router.push({ pathname: '/account/join', query: { referrer: '/orders/process' } });
 			return;
@@ -69,7 +75,7 @@ const OrderProcess: NextPage = () => {
 		const memberId = user._id;
 		let orderCreated = false;
 		try {
-			await createOrder({
+			const { data } = await createOrder({
 				variables: {
 					input: {
 						orderDeliveryType: delivery,
@@ -85,7 +91,11 @@ const OrderProcess: NextPage = () => {
 			orderCreated = true;
 			clearPurchasedCart(orderedItems, memberId);
 			if (userVar()._id !== memberId) return;
-			await router.push('/orders');
+			if (!data?.createOrder || data.createOrder.memberId !== memberId) {
+				await router.push('/orders');
+				return;
+			}
+			setCreatedOrder(data.createOrder);
 		} catch (err: any) {
 			if (userVar()._id === memberId)
 				setMessage(orderCreated ? 'Your order was created. Open My Orders to view it.' : err.message);
@@ -102,6 +112,8 @@ const OrderProcess: NextPage = () => {
 				</Alert>
 			</div>
 		);
+
+	if (createdOrder?.memberId === user._id) return <KakaoPayCheckout order={createdOrder} />;
 
 	if (!cart.length)
 		return (

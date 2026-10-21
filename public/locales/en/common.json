@@ -934,5 +934,16 @@
   "An account already uses this email. Sign in with your existing method; account linking is not enabled.": "An account already uses this email. Sign in with your existing method; account linking is not enabled.",
   "This account cannot use Google sign-in.": "This account cannot use Google sign-in.",
   "Use Continue with Google to sign in to this account.": "Use Continue with Google to sign in to this account.",
-  "enum.MemberAuthType.GOOGLE": "Google"
+  "enum.MemberAuthType.GOOGLE": "Google",
+  "Your order has been created": "Your order has been created",
+  "Awaiting confirmation. No payment has been collected.": "Awaiting confirmation. No payment has been collected.",
+  "Order number": "Order number",
+  "Total payment amount": "Total payment amount",
+  "KakaoPay test payment": "KakaoPay test payment",
+  "Checking payment availability...": "Checking payment availability...",
+  "Payment availability could not be checked. Your order is saved; do not place it again.": "Payment availability could not be checked. Your order is saved; do not place it again.",
+  "KakaoPay requires KRW prices. This order is in USD and cannot be paid with KakaoPay.": "KakaoPay requires KRW prices. This order is in USD and cannot be paid with KakaoPay.",
+  "A verified KakaoPay test channel is also required.": "A verified KakaoPay test channel is also required.",
+  "KakaoPay is currently unavailable": "KakaoPay is currently unavailable",
+  "View My Orders": "View My Orders"
 }

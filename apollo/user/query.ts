@@ -1,5 +1,16 @@
 import { gql } from '@apollo/client';
 
+export const GET_KAKAOPAY_TEST_AVAILABILITY = gql`
+	query GetKakaoPayTestAvailability {
+		getKakaoPayTestAvailability {
+			enabled
+			currency
+			requiredCurrency
+			blockers
+		}
+	}
+`;
+
 /**************************
  *         MEMBER         *
  *************************/
