@@ -10,6 +10,7 @@ import MyProducts from '../../libs/components/mypage/MyProducts';
 import MyFavorites from '../../libs/components/mypage/MyFavorites';
 import RecentlyVisited from '../../libs/components/mypage/RecentlyVisited';
 import AddProduct from '../../libs/components/mypage/AddNewProduct';
+import { Notifications } from '../../libs/components/notifications/NotificationBell';
 import MyProfile from '../../libs/components/mypage/MyProfile';
 import MyArticles from '../../libs/components/mypage/MyArticles';
 import { useMutation, useReactiveVar } from '@apollo/client';
@@ -138,6 +139,7 @@ const MyPage: NextPage = () => {
 								{category === 'myArticles' && <MyArticles />}
 								{category === 'writeArticle' && <WriteArticle />}
 								{category === 'myProfile' && <MyProfile />}
+								{category === 'notifications' && <Notifications />}
 								{category === 'followers' && (
 									<MemberFollowers
 										subscribeHandler={subscribeHandler}

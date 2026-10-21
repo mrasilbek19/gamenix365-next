@@ -735,3 +735,34 @@ export const GET_PAYMENT_STATUS = gql`
 		}
 	}
 `;
+
+/** NOTIFICATIONS **/
+export const GET_NOTIFICATIONS = gql`
+	query GetNotifications($input: NotificationsInquiry!) {
+		getNotifications(input: $input) {
+			list {
+				_id
+				notificationType
+				notificationStatus
+				notificationGroup
+				notificationTitle
+				notificationDesc
+				authorId
+				productId
+				articleId
+				orderId
+				eventId
+				createdAt
+				updatedAt
+			}
+			metaCounter {
+				total
+			}
+		}
+	}
+`;
+export const GET_UNREAD_NOTIFICATIONS_COUNT = gql`
+	query GetUnreadNotificationsCount {
+		getUnreadNotificationsCount
+	}
+`;

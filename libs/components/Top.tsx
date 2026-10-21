@@ -15,7 +15,7 @@ import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined
 import { CaretDown } from 'phosphor-react';
 import useDeviceDetect from '../hooks/useDeviceDetect';
 import Link from 'next/link';
-import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
+import NotificationBell from './notifications/NotificationBell';
 import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import IconButton from '@mui/material/IconButton';
@@ -156,7 +156,7 @@ const Top = () => {
 
 	const languageControls = (
 		<div className={'lan-box'}>
-			{user?._id && <NotificationsOutlinedIcon className={'notification-icon'} />}
+			<NotificationBell />
 			<Tooltip title={t(mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode')}>
 				<IconButton
 					className={'theme-toggle'}

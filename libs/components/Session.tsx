@@ -2,13 +2,14 @@ import { useEffect } from 'react';
 import { useApolloClient, useReactiveVar } from '@apollo/client';
 import { useRouter } from 'next/router';
 import { getJwtToken, logOut } from '../auth';
-import { userVar } from '../../apollo/store';
+import { socketVar, userVar } from '../../apollo/store';
 import { GET_MEMBER } from '../../apollo/user/query';
 
 export default function Session() {
 	const client = useApolloClient();
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
+	const token = getJwtToken();
 	useEffect(() => {
 		if (!user._id) return;
 		let cancelled = false;
@@ -41,5 +42,26 @@ export default function Session() {
 			window.removeEventListener('focus', refresh);
 		};
 	}, [client, user._id, router.asPath]);
+	useEffect(() => {
+		let disposed = false;
+		let socket: WebSocket;
+		let timer: ReturnType<typeof setTimeout>;
+		const connect = () => {
+			socket = new WebSocket(
+				`${process.env.REACT_APP_API_WS ?? 'ws://127.0.0.1:3007'}?token=${encodeURIComponent(token ?? '')}`,
+			);
+			socketVar(socket);
+			socket.addEventListener('close', () => {
+				if (!disposed) timer = setTimeout(connect, 5000);
+			});
+		};
+		connect();
+		return () => {
+			disposed = true;
+			clearTimeout(timer);
+			socket?.close();
+			socketVar(undefined);
+		};
+	}, [token]);
 	return null;
 }

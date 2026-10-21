@@ -66,29 +66,20 @@ const Chat = ({ open, onClose }: ChatProps) => {
 
 	/** LIFECYCLES **/
 	useEffect(() => {
-		socket.onmessage = (msg) => {
-			const data = JSON.parse(msg.data);
-			console.log('WebSocket message:', data);
-
-			switch (data.event) {
-				case 'info':
-					const newInfo: InfoPayload = data;
-					setOnlineUsers(newInfo.totalClients);
-					break;
-
-				case 'getMessages':
-					const list: MessagePayload[] = data.list;
-					setMessagesList(list);
-					break;
-
-				case 'message':
-					const newMessage: MessagePayload = data;
-					messagesList.push(newMessage);
-					setMessagesList([...messagesList]);
-					break;
+		if (!socket) return;
+		const receive = (msg: MessageEvent) => {
+			try {
+				const data = JSON.parse(msg.data);
+				if (data.event === 'info') setOnlineUsers(data.totalClients);
+				if (data.event === 'getMessages') setMessagesList(data.list);
+				if (data.event === 'message') setMessagesList((list) => [...list, data]);
+			} catch {
+				/* Ignore frames outside the public chat protocol. */
 			}
 		};
-	}, [socket, messagesList]);
+		socket.addEventListener('message', receive);
+		return () => socket.removeEventListener('message', receive);
+	}, [socket]);
 
 	/** HANDLERS **/
 	const getInputMessageHandler = useCallback(
@@ -111,6 +102,8 @@ const Chat = ({ open, onClose }: ChatProps) => {
 
 	const onClickHandler = () => {
 		if (!messageInput) sweetErrorAlert(Messages.error4);
+		else if (!socket || socket.readyState !== WebSocket.OPEN)
+			sweetErrorAlert('Chat is reconnecting. Please try again.');
 		else {
 			socket.send(JSON.stringify({ event: 'message', data: messageInput }));
 			setMessageInput('');

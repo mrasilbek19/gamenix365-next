@@ -22,6 +22,7 @@ import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
 import EditNoteOutlinedIcon from '@mui/icons-material/EditNoteOutlined';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 
 const MyMenu = () => {
@@ -136,6 +137,16 @@ const MyMenu = () => {
 						<Typography className={'shop-section-title'}>{t("ACTIVITY")}</Typography>
 
 						<List className={'shop-nav'}>
+							<ListItem className={pathname === 'notifications' ? 'focus' : ''}>
+								<Link
+									href="/mypage?category=notifications"
+									scroll={false}
+									aria-current={pathname === 'notifications' ? 'page' : undefined}
+								>
+									<NotificationsOutlinedIcon />
+									<Typography>{t("Notifications")}</Typography>
+								</Link>
+							</ListItem>
 							<ListItem className={pathname === 'myFavorites' ? 'focus' : ''}>
 								<Link
 									href={{
@@ -507,6 +518,12 @@ const MyMenu = () => {
 									)}
 									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("My Profile")}{' '}</Typography>
 								</div>
+							</Link>
+						</ListItem>
+						<ListItem className={pathname === 'notifications' ? 'focus' : ''}>
+							<Link href="/mypage?category=notifications">
+								<NotificationsOutlinedIcon />
+								<Typography>{t("Notifications")}</Typography>
 							</Link>
 						</ListItem>
 						<ListItem onClick={logoutHandler}>
