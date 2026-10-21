@@ -910,5 +910,15 @@
   "The verification code is wrong or has expired!": "인증 코드가 올바르지 않거나 만료되었습니다!",
   "Your reset session has expired, please start again!": "비밀번호 재설정이 만료되었습니다. 처음부터 다시 진행해 주세요!",
   "Please provide jpg, jpeg or png images!": "JPG, JPEG 또는 PNG 이미지를 선택해 주세요!",
-  "Self subscription is denied!": "자기 자신을 팔로우할 수 없습니다!"
+  "Self subscription is denied!": "자기 자신을 팔로우할 수 없습니다!",
+  "Your setup. Your community.": "나만의 셋업. 함께하는 커뮤니티.",
+  "Welcome back": "다시 오신 것을 환영해요",
+  "Join the community": "커뮤니티에 참여하세요",
+  "Sign up": "회원가입",
+  "Create account": "계정 만들기",
+  "Forgot Password?": "비밀번호를 잊으셨나요?",
+  "Show password": "비밀번호 표시",
+  "Hide password": "비밀번호 숨기기",
+  "Close authentication": "로그인 창 닫기",
+  "Close password recovery": "비밀번호 복구 창 닫기"
 }

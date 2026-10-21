@@ -910,5 +910,15 @@
   "The verification code is wrong or has expired!": "Код подтверждения неверен или просрочен!",
   "Your reset session has expired, please start again!": "Сессия сброса пароля истекла. Начните заново!",
   "Please provide jpg, jpeg or png images!": "Выберите изображения JPG, JPEG или PNG!",
-  "Self subscription is denied!": "Нельзя подписаться на себя!"
+  "Self subscription is denied!": "Нельзя подписаться на себя!",
+  "Your setup. Your community.": "Твоё игровое место. Твоё сообщество.",
+  "Welcome back": "С возвращением",
+  "Join the community": "Присоединяйтесь к сообществу",
+  "Sign up": "Регистрация",
+  "Create account": "Создать аккаунт",
+  "Forgot Password?": "Забыли пароль?",
+  "Show password": "Показать пароль",
+  "Hide password": "Скрыть пароль",
+  "Close authentication": "Закрыть окно входа",
+  "Close password recovery": "Закрыть восстановление пароля"
 }

@@ -26,6 +26,7 @@ import { Logout } from '@mui/icons-material';
 import { REACT_APP_API_URL } from '../config';
 
 import Basket from './basket/Basket';
+import AuthDialog from './account/AuthDialog';
 import { changeLanguage, isLanguage } from '../i18n';
 
 const Top = () => {
@@ -44,6 +45,7 @@ const Top = () => {
 	const [logoutAnchor, setLogoutAnchor] = React.useState<null | HTMLElement>(null);
 	const logoutOpen = Boolean(logoutAnchor);
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+	const [authOpen, setAuthOpen] = useState(false);
 
 	/** LIFECYCLES **/
 	useEffect(() => {
@@ -238,6 +240,7 @@ const Top = () => {
 	if (device == 'mobile') {
 		return (
 			<Stack className={'mobile-header'}>
+				<AuthDialog open={authOpen} onClose={() => setAuthOpen(false)} />
 				<div className={'announcement-bar'}>{t('Your setup. Your community. Gamenix365.')}</div>
 				<Box component={'div'} className={'mobile-brand'}>
 					<Link href={'/'} className={'brand-name'}>
@@ -246,6 +249,7 @@ const Top = () => {
 					<Stack className={'mobile-actions'}>
 						<Link
 							href={user?._id ? '/mypage' : '/account/join'}
+							onClick={(event) => { if (!user._id) { event.preventDefault(); setAuthOpen(true); } }}
 							aria-label={user?._id ? t('My account') : t('Login/Signup')}
 						>
 							<AccountCircleOutlinedIcon />
@@ -291,7 +295,7 @@ const Top = () => {
 						)}
 						{user.memberType === MemberType.USER && <Link href="/events/registrations">{t('My registrations')}</Link>}
 						{user.memberType === MemberType.ADMIN && <Link href="/_admin/users">{t('Administration')}</Link>}
-						{!user._id && <Link href="/account/join">{t('Login/Signup')}</Link>}
+						{!user._id && <Button className="auth-trigger" onClick={() => { setMobileMenuOpen(false); setAuthOpen(true); }}>{t('Login/Signup')}</Button>}
 					</Stack>
 					{user._id && (
 						<Button className="mobile-nav-logout" onClick={() => logOut()} startIcon={<Logout />}>
@@ -304,6 +308,7 @@ const Top = () => {
 	} else {
 		return (
 			<Stack className={'navbar'}>
+				<AuthDialog open={authOpen} onClose={() => setAuthOpen(false)} />
 				<div className={'announcement-bar'}>{t('Your setup. Your community. Gamenix365.')}</div>
 				<Stack className={`navbar-main ${colorChange ? 'transparent' : ''} ${bgColor ? 'transparent' : ''}`}>
 					<Stack className={'container'}>
@@ -346,7 +351,7 @@ const Top = () => {
 									</Menu>
 								</>
 							) : (
-								<Link href={'/account/join'} aria-current={router.pathname === '/account/join' ? 'page' : undefined}>
+								<Link href={'/account/join'} aria-haspopup="dialog" onClick={(event) => { event.preventDefault(); setAuthOpen(true); }}>
 									<div className={'join-box'}>
 										<AccountCircleOutlinedIcon />
 										<span>

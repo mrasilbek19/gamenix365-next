@@ -9,11 +9,13 @@ import {
 	DialogActions,
 	DialogContent,
 	DialogTitle,
+	IconButton,
 	Stack,
 	TextField,
 	Typography,
 } from '@mui/material';
 import { REQUEST_PASSWORD_RESET, VERIFY_PASSWORD_RESET_CODE, RESET_PASSWORD } from '../../../apollo/user/mutation';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { sweetMixinSuccessAlert } from '../../sweetAlert';
 
 // Petora's request → code → reset interaction, using Gamenix's existing inputs.
@@ -91,7 +93,8 @@ export default function PasswordRecovery({
 		}
 	};
 	return (
-		<Dialog open={open} onClose={busy ? undefined : onClose} fullWidth maxWidth="xs" aria-labelledby="recovery-title">
+		<Dialog className="auth-recovery" open={open} onClose={busy ? undefined : onClose} fullWidth maxWidth="xs" aria-labelledby="recovery-title">
+			<IconButton className="auth-close" aria-label={t('Close password recovery')} disabled={busy} onClick={onClose}><CloseRoundedIcon /></IconButton>
 			<form onSubmit={submit}>
 				<DialogTitle id="recovery-title">
 					{t(['Recover password', 'Enter your code', 'Set a new password'][step])}

@@ -911,5 +911,15 @@
   "The verification code is wrong or has expired!": "The verification code is wrong or has expired!",
   "Your reset session has expired, please start again!": "Your reset session has expired, please start again!",
   "Please provide jpg, jpeg or png images!": "Please provide jpg, jpeg or png images!",
-  "Self subscription is denied!": "Self subscription is denied!"
+  "Self subscription is denied!": "Self subscription is denied!",
+  "Your setup. Your community.": "Your setup. Your community.",
+  "Welcome back": "Welcome back",
+  "Join the community": "Join the community",
+  "Sign up": "Sign up",
+  "Create account": "Create account",
+  "Forgot Password?": "Forgot Password?",
+  "Show password": "Show password",
+  "Hide password": "Hide password",
+  "Close authentication": "Close authentication",
+  "Close password recovery": "Close password recovery"
 }
