@@ -1,3 +1,5 @@
+import { useTranslation } from 'next-i18next';
+import { REMOVE_COMMENT_BY_ADMIN } from '../../apollo/admin/mutation';
 import { formatDateTime } from '../../libs/date';
 import React, { useEffect, useState } from 'react';
 import { NextPage } from 'next';
@@ -37,6 +39,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
+	const { t } = useTranslation('common');
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const [chatOpen, setChatOpen] = useState<boolean>(false);
@@ -67,6 +70,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 	/** APOLLO REQUESTS **/
 	const [likeTargetBoardArticle] = useMutation(LIKE_TARGET_BOARD_ARTICLE);
 	const [createComment] = useMutation(CREATE_COMMENT);
+	const [removeComment, { loading: removing }] = useMutation(REMOVE_COMMENT_BY_ADMIN);
 	const [updateComment] = useMutation(UPDATE_COMMENT);
 
 	const {
@@ -426,6 +430,21 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 														</Typography>
 													</Stack>
 												</Stack>
+												{user.memberType === 'ADMIN' && user.memberStatus === 'ACTIVE' && (
+													<Button
+														color="error"
+														disabled={removing}
+														onClick={async () => {
+															if (!(await sweetConfirmAlert('Permanently remove this comment?'))) return;
+															try {
+																await removeComment({ variables: { input: commentData._id } });
+																await getCommentsRefetch();
+															} catch (err: any) {
+																await sweetMixinErrorAlert(err.message);
+															}
+														}}
+													>{t("Remove")}{' '}</Button>
+												)}
 												{commentData?.memberId === user?._id && (
 													<Stack className="buttons">
 														<IconButton
