@@ -233,14 +233,32 @@ export const MemberPanelList = (props: MemberPanelListType) => {
 												sx={{ p: 1 }}
 											>
 												{Object.values(MemberStatus)
-													.filter((ele: string) => ele !== member?.memberStatus)
+													.filter(
+														(ele: string) =>
+															ele !== member?.memberStatus &&
+															(ele !== MemberStatus.PENDING || member.memberType === MemberType.SHOP),
+													)
 													.map((status: string) => (
 														<MenuItem
 															onClick={() => updateMemberHandler({ _id: member._id, memberStatus: status })}
-															key={status}
+															key={
+																member.memberType === MemberType.SHOP && member.memberStatus === MemberStatus.PENDING
+																	? status === MemberStatus.ACTIVE
+																		? 'Approve shop'
+																		: status === MemberStatus.BLOCK
+																		? 'Reject / block'
+																		: status
+																	: status
+															}
 														>
 															<Typography variant={'subtitle1'} component={'span'}>
-																{status}
+																{member.memberType === MemberType.SHOP && member.memberStatus === MemberStatus.PENDING
+																	? status === MemberStatus.ACTIVE
+																		? t("Approve shop")
+																		: status === MemberStatus.BLOCK
+																		? t("Reject / block")
+																		: t('enum.MemberStatus.' + status)
+																	: t('enum.MemberStatus.' + status)}
 															</Typography>
 														</MenuItem>
 													))}
