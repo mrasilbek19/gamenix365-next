@@ -766,3 +766,42 @@ export const GET_UNREAD_NOTIFICATIONS_COUNT = gql`
 		getUnreadNotificationsCount
 	}
 `;
+
+/** RATINGS (separate from comments) **/
+export const GET_REVIEWS = gql`
+	query GetReviews($input: ReviewsInquiry!) {
+		getReviews(input: $input) {
+			list {
+				_id
+				reviewStatus
+				reviewGroup
+				reviewRefId
+				reviewRating
+				reviewMessage
+				reviewImages
+				memberId
+				createdAt
+				updatedAt
+				memberData {
+					_id
+					memberNick
+					shopName
+					memberType
+					memberImage
+				}
+			}
+			metaCounter {
+				total
+			}
+			stats {
+				totalReviews
+				averageRating
+				ratingDistribution {
+					star
+					count
+					percentage
+				}
+			}
+		}
+	}
+`;

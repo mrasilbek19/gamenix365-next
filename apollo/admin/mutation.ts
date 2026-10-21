@@ -186,3 +186,20 @@ export const REMOVE_EVENT_BY_ADMIN = gql`
 		}
 	}
 `;
+
+export const UPDATE_REVIEW_BY_ADMIN = gql`
+	mutation UpdateReviewByAdmin($input: AdminReviewUpdate!) {
+		updateReviewByAdmin(input: $input) {
+			_id
+			reviewStatus
+		}
+	}
+`;
+export const REMOVE_REVIEW_BY_ADMIN = gql`
+	mutation RemoveReviewByAdmin($reviewId: String!) {
+		removeReviewByAdmin(reviewId: $reviewId) {
+			_id
+			reviewStatus
+		}
+	}
+`;

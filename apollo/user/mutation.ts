@@ -507,3 +507,22 @@ export const MARK_ALL_NOTIFICATIONS_READ = gql`
 		markAllNotificationsRead
 	}
 `;
+
+export const CREATE_NEW_REVIEW = gql`
+	mutation CreateNewReview($input: ReviewInput!) {
+		createNewReview(input: $input) {
+			_id
+			reviewRating
+			reviewMessage
+		}
+	}
+`;
+export const UPDATE_REVIEW = gql`
+	mutation UpdateReview($input: ReviewUpdate!) {
+		updateReview(input: $input) {
+			_id
+			reviewRating
+			reviewMessage
+		}
+	}
+`;
