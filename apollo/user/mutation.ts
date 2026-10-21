@@ -470,13 +470,6 @@ export const UPDATE_EVENT_PARTICIPANT = gql`
 	}
 `;
 
-/** SANDBOX PAYMENTS **/
-export const CREATE_TEST_CHECKOUT_SESSION = gql`
-	mutation CreateTestCheckoutSession($input: TestCheckoutInput!) {
-		createTestCheckoutSession(input: $input) { paymentId status environment currency checkoutUrl expiresAt }
-	}
-`;
-
 /** PASSWORD RECOVERY **/
 export const REQUEST_PASSWORD_RESET = gql`
 	mutation RequestPasswordReset($input: PasswordResetRequestInput!) {

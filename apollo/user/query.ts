@@ -721,21 +721,6 @@ export const GET_EVENT_PARTICIPANTS = gql`
 	}
 `;
 
-/** SANDBOX PAYMENTS **/
-export const GET_TEST_CHECKOUT_AVAILABILITY = gql`
-	query GetTestCheckoutAvailability {
-		getTestCheckoutAvailability { enabled reason buyerCountries }
-	}
-`;
-
-export const GET_PAYMENT_STATUS = gql`
-	query GetPaymentStatus($paymentId: String!) {
-		getPaymentStatus(paymentId: $paymentId) {
-			_id orderId status verifiedSuccess environment currency amountMinor reconciliationStatus verifiedAt expiresAt
-		}
-	}
-`;
-
 /** NOTIFICATIONS **/
 export const GET_NOTIFICATIONS = gql`
 	query GetNotifications($input: NotificationsInquiry!) {

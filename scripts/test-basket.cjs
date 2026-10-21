@@ -156,10 +156,6 @@ let states,
 	evictions,
 	collections,
 	failLogin = false;
-let checkoutAvailable = false,
-	sessionFailure = false,
-	sessionRequests = [],
-	hostedRedirects = [];
 const hooks = {
 	...React,
 	useMemo(callback) {
@@ -257,7 +253,6 @@ Module._load = function (request, parent, ...args) {
 				useQuery: () => ({
 					data: {
 						getMyOrders: [],
-						getTestCheckoutAvailability: { enabled: checkoutAvailable, buyerCountries: ['US'] },
 					},
 					loading: false,
 					refetch: async () => {
@@ -267,21 +262,6 @@ Module._load = function (request, parent, ...args) {
 				}),
 				useMutation: () => [
 					async (options) => {
-						if (options.variables.input.idempotencyKey) {
-							sessionRequests.push(options.variables.input);
-							if (sessionFailure) throw Error('Synthetic session interruption');
-							return {
-								data: {
-									createTestCheckoutSession: {
-										paymentId: '507f1f77bcf86cd799439019',
-										status: 'PENDING',
-										environment: 'SANDBOX',
-										currency: 'USD',
-										checkoutUrl: 'https://checkout.portone.io/fixture-only',
-									},
-								},
-							};
-						}
 						requests.push(options.variables);
 						if (waitForOrder)
 							await new Promise((resolve) => {
@@ -311,10 +291,6 @@ function token(id) {
 	);
 }
 function reset(user = { _id: 'buyer', memberStatus: 'ACTIVE', memberAddress: 'Seoul' }) {
-	checkoutAvailable = false;
-	sessionFailure = false;
-	sessionRequests = [];
-	hostedRedirects = [];
 	states = [];
 	refs = [];
 	effects = [];
@@ -496,7 +472,7 @@ function select(tree, label, value) {
 
 	reset();
 	assert(text(render(OrderProcess)).includes('$55.00'));
-	assert(text(render(OrderProcess)).includes('Payment integration coming soon'));
+	assert(text(render(OrderProcess)).includes('Pay later'));
 	assert(text(render(OrderProcess)).includes('Online payment is not integrated'));
 	assert(!nodes(render(OrderProcess)).some((node) => node.props?.type === 'password'));
 	cart.saveCart([{ product: { ...product, productType: 'CHAIR' }, itemQuantity: 2 }]);
@@ -586,27 +562,6 @@ function select(tree, label, value) {
 	assert.equal(routes.length, 0);
 	console.log(
 		'PASS processing shipping estimates, fulfillment/address validation, payment placeholder, final mutation, failure/retry, purchased-only clearing, duplicate guard and pending account isolation',
-	);
-
-	reset();
-	checkoutAvailable = true;
-	sessionFailure = true;
-	select(render(OrderProcess), 'Buyer country', 'US');
-	await order(render(OrderProcess), OrderProcess)();
-	assert.equal(requests.length, 1);
-	assert.equal(sessionRequests.length, 1);
-	assert.equal(cart.cartVar().length, 0);
-	assert(text(render(OrderProcess)).includes('Your order has been created'));
-	const resume = nodes(render(OrderProcess)).find((node) => node.type === 'Button');
-	sessionFailure = false;
-	await resume.props.onClick();
-	assert.equal(requests.length, 1);
-	assert.equal(sessionRequests.length, 2);
-	assert.deepEqual(sessionRequests[0], sessionRequests[1]);
-	assert.deepEqual(hostedRedirects, ['https://checkout.portone.io/fixture-only']);
-	assert(!('amountMinor' in sessionRequests[0]));
-	console.log(
-		'PASS guarded sandbox flow, existing-order preservation, idempotent session retry and allowlisted redirect (synthetic responses only)',
 	);
 
 	reset();
