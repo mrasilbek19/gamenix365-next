@@ -1,3 +1,5 @@
+import { translateMessage } from '../../i18n';
+import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
 import {
 	Alert,
@@ -21,6 +23,7 @@ import { EventParticipant, GamingEvent } from '../../types/event/event';
 import { ParticipantStatus } from '../../enums/event.enum';
 
 const Participants = ({ event }: { event: GamingEvent }) => {
+	const { t } = useTranslation('common');
 	const user = useReactiveVar(userVar);
 	const [page, setPage] = useState(1);
 	const [status, setStatus] = useState('');
@@ -29,7 +32,7 @@ const Participants = ({ event }: { event: GamingEvent }) => {
 		user.memberStatus === 'ACTIVE' &&
 		(user.memberType === 'ADMIN' || (user.memberType === 'SHOP' && user._id === event.eventOrganizer));
 	const closed =
-		!!event.deletedAt || event.eventStatus === 'FINISHED' || new Date(event.eventStart).getTime() <= Date.now();
+		!!event.deletedAt || event.eventStatus !== 'PROCESS' || new Date(event.eventStart).getTime() <= Date.now();
 
 	/** APOLLO REQUESTS **/
 	const { data, loading, error, refetch } = useQuery(GET_EVENT_PARTICIPANTS, {
@@ -54,57 +57,53 @@ const Participants = ({ event }: { event: GamingEvent }) => {
 	if (!allowed) return null;
 	return (
 		<Stack className={'event-participants'} spacing={2}>
-			<Typography variant="h5">Participants</Typography>
+			<Typography variant="h5">{t("Participants")}</Typography>
 			<TextField
 				select
-				label="Application status"
+				label={t("Application status")}
 				value={status}
 				onChange={(e) => {
 					setStatus(e.target.value);
 					setPage(1);
 				}}
 			>
-				<MenuItem value="">All statuses</MenuItem>
+				<MenuItem value="">{t("All statuses")}</MenuItem>
 				{Object.values(ParticipantStatus).map((value) => (
 					<MenuItem key={value} value={value}>
-						{value}
+						{t('enum.ParticipantStatus.' + value)}
 					</MenuItem>
 				))}
 			</TextField>
-			{message && <Alert severity="error">{message}</Alert>}
-			{error && <Alert severity="error">{error.message}</Alert>}
+			{translateMessage(message) && <Alert severity="error">{translateMessage(message)}</Alert>}
+			{error && <Alert severity="error">{translateMessage(error.message)}</Alert>}
 			{loading ? (
-				<Typography>Loading participants...</Typography>
+				<Typography>{t("Loading participants...")}</Typography>
 			) : (
 				<div style={{ overflowX: 'auto' }}>
 					<Table>
 						<TableHead>
 							<TableRow>
-								<TableCell>Member</TableCell>
-								<TableCell>Status</TableCell>
-								<TableCell>Review</TableCell>
+								<TableCell>{t("Member")}</TableCell>
+								<TableCell>{t("Status")}</TableCell>
+								<TableCell>{t("Review")}</TableCell>
 							</TableRow>
 						</TableHead>
 						<TableBody>
 							{participants.map((participant) => (
 								<TableRow key={participant._id}>
 									<TableCell>{participant.memberData?.memberNick ?? participant.memberId}</TableCell>
-									<TableCell>{participant.participantStatus}</TableCell>
+									<TableCell>{t('enum.ParticipantStatus.' + participant.participantStatus)}</TableCell>
 									<TableCell>
 										{participant.participantStatus === ParticipantStatus.PENDING && (
 											<>
 												<Button
 													disabled={updating || closed}
 													onClick={() => reviewHandler(participant._id, ParticipantStatus.REGISTERED)}
-												>
-													Approve
-												</Button>
+												>{t("Approve")}{' '}</Button>
 												<Button
 													disabled={updating || closed}
 													onClick={() => reviewHandler(participant._id, ParticipantStatus.REJECTED)}
-												>
-													Reject
-												</Button>
+												>{t("Reject")}{' '}</Button>
 											</>
 										)}
 									</TableCell>
@@ -114,7 +113,7 @@ const Participants = ({ event }: { event: GamingEvent }) => {
 					</Table>
 				</div>
 			)}
-			{!loading && !error && !participants.length && <Typography>No participants found.</Typography>}
+			{!loading && !error && !participants.length && <Typography>{t("No participants found.")}</Typography>}
 			<Pagination
 				page={page}
 				count={Math.max(1, Math.ceil((data?.getEventParticipants?.metaCounter?.[0]?.total ?? 0) / 10))}

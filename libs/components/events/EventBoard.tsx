@@ -1,12 +1,30 @@
+import { translateMessage } from '../../i18n';
+import { useTranslation } from 'next-i18next';
 import { enUS, ko, ru } from 'date-fns/locale';
 import { formatDate, formatDateTime } from '../../date';
 import { useRouter } from 'next/router';
 import EmptyState from '../common/EmptyState';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Alert, Button, Card, MenuItem, Pagination, Stack, TextField, Typography } from '@mui/material';
+import Participants from './Participants';
+import {
+	Alert,
+	Button,
+	Card,
+	Dialog,
+	DialogContent,
+	DialogTitle,
+	FormControlLabel,
+	MenuItem,
+	Pagination,
+	Stack,
+	Switch,
+	TextField,
+	Typography,
+} from '@mui/material';
 import { DateTimePicker, LocalizationProvider } from '@mui/x-date-pickers-pro';
 import { AdapterDateFns } from '@mui/x-date-pickers-pro/AdapterDateFns';
+import { enUS as pickerEn, koKR as pickerKr, ruRU as pickerRu } from '@mui/x-date-pickers/locales';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { GET_EVENTS, GET_MY_EVENTS } from '../../../apollo/user/query';
@@ -43,12 +61,15 @@ const EventBoard = ({
 	mode?: 'public' | 'shop' | 'admin';
 	showCreateForm?: boolean;
 }) => {
+	const { t } = useTranslation('common');
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
 	const [page, setPage] = useState(1);
 	const [type, setType] = useState('');
 	const [status, setStatus] = useState('');
 	const [message, setMessage] = useState('');
+	const [includeDeleted, setIncludeDeleted] = useState(false);
+	const [participantsEvent, setParticipantsEvent] = useState<GamingEvent | null>(null);
 	const [form, setForm] = useState<EventInput>(initialValues);
 	const [editing, setEditing] = useState<GamingEvent | null>(null);
 	const [showForm, setShowForm] = useState(false);
@@ -64,6 +85,7 @@ const EventBoard = ({
 			input: {
 				page,
 				limit: 6,
+				...(mode !== 'public' ? { includeDeleted } : {}),
 				search: {
 					...(type ? { eventType: type } : {}),
 					...(mode === 'public' ? { eventStatus: EventStatus.PROCESS } : status ? { eventStatus: status } : {}),
@@ -141,7 +163,11 @@ const EventBoard = ({
 
 	const changeEventHandler = async (event: GamingEvent, action: string) => {
 		try {
-			if (!(await sweetConfirmAlert(`${action} this event?`))) return;
+			const confirmation: Record<string, string> = {
+				Remove: 'Remove this event?', Finish: 'Finish this event?', Approve: 'Approve this event?',
+				Pause: 'Pause this event?', Activate: 'Activate this event?',
+			};
+			if (!(await sweetConfirmAlert(confirmation[action]))) return;
 			setMessage('');
 			if (action === 'Remove') await removeEvent({ variables: { input: event._id } });
 			else if (action === 'Finish' && mode === 'shop') await finishEvent({ variables: { input: event._id } });
@@ -167,9 +193,7 @@ const EventBoard = ({
 
 	if (!allowed)
 		return (
-			<Alert severity="info">
-				Log in with an active {mode === 'shop' ? 'shop' : 'admin'} account to manage events.
-			</Alert>
+			<Alert severity="info">{t(mode === 'shop' ? 'Log in with an active shop account to manage events.' : 'Log in with an active admin account to manage events.')}</Alert>
 		);
 
 	return (
@@ -178,14 +202,12 @@ const EventBoard = ({
 			spacing={3}
 			sx={{ p: { xs: 2, md: 4 }, width: '100%', maxWidth: 1200, mx: 'auto' }}
 		>
-			{mode !== 'public' && <Typography variant="h4">{mode === 'shop' ? 'My Events' : 'Manage Events'}</Typography>}
+			{mode !== 'public' && <Typography variant="h4">{mode === 'shop' ? t("My Events") : t("Manage Events")}</Typography>}
 			<Stack className={'event-navigation'} direction="row" spacing={2} flexWrap="wrap">
-				<Link href="/events" aria-current={mode === 'public' ? 'page' : undefined}>
-					All events
-				</Link>
-				{user.memberType === 'SHOP' && <Link href="/events/manage">My events</Link>}
-				{user.memberType === 'USER' && <Link href="/events/registrations">My registrations</Link>}
-				{user.memberType === 'ADMIN' && <Link href="/_admin/events">Manage events</Link>}
+				<Link href="/events" aria-current={mode === 'public' ? 'page' : undefined}>{t("All events")}{' '}</Link>
+				{user.memberType === 'SHOP' && <Link href="/events/manage">{t("My events")}</Link>}
+				{user.memberType === 'USER' && <Link href="/events/registrations">{t("My registrations")}</Link>}
+				{user.memberType === 'ADMIN' && <Link href="/_admin/events">{t("Manage events")}</Link>}
 				{mode === 'shop' && (
 					<Button
 						disabled={busy}
@@ -194,23 +216,21 @@ const EventBoard = ({
 							setEditing(null);
 							setShowForm(true);
 						}}
-					>
-						Create event
-					</Button>
+					>{t("Create event")}{' '}</Button>
 				)}
 			</Stack>
-			{message && <Alert severity="error">{message}</Alert>}
+			{translateMessage(message) && <Alert severity="error">{translateMessage(message)}</Alert>}
 			{showForm && (
 				<Stack component="form" spacing={2} onSubmit={saveEventHandler}>
-					<Typography variant="h6">{editing ? 'Edit event' : 'Create event'}</Typography>
+					<Typography variant="h6">{editing ? t("Edit event") : t("Create event")}</Typography>
 					{mode === 'shop' && form.eventStatus === EventStatus.PENDING && (
-						<Alert severity="info">Your event will be visible after an admin approves it.</Alert>
+						<Alert severity="info">{t("Your event will be visible after an admin approves it.")}</Alert>
 					)}
 					{(['eventTitle', 'eventGame', 'eventPrize', 'eventDesc'] as const).map((key) => (
 						<TextField
 							key={key}
 							required
-							label={{ eventTitle: 'Title', eventGame: 'Game', eventPrize: 'Prize', eventDesc: 'Description' }[key]}
+							label={t({ eventTitle: 'Title', eventGame: 'Game', eventPrize: 'Prize', eventDesc: 'Description' }[key])}
 							value={form[key]}
 							multiline={key === 'eventDesc'}
 							onChange={(e) => setForm({ ...form, [key]: e.target.value })}
@@ -218,13 +238,13 @@ const EventBoard = ({
 					))}
 					<TextField
 						select
-						label="Type"
+						label={t("Type")}
 						value={form.eventType}
 						onChange={(e) => setForm({ ...form, eventType: e.target.value as EventType })}
 					>
 						{Object.values(EventType).map((value) => (
 							<MenuItem key={value} value={value}>
-								{value}
+								{t('enum.EventType.' + value)}
 							</MenuItem>
 						))}
 					</TextField>
@@ -232,7 +252,7 @@ const EventBoard = ({
 						(editing && [EventStatus.PAUSED, EventStatus.PROCESS].includes(editing.eventStatus))) && (
 						<TextField
 							select
-							label="Status"
+							label={t("Status")}
 							value={form.eventStatus}
 							onChange={(e) => setForm({ ...form, eventStatus: e.target.value as EventStatus })}
 						>
@@ -241,23 +261,25 @@ const EventBoard = ({
 								: [EventStatus.PAUSED, EventStatus.PROCESS]
 							).map((value) => (
 								<MenuItem key={value} value={value}>
-									{value}
+									{t('enum.EventStatus.' + value)}
 								</MenuItem>
 							))}
 						</TextField>
 					)}
-					<LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={router.locale === 'kr' ? ko : router.locale === 'ru' ? ru : enUS}>
-						<Typography variant="subtitle1">Event schedule</Typography>
-						<Typography variant="body2" color="text.secondary">
-							Times use your local time zone ({Intl.DateTimeFormat().resolvedOptions().timeZone}). Use 24-hour time.
-						</Typography>
+					<LocalizationProvider
+						dateAdapter={AdapterDateFns}
+						localeText={(router.locale === 'kr' ? pickerKr : router.locale === 'ru' ? pickerRu : pickerEn).components.MuiLocalizationProvider.defaultProps.localeText}
+						adapterLocale={router.locale === 'kr' ? ko : router.locale === 'ru' ? ru : enUS}
+					>
+						<Typography variant="subtitle1">{t("Event schedule")}</Typography>
+						<Typography variant="body2" color="text.secondary">{t('Times use your local time zone ({{zone}}). Use 24-hour time.', { zone: Intl.DateTimeFormat().resolvedOptions().timeZone })}{' '}</Typography>
 						<Stack
 							sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, gap: 2 }}
 						>
 							{(['eventDate', 'eventStart', 'eventEnd'] as const).map((key) => (
 								<DateTimePicker
 									key={key}
-									label={{ eventDate: 'Scheduled date', eventStart: 'Start', eventEnd: 'End' }[key]}
+									label={t({ eventDate: 'Scheduled date', eventStart: 'Start', eventEnd: 'End' }[key])}
 									value={form[key] ? new Date(form[key]) : null}
 									inputFormat="yyyy-MM-dd HH:mm"
 									ampm={false}
@@ -283,16 +305,16 @@ const EventBoard = ({
 											fullWidth
 											helperText={
 												params.error
-													? {
+													? t({
 															eventDate: 'Choose a valid scheduled date and time.',
 															eventStart: 'Choose a valid start time in the future.',
 															eventEnd: 'Choose a valid end time after the start.',
-													  }[key]
-													: {
+													  }[key])
+													: t({
 															eventDate: 'The scheduled date of your event.',
 															eventStart: 'The event begins and applications close.',
 															eventEnd: 'The event ends. Must be after the start.',
-													  }[key]
+													  }[key])
 											}
 										/>
 									)}
@@ -303,13 +325,13 @@ const EventBoard = ({
 					<TextField
 						required
 						type="number"
-						label="Maximum participants"
+						label={t("Maximum participants")}
 						inputProps={{ min: 1, step: 1 }}
 						value={form.eventMaxParticipants}
 						onChange={(e) => setForm({ ...form, eventMaxParticipants: Number(e.target.value) })}
 					/>
 					<Button component="label" disabled={busy}>
-						{uploading ? 'Uploading...' : 'Upload event image'}
+						{uploading ? t("Uploading...") : t("Upload event image")}
 						<input
 							hidden
 							type="file"
@@ -332,17 +354,15 @@ const EventBoard = ({
 					{form.eventImage && (
 						<img
 							src={imageUrl(form.eventImage)}
-							alt="Event preview"
+							alt={t("Event preview")}
 							style={{ maxWidth: 240, maxHeight: 160, objectFit: 'contain' }}
 						/>
 					)}
 					<Stack direction="row" spacing={2}>
 						<Button type="submit" variant="contained" disabled={busy || !form.eventImage}>
-							{busy ? 'Saving...' : 'Save event'}
+							{busy ? t("Saving...") : t("Save event")}
 						</Button>
-						<Button disabled={busy} onClick={() => setShowForm(false)}>
-							Cancel
-						</Button>
+						<Button disabled={busy} onClick={() => setShowForm(false)}>{t("Cancel")}{' '}</Button>
 					</Stack>
 				</Stack>
 			)}
@@ -352,18 +372,32 @@ const EventBoard = ({
 				spacing={mode === 'shop' ? 0 : 2}
 				justifyContent="flex-end"
 				role={mode === 'shop' ? 'group' : undefined}
-				aria-label={mode === 'shop' ? 'Event list filters' : undefined}
+				aria-label={mode === 'shop' ? t("Event list filters") : undefined}
 			>
+				{mode !== 'public' && (
+					<FormControlLabel
+						label={t("Include removed")}
+						control={
+							<Switch
+								checked={includeDeleted}
+								onChange={(_, value) => {
+									setIncludeDeleted(value);
+									setPage(1);
+								}}
+							/>
+						}
+					/>
+				)}
 				{mode === 'shop' && (
 					<Stack className={'event-list-title'}>
-						<Typography component="h2">Your events</Typography>
-						<Typography>Filter the list by type or status.</Typography>
+						<Typography component="h2">{t("Your events")}</Typography>
+						<Typography>{t("Filter the list by type or status.")}</Typography>
 					</Stack>
 				)}
 				<TextField
 					className={'event-list-filter'}
 					select
-					label={mode === 'shop' ? 'Filter by type' : mode === 'public' ? 'Event type' : 'Type'}
+					label={mode === 'shop' ? t("Filter by type") : mode === 'public' ? t("Event type") : t("Type")}
 					size={mode !== 'admin' ? 'small' : undefined}
 					value={type}
 					onChange={(e) => {
@@ -372,10 +406,10 @@ const EventBoard = ({
 					}}
 					sx={{ minWidth: 160 }}
 				>
-					<MenuItem value="">All types</MenuItem>
+					<MenuItem value="">{t("All types")}</MenuItem>
 					{Object.values(EventType).map((value) => (
 						<MenuItem key={value} value={value}>
-							{mode === 'public' ? { TOURNAMENT: 'Tournament', GIVEAWAY: 'Giveaway' }[value] : value}
+							{mode === 'public' ? t({ TOURNAMENT: 'Tournament', GIVEAWAY: 'Giveaway' }[value]) : t('enum.EventType.' + value)}
 						</MenuItem>
 					))}
 				</TextField>
@@ -383,7 +417,7 @@ const EventBoard = ({
 					<TextField
 						className={'event-list-filter'}
 						select
-						label={mode === 'shop' ? 'Filter by status' : 'Status'}
+						label={mode === 'shop' ? t("Filter by status") : t("Status")}
 						size={mode === 'shop' ? 'small' : undefined}
 						value={status}
 						onChange={(e) => {
@@ -392,28 +426,26 @@ const EventBoard = ({
 						}}
 						sx={{ minWidth: 160 }}
 					>
-						<MenuItem value="">All statuses</MenuItem>
+						<MenuItem value="">{t("All statuses")}</MenuItem>
 						{Object.values(EventStatus).map((value) => (
 							<MenuItem key={value} value={value}>
-								{value}
+								{t('enum.EventStatus.' + value)}
 							</MenuItem>
 						))}
 					</TextField>
 				)}
 			</Stack>
 			{loading && (
-				<Typography className={'event-list-message'} role={'status'}>
-					Loading events...
-				</Typography>
+				<Typography className={'event-list-message'} role={'status'}>{t("Loading events...")}{' '}</Typography>
 			)}
-			{error && <Alert severity="error">{error.message}</Alert>}
+			{error && <Alert severity="error">{translateMessage(error.message)}</Alert>}
 			{!loading &&
 				!error &&
 				!events.length &&
 				(mode === 'public' ? (
-					<EmptyState title="No events found." description="Try another event type or check back soon." />
+					<EmptyState title={t("No events found.")} description={t("Try another event type or check back soon.")} />
 				) : (
-					<EmptyState title="No events found." description="Try another event type or status." />
+					<EmptyState title={t("No events found.")} description={t("Try another event type or status.")} />
 				))}
 			<div
 				className={'event-list'}
@@ -438,13 +470,13 @@ const EventBoard = ({
 								<Stack className={'event-card-body'}>
 									<Stack className={'event-card-heading'} direction={'row'}>
 										<Typography className={'event-type'}>
-											{{ TOURNAMENT: 'Tournament', GIVEAWAY: 'Giveaway' }[event.eventType]}
+											{t({ TOURNAMENT: 'Tournament', GIVEAWAY: 'Giveaway' }[event.eventType])}
 										</Typography>
 										<Typography className={'event-status'}>
 											{
-												{ PENDING: 'Pending approval', PAUSED: 'Paused', PROCESS: 'Active', FINISHED: 'Finished' }[
+												t({ PENDING: 'Pending approval', PAUSED: 'Paused', PROCESS: 'Active', FINISHED: 'Finished' }[
 													event.eventStatus
-												]
+												])
 											}
 										</Typography>
 									</Stack>
@@ -460,30 +492,24 @@ const EventBoard = ({
 													{formatDate(event.eventDate, router.locale)}
 												</Typography>
 												<Typography className={'event-time'}>
-													<time dateTime={event.eventStart}>
-														{formatDateTime(event.eventStart, router.locale)}
-													</time>
+													<time dateTime={event.eventStart}>{formatDateTime(event.eventStart, router.locale)}</time>
 													{' – '}
-													<time dateTime={event.eventEnd}>
-														{formatDateTime(event.eventEnd, router.locale)}
-													</time>
+													<time dateTime={event.eventEnd}>{formatDateTime(event.eventEnd, router.locale)}</time>
 												</Typography>
 											</Stack>
 										</Stack>
 										<Stack className={'event-meta-row'} direction={'row'}>
 											<PeopleOutlineRoundedIcon />
-											<Typography>Capacity: {event.eventMaxParticipants} participants</Typography>
+											<Typography>{t("Capacity:")}{' '}{event.eventMaxParticipants}{' '}{t("participants")}</Typography>
 										</Stack>
 									</Stack>
 									<Stack className={'event-card-footer'} direction={'row'}>
 										{event.eventPrize && (
 											<Typography className={'event-prize'}>
-												<EmojiEventsOutlinedIcon />
-												Prize: {event.eventPrize}
+												<EmojiEventsOutlinedIcon />{t("Prize:")}{' '}{event.eventPrize}
 											</Typography>
 										)}
-										<span className={'view-event'}>
-											View Event <ArrowForwardRoundedIcon />
+										<span className={'view-event'}>{t("View Event")}{' '}<ArrowForwardRoundedIcon />
 										</span>
 									</Stack>
 								</Stack>
@@ -498,11 +524,11 @@ const EventBoard = ({
 								/>
 								{mode === 'shop' && (
 									<Stack className={'event-card-heading'} direction="row">
-										<Typography className={'event-type'}>{event.eventType}</Typography>
-										<Typography className={'event-status'}>{event.eventStatus}</Typography>
+										<Typography className={'event-type'}>{t('enum.EventType.' + event.eventType)}</Typography>
+										<Typography className={'event-status'}>{t('enum.EventStatus.' + event.eventStatus)}</Typography>
 									</Stack>
 								)}
-								{event.eventStatus === EventStatus.PROCESS ? (
+								{event.eventStatus === EventStatus.PROCESS && !event.deletedAt ? (
 									<Link href={`/events/detail?id=${event._id}`}>
 										<Typography className={'event-title'} variant="h6">
 											{event.eventTitle}
@@ -519,12 +545,12 @@ const EventBoard = ({
 										<Stack className={'event-card-details'}>
 											{(['eventDate', 'eventStart', 'eventEnd'] as const).map((key) => (
 												<Typography className={'event-info-row'} key={key}>
-													<span>{{ eventDate: 'Scheduled', eventStart: 'Start', eventEnd: 'End' }[key]}</span>
+													<span>{t({ eventDate: 'Scheduled', eventStart: 'Start', eventEnd: 'End' }[key])}</span>
 													<time dateTime={event[key]}>{formatDateTime(event[key], router.locale)}</time>
 												</Typography>
 											))}
 											<Typography className={'event-info-row'}>
-												<span>Participant limit</span>
+												<span>{t("Participant limit")}</span>
 												<strong>{event.eventMaxParticipants}</strong>
 											</Typography>
 										</Stack>
@@ -532,18 +558,20 @@ const EventBoard = ({
 								) : (
 									<>
 										<Typography>
-											{event.eventType} · {event.eventGame} · {event.eventStatus}
+											{t('enum.EventType.' + event.eventType)} · {event.eventGame} · {t('enum.EventStatus.' + event.eventStatus)}
 										</Typography>
 										<Typography>{formatDateTime(event.eventStart, router.locale)}</Typography>
 									</>
 								)}
-								<Typography className={'event-prize'}>Prize: {event.eventPrize}</Typography>
+								<Typography className={'event-prize'}>{t("Prize:")}{' '}{event.eventPrize}</Typography>
+								{event.deletedAt && (
+									<Alert severity="info">{t("Removed event — participant history remains available.")}</Alert>
+								)}
 								<Stack className={'event-actions'} direction="row" flexWrap="wrap">
-									{event.eventStatus !== EventStatus.FINISHED && (
+									<Button onClick={() => setParticipantsEvent(event)}>{t("Participants")}</Button>
+									{!event.deletedAt && event.eventStatus !== EventStatus.FINISHED && (
 										<>
-											<Button disabled={busy} onClick={() => editEventHandler(event)}>
-												Edit
-											</Button>
+											<Button disabled={busy} onClick={() => editEventHandler(event)}>{t("Edit")}{' '}</Button>
 											{(mode === 'admin' || [EventStatus.PAUSED, EventStatus.PROCESS].includes(event.eventStatus)) && (
 												<>
 													<Button
@@ -564,29 +592,41 @@ const EventBoard = ({
 														}
 													>
 														{event.eventStatus === EventStatus.PENDING
-															? 'Approve'
+															? t("Approve")
 															: event.eventStatus === EventStatus.PROCESS
-															? 'Pause'
-															: 'Activate'}
+															? t("Pause")
+															: t("Activate")}
 													</Button>
 													{event.eventStatus !== EventStatus.PENDING && (
-														<Button disabled={busy} onClick={() => changeEventHandler(event, 'Finish')}>
-															Finish
-														</Button>
+														<Button disabled={busy} onClick={() => changeEventHandler(event, 'Finish')}>{t("Finish")}{' '}</Button>
 													)}
 												</>
 											)}
 										</>
 									)}
-									<Button disabled={busy} onClick={() => changeEventHandler(event, 'Remove')}>
-										Remove
-									</Button>
+									<Button disabled={busy || !!event.deletedAt} onClick={() => changeEventHandler(event, 'Remove')}>{t("Remove")}{' '}</Button>
 								</Stack>
 							</Stack>
 						)}
 					</Card>
 				))}
 			</div>
+			<Dialog
+				open={!!participantsEvent}
+				onClose={() => setParticipantsEvent(null)}
+				fullWidth
+				maxWidth="md"
+				aria-labelledby="participants-title"
+			>
+				<DialogTitle id="participants-title">
+					{participantsEvent?.eventTitle}
+					<Button sx={{ float: 'right' }} onClick={() => setParticipantsEvent(null)}>{t("Close")}{' '}</Button>
+				</DialogTitle>
+				<DialogContent>
+					{participantsEvent && <Participants key={participantsEvent._id} event={participantsEvent} />}
+				</DialogContent>
+			</Dialog>
+
 			<Pagination
 				page={page}
 				count={Math.max(1, Math.ceil((data?.[field]?.metaCounter?.[0]?.total ?? 0) / 6))}
