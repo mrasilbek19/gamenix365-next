@@ -92,3 +92,14 @@
 @media (prefers-reduced-motion: reduce) {
 	.auth-shell *, .auth-dialog * { transition: none !important; }
 }
+
+.auth-google {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	margin-top: 24px;
+	.MuiDivider-root { font-size: 11px; color: var(--color-muted, #62666b); }
+	.auth-google-button { width: 100%; min-height: 40px; display: flex; justify-content: center; }
+	.MuiButton-root { min-height: 44px; border-radius: 10px; }
+	.MuiTypography-caption { text-align: center; color: var(--color-muted, #62666b); }
+}

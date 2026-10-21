@@ -63,6 +63,21 @@ export const LOGIN = gql`
 	}
 `;
 
+export const LOGIN_WITH_GOOGLE = gql`
+	mutation LoginAndSignupWithGoogle($input: GoogleLoginInput!) {
+		loginAndSignupWithGoogle(input: $input) {
+			_id
+			memberType
+			memberStatus
+			memberAuthType
+			memberPhone
+			memberNick
+			memberImage
+			accessToken
+		}
+	}
+`;
+
 export const UPDATE_MEMBER = gql`
 	mutation UpdateMember($input: MemberUpdate!) {
 		updateMember(input: $input) {

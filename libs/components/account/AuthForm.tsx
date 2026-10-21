@@ -8,6 +8,7 @@ import SportsEsportsOutlinedIcon from '@mui/icons-material/SportsEsportsOutlined
 import { logIn, signUp } from '../../auth';
 import { translateMessage } from '../../i18n';
 import PasswordRecovery from './PasswordRecovery';
+import GoogleLogin from './GoogleLogin';
 
 export default function AuthForm({ onComplete }: { onComplete: () => void | Promise<void> }) {
 	const { t } = useTranslation('common');
@@ -117,6 +118,7 @@ export default function AuthForm({ onComplete }: { onComplete: () => void | Prom
 							{t(busy ? 'Please wait...' : loginView ? 'Log in' : 'Create account')}
 						</Button>
 					</form>
+					<GoogleLogin disabled={busy} onBusyChange={setBusy} onComplete={onComplete} />
 					<div className={'auth-switch-footer'}>
 						<Typography component="span">{t(loginView ? 'Not registered yet?' : 'Have account?')}</Typography>
 						<Button disabled={busy} onClick={() => changeView(!loginView)}>{t(loginView ? 'Sign up' : 'Log in')}</Button>

@@ -920,5 +920,18 @@
   "Show password": "Показать пароль",
   "Hide password": "Скрыть пароль",
   "Close authentication": "Закрыть окно входа",
-  "Close password recovery": "Закрыть восстановление пароля"
+  "Close password recovery": "Закрыть восстановление пароля",
+  "or continue with": "или продолжить с",
+  "Continue with Google": "Продолжить с Google",
+  "Google sign-in is not configured yet.": "Вход через Google пока не настроен.",
+  "Loading Google sign-in...": "Загрузка входа через Google...",
+  "Google sign-in failed. Please try again.": "Не удалось войти через Google. Попробуйте ещё раз.",
+  "Google sign-in could not load. Please check your connection.": "Не удалось загрузить вход через Google. Проверьте соединение.",
+  "Google did not return a credential. Please try again.": "Google не вернул данные авторизации. Попробуйте ещё раз.",
+  "Invalid or expired Google credential.": "Недействительные или просроченные данные Google.",
+  "Google sign-in is not configured.": "Вход через Google не настроен.",
+  "An account already uses this email. Sign in with your existing method; account linking is not enabled.": "Аккаунт с этой почтой уже существует. Войдите прежним способом; привязка аккаунтов недоступна.",
+  "This account cannot use Google sign-in.": "Этот аккаунт не может использовать вход через Google.",
+  "Use Continue with Google to sign in to this account.": "Войдите в этот аккаунт через Google.",
+  "enum.MemberAuthType.GOOGLE": "Google"
 }

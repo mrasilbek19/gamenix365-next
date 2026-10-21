@@ -921,5 +921,18 @@
   "Show password": "Show password",
   "Hide password": "Hide password",
   "Close authentication": "Close authentication",
-  "Close password recovery": "Close password recovery"
+  "Close password recovery": "Close password recovery",
+  "or continue with": "or continue with",
+  "Continue with Google": "Continue with Google",
+  "Google sign-in is not configured yet.": "Google sign-in is not configured yet.",
+  "Loading Google sign-in...": "Loading Google sign-in...",
+  "Google sign-in failed. Please try again.": "Google sign-in failed. Please try again.",
+  "Google sign-in could not load. Please check your connection.": "Google sign-in could not load. Please check your connection.",
+  "Google did not return a credential. Please try again.": "Google did not return a credential. Please try again.",
+  "Invalid or expired Google credential.": "Invalid or expired Google credential.",
+  "Google sign-in is not configured.": "Google sign-in is not configured.",
+  "An account already uses this email. Sign in with your existing method; account linking is not enabled.": "An account already uses this email. Sign in with your existing method; account linking is not enabled.",
+  "This account cannot use Google sign-in.": "This account cannot use Google sign-in.",
+  "Use Continue with Google to sign in to this account.": "Use Continue with Google to sign in to this account.",
+  "enum.MemberAuthType.GOOGLE": "Google"
 }

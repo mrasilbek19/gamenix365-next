@@ -920,5 +920,18 @@
   "Show password": "비밀번호 표시",
   "Hide password": "비밀번호 숨기기",
   "Close authentication": "로그인 창 닫기",
-  "Close password recovery": "비밀번호 복구 창 닫기"
+  "Close password recovery": "비밀번호 복구 창 닫기",
+  "or continue with": "또는 다음 계정으로 계속",
+  "Continue with Google": "Google로 계속하기",
+  "Google sign-in is not configured yet.": "Google 로그인이 아직 설정되지 않았습니다.",
+  "Loading Google sign-in...": "Google 로그인 로딩 중...",
+  "Google sign-in failed. Please try again.": "Google 로그인에 실패했습니다. 다시 시도해 주세요.",
+  "Google sign-in could not load. Please check your connection.": "Google 로그인을 불러올 수 없습니다. 연결을 확인해 주세요.",
+  "Google did not return a credential. Please try again.": "Google 인증 정보를 받지 못했습니다. 다시 시도해 주세요.",
+  "Invalid or expired Google credential.": "유효하지 않거나 만료된 Google 인증 정보입니다.",
+  "Google sign-in is not configured.": "Google 로그인이 설정되지 않았습니다.",
+  "An account already uses this email. Sign in with your existing method; account linking is not enabled.": "이 이메일을 사용하는 계정이 있습니다. 기존 방법으로 로그인해 주세요. 계정 연결은 지원되지 않습니다.",
+  "This account cannot use Google sign-in.": "이 계정은 Google 로그인을 사용할 수 없습니다.",
+  "Use Continue with Google to sign in to this account.": "Google로 계속하기를 사용해 로그인해 주세요.",
+  "enum.MemberAuthType.GOOGLE": "Google"
 }

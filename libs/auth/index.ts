@@ -2,7 +2,7 @@ import decodeJWT from 'jwt-decode';
 import { initializeApollo } from '../../apollo/client';
 import { userVar } from '../../apollo/store';
 import { CustomJwtPayload } from '../types/customJwtPayload';
-import { LOGIN, SIGN_UP } from '../../apollo/user/mutation';
+import { LOGIN, LOGIN_WITH_GOOGLE, SIGN_UP } from '../../apollo/user/mutation';
 import { clearCart, restoreCart } from '../cart';
 
 export function getJwtToken(): any {
@@ -27,6 +27,18 @@ export const logIn = async (nick: string, password: string): Promise<void> => {
 	});
 	const jwtToken = data?.login?.accessToken;
 	if (!jwtToken) throw new Error('Unable to log in. Please try again.');
+	updateStorage({ jwtToken });
+	updateUserInfo(jwtToken);
+};
+
+export const loginWithGoogle = async (idToken: string): Promise<void> => {
+	const { data } = await initializeApollo().mutate({
+		mutation: LOGIN_WITH_GOOGLE,
+		context: { handleErrorsLocally: true },
+		variables: { input: { idToken } },
+	});
+	const jwtToken = data?.loginAndSignupWithGoogle?.accessToken;
+	if (!jwtToken) throw new Error('Google sign-in failed. Please try again.');
 	updateStorage({ jwtToken });
 	updateUserInfo(jwtToken);
 };
