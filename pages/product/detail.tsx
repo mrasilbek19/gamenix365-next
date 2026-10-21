@@ -90,7 +90,7 @@ const ProductDetail: NextPage = () => {
 		variables: {
 			input: {
 				page: 1,
-				limit: 4,
+				limit: 5,
 				sort: 'createdAt',
 				direction: Direction.DESC,
 				search: {
@@ -101,7 +101,8 @@ const ProductDetail: NextPage = () => {
 		skip: !product,
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
-			if (data?.getProducts?.list) setDestinationProducts(data?.getProducts?.list);
+			if (data?.getProducts?.list)
+				setDestinationProducts(data.getProducts.list.filter((item: Product) => item._id !== productId).slice(0, 4));
 		},
 	});
 
@@ -136,7 +137,7 @@ const ProductDetail: NextPage = () => {
 			await getProductsRefetch({
 				input: {
 					page: 1,
-					limit: 4,
+					limit: 5,
 					sort: 'createdAt',
 					direction: Direction.DESC,
 					search: {
@@ -386,45 +387,13 @@ const ProductDetail: NextPage = () => {
 											</svg>
 											<Typography className={'number'}>{product?.memberData?.memberPhone}</Typography>
 										</Stack>
-										<Typography className={'listings'}>View Listings</Typography>
+										<Link href={`/shop/detail?shopId=${product?.memberId}`} className="listings">{t("View Listings")}{' '}</Link>
 									</Stack>
 								</Stack>
 							</Stack>
-							<Stack className={'info-box'}>
-								<Typography className={'sub-title'}>Name</Typography>
-								<input type={'text'} placeholder={'Enter your name'} />
-							</Stack>
-							<Stack className={'info-box'}>
-								<Typography className={'sub-title'}>Phone</Typography>
-								<input type={'text'} placeholder={'Enter your phone'} />
-							</Stack>
-							<Stack className={'info-box'}>
-								<Typography className={'sub-title'}>Email</Typography>
-								<input type={'text'} placeholder={'creativelayers088'} />
-							</Stack>
-							<Stack className={'info-box'}>
-								<Typography className={'sub-title'}>Message</Typography>
-								<textarea
-									placeholder={'Hello, I am interested in \n' + (product?.productName ?? 'this product')}
-								></textarea>
-							</Stack>
-							<Stack className={'info-box'}>
-								<Button className={'send-message'}>
-									<Typography className={'title'}>Send Message</Typography>
-									<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none">
-										<g clipPath="url(#clip0_6975_593)">
-											<path
-												d="M16.0556 0.5H6.2778C6.03214 0.5 5.83334 0.698792 5.83334 0.944458C5.83334 1.19012 6.03214 1.38892 6.2778 1.38892H14.9827L0.630219 15.7413C0.456594 15.915 0.456594 16.1962 0.630219 16.3698C0.71701 16.4566 0.83076 16.5 0.944469 16.5C1.05818 16.5 1.17189 16.4566 1.25872 16.3698L15.6111 2.01737V10.7222C15.6111 10.9679 15.8099 11.1667 16.0556 11.1667C16.3013 11.1667 16.5001 10.9679 16.5001 10.7222V0.944458C16.5 0.698792 16.3012 0.5 16.0556 0.5Z"
-												fill="white"
-											/>
-										</g>
-										<defs>
-											<clipPath id="clip0_6975_593">
-												<rect width="16" height="16" fill="white" transform="translate(0.5 0.5)" />
-											</clipPath>
-										</defs>
-									</svg>
-								</Button>
+							<Stack className={'info-box'} spacing={2}>
+								<Typography variant="body2">{t("Private messaging is coming soon. Visit the shop to browse its products and contact information.")}{' '}</Typography>
+								<Button component={Link} href={`/shop/detail?shopId=${product?.memberId}`} variant="outlined">{t("Visit shop")}{' '}</Button>
 							</Stack>
 						</Stack>
 					</Stack>
@@ -432,8 +401,8 @@ const ProductDetail: NextPage = () => {
 						<Stack className={'similar-products-config'}>
 							<Stack className={'title-pagination-box'}>
 								<Stack className={'title-box'}>
-									<Typography className={'main-title'}>Related Products</Typography>
-									<Typography className={'sub-title'}>Aliquam lacinia diam quis lacus euismod</Typography>
+									<Typography className={'main-title'}>{t("Related Products")}</Typography>
+									<Typography className={'sub-title'}>{t('More equipment from our marketplace.')}</Typography>
 								</Stack>
 								<Stack className={'pagination-box'}>
 									<WestIcon className={'swiper-similar-prev'} />
