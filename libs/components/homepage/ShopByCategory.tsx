@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React from 'react';
 import { Stack, Box } from '@mui/material';
 import Link from 'next/link';
@@ -28,18 +29,17 @@ const categories = [
 ];
 
 const ShopByCategory = () => {
+	const { t } = useTranslation('common');
 	return (
 		<Stack className={'shop-by-category'}>
 			<Stack className={'container'}>
 				<Stack className={'info-box'}>
 					<Box component={'div'} className={'left'}>
-						<span className={'section-label'}>FIND YOUR NEXT UPGRADE</span>
-						<h2>Shop by Category</h2>
-						<p>Start with the equipment that matters to your setup.</p>
+						<span className={'section-label'}>{t("FIND YOUR NEXT UPGRADE")}</span>
+						<h2>{t("Shop by Category")}</h2>
+						<p>{t("Start with the equipment that matters to your setup.")}</p>
 					</Box>
-					<Link href={'/product'} className={'view-all'}>
-						All Categories →
-					</Link>
+					<Link href={'/product'} className={'view-all'}>{t("All Categories →")}{' '}</Link>
 				</Stack>
 				<Stack className={'category-grid'}>
 					{categories.map((category) => {
@@ -60,10 +60,10 @@ const ShopByCategory = () => {
 									},
 								}}
 							>
-								<img src={`/img/homepage/${category.image}`} alt={category.title} loading={'lazy'} />
+								<img src={`/img/homepage/${category.image}`} alt={t(category.title)} loading={'lazy'} />
 								<Stack className={'category-copy'}>
-									<h3>{category.title}</h3>
-									<p>{category.description}</p>
+									<h3>{t(category.title)}</h3>
+									<p>{t(category.description)}</p>
 								</Stack>
 								<ArrowForwardIcon />
 							</Link>

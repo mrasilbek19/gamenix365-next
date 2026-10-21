@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React, { useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import { Pagination, Stack, Typography } from '@mui/material';
@@ -14,6 +15,7 @@ import useProductBrowse from '../../hooks/useProductBrowse';
 import { selectProductTypes } from '../../productCategories';
 
 const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
+	const { t } = useTranslation('common');
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const { memberId } = router.query;
@@ -53,7 +55,7 @@ const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 		<div id="member-products-page">
 			<Stack className="main-title-box">
 				<Stack className="right-box">
-					<Typography className="main-title">Products</Typography>
+					<Typography className="main-title">{t("Products")}</Typography>
 				</Stack>
 			</Stack>
 			<Stack className="products-list-box">
@@ -61,16 +63,16 @@ const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 				<Stack className="list-box">
 					{shopProducts?.length > 0 && (
 						<Stack className="listing-title-box">
-							<Typography className="title-text">Listing title</Typography>
-							<Typography className="title-text">Date Published</Typography>
-							<Typography className="title-text">Status</Typography>
-							<Typography className="title-text">View</Typography>
+							<Typography className="title-text">{t("Listing title")}</Typography>
+							<Typography className="title-text">{t("Date Published")}</Typography>
+							<Typography className="title-text">{t("Status")}</Typography>
+							<Typography className="title-text">{t("View")}</Typography>
 						</Stack>
 					)}
 					{shopProducts?.length === 0 && (
 						<div className={'no-data'}>
 							<img src="/img/icons/icoAlert.svg" alt="" />
-							<p>No Product found!</p>
+							<p>{t("No Product found!")}</p>
 						</div>
 					)}
 					{shopProducts?.map((product: Product) => {
@@ -89,7 +91,7 @@ const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 								/>
 							</Stack>
 							<Stack className="total-result">
-								<Typography>{total} products available</Typography>
+								<Typography>{t('Products: {{count}}', { count: total })}</Typography>
 							</Stack>
 						</Stack>
 					)}

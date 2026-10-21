@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React from 'react';
 import { Stack, Box, Divider, Typography } from '@mui/material';
 import IconButton from '@mui/material/IconButton';
@@ -14,6 +15,7 @@ interface PopularProductCardProps {
 }
 
 const PopularProductCard = (props: PopularProductCardProps) => {
+	const { t } = useTranslation('common');
 	const { product } = props;
 	const device = useDeviceDetect();
 	const router = useRouter();
@@ -36,7 +38,7 @@ const PopularProductCard = (props: PopularProductCardProps) => {
 					{product && product?.productRank >= topProductRank ? (
 						<div className={'status'}>
 							<img src="/img/icons/electricity.svg" alt="" />
-							<span>top</span>
+							<span>{t("top")}</span>
 						</div>
 					) : (
 						''
@@ -48,11 +50,11 @@ const PopularProductCard = (props: PopularProductCardProps) => {
 						onClick={() => { pushDetailHandler(product._id) }}>{product.productName}</strong>
 					<p className={'desc'}>{product.productDesc}</p>
 					<div className={'options'}>
-						<div><span>{product?.productType}</span></div>
+						<div><span>{t('enum.ProductType.' + product?.productType)}</span></div>
 					</div>
 					<Divider sx={{ mt: '15px', mb: '17px' }} />
 					<div className={'bott'}>
-						<p>{product?.productStatus}</p>
+						<p>{t('enum.ProductStatus.' + product?.productStatus)}</p>
 						<div className="view-like-box">
 							<IconButton color={'default'}>
 								<RemoveRedEyeIcon />
@@ -75,7 +77,7 @@ const PopularProductCard = (props: PopularProductCardProps) => {
 					{product && product?.productRank >= topProductRank ? (
 						<div className={'status'}>
 							<img src="/img/icons/electricity.svg" alt="" />
-							<span>top</span>
+							<span>{t("top")}</span>
 						</div>
 					) : (
 						''
@@ -87,11 +89,11 @@ const PopularProductCard = (props: PopularProductCardProps) => {
 						onClick={() => { pushDetailHandler(product._id) }}>{product.productName}</strong>
 					<p className={'desc'}>{product.productDesc}</p>
 					<div className={'options'}>
-						<div><span>{product?.productType}</span></div>
+						<div><span>{t('enum.ProductType.' + product?.productType)}</span></div>
 					</div>
 					<Divider sx={{ mt: '15px', mb: '17px' }} />
 					<div className={'bott'}>
-						<p>{product?.productStatus}</p>
+						<p>{t('enum.ProductStatus.' + product?.productStatus)}</p>
 						<div className="view-like-box">
 							<IconButton color={'default'}>
 								<RemoveRedEyeIcon />

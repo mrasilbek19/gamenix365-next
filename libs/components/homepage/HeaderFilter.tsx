@@ -48,14 +48,14 @@ const HeaderFilter = (props: HeaderFilterProps) => {
 		<>
 			<Stack className={'search-box'}>
 				<Stack className={'select-box'}>
-					<div className={`box ${openType ? 'on' : ''}`} role="button" tabIndex={0} aria-expanded={openType} aria-label="Choose product category" onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpenType(!openType); } if (e.key === 'Escape') setOpenType(false); }} onClick={() => setOpenType(!openType)}>
-						<span>{searchFilter.search.typeList?.length === 1 ? PRODUCT_TYPE_LABELS[searchFilter.search.typeList[0]] : getProductGroup(searchFilter.search.typeList)?.label ?? 'All products'}</span>
+					<div className={`box ${openType ? 'on' : ''}`} role="button" tabIndex={0} aria-expanded={openType} aria-label={t("Choose product category")} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpenType(!openType); } if (e.key === 'Escape') setOpenType(false); }} onClick={() => setOpenType(!openType)}>
+						<span>{searchFilter.search.typeList?.length === 1 ? t(PRODUCT_TYPE_LABELS[searchFilter.search.typeList[0]]) : t(getProductGroup(searchFilter.search.typeList)?.label ?? t("All products"))}</span>
 						<ExpandMoreIcon />
 					</div>
 				</Stack>
 				<div className={'search-input-box'}>
 					<img src="/img/icons/search.svg" alt="" />
-					<input type="text" value={searchFilter.search.text ?? ''} placeholder="What are you looking for?"
+					<input type="text" value={searchFilter.search.text ?? ''} placeholder={t("What are you looking for?")}
 						onChange={e => setSearchFilter({ ...searchFilter, search: { ...searchFilter.search, text: e.target.value } })} />
 				</div>
 				<Stack className={'search-box-other'}>
@@ -64,7 +64,7 @@ const HeaderFilter = (props: HeaderFilterProps) => {
 						<span>{t('Advanced')}</span>
 					</div>
 					<div className={'search-btn'} onClick={pushSearchHandler}>
-						<img src="/img/icons/search_white.svg" alt="Search" />
+						<img src="/img/icons/search_white.svg" alt={t("Search")} />
 					</div>
 				</Stack>
 				<div className={`filter-type ${openType ? 'on' : ''}`} style={{ width: 'min(720px, calc(100vw - 48px))', padding: 0 }}>
@@ -77,17 +77,17 @@ const HeaderFilter = (props: HeaderFilterProps) => {
 					<div className={'advanced-filter-modal'}>
 						<div className={'close'} onClick={() => setOpenAdvancedFilter(false)}><CloseIcon /></div>
 						<div className={'top'}>
-							<span>Find your equipment</span>
+							<span>{t("Find your equipment")}</span>
 						</div>
 						<Divider sx={{ mt: '30px', mb: '35px' }} />
 						<div className={'middle'}>
 							<div className={'row-box'}>
 								<div className={'box'}>
-									<span>Price range</span>
+									<span>{t("Price range")}</span>
 									<div className={'inside'}>
-										<input type="number" min={0} step={1} aria-label="Minimum price" value={searchFilter.search.pricesRange?.start ?? 0}
+										<input type="number" min={0} step={1} aria-label={t("Minimum price")} value={searchFilter.search.pricesRange?.start ?? 0}
 											onChange={e => setSearchFilter({ ...searchFilter, search: { ...searchFilter.search, pricesRange: { start: Number(e.target.value), end: searchFilter.search.pricesRange?.end ?? 2000000 } } })} />
-										<input type="number" min={searchFilter.search.pricesRange?.start ?? 0} step={1} aria-label="Maximum price" value={searchFilter.search.pricesRange?.end ?? 2000000}
+										<input type="number" min={searchFilter.search.pricesRange?.start ?? 0} step={1} aria-label={t("Maximum price")} value={searchFilter.search.pricesRange?.end ?? 2000000}
 											onChange={e => setSearchFilter({ ...searchFilter, search: { ...searchFilter.search, pricesRange: { start: searchFilter.search.pricesRange?.start ?? 0, end: Number(e.target.value) } } })} />
 									</div>
 								</div>
@@ -95,8 +95,8 @@ const HeaderFilter = (props: HeaderFilterProps) => {
 						</div>
 						<Divider sx={{ mt: '30px', mb: '35px' }} />
 						<div className={'bottom'}>
-							<div onClick={resetFilterHandler}><img src="/img/icons/reset.svg" alt="" /><span>Reset all filters</span></div>
-							<Button className={'search-btn'} onClick={pushSearchHandler}>Search products</Button>
+							<div onClick={resetFilterHandler}><img src="/img/icons/reset.svg" alt="" /><span>{t("Reset all filters")}</span></div>
+							<Button className={'search-btn'} onClick={pushSearchHandler}>{t("Search products")}</Button>
 						</div>
 					</div>
 				</div>

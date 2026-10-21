@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { Stack, Box } from '@mui/material';
@@ -17,6 +18,7 @@ interface TopShopsProps {
 }
 
 const TopShops = (props: TopShopsProps) => {
+	const { t } = useTranslation('common');
 	const { initialInput } = props;
 	const device = useDeviceDetect();
 	const router = useRouter();
@@ -43,7 +45,7 @@ const TopShops = (props: TopShopsProps) => {
 			<Stack className={'top-shops'}>
 				<Stack className={'container'}>
 					<Stack className={'info-box'}>
-						<span>Top Shops</span>
+						<span>{t("Top Shops")}</span>
 					</Stack>
 					<Stack className={'wrapper'}>
 						<Swiper
@@ -71,12 +73,12 @@ const TopShops = (props: TopShopsProps) => {
 				<Stack className={'container'}>
 					<Stack className={'info-box'}>
 						<Box component={'div'} className={'left'}>
-							<span>Top Shops</span>
-							<p>Our Top Shops always ready to serve you</p>
+							<span>{t("Top Shops")}</span>
+							<p>{t("Our Top Shops always ready to serve you")}</p>
 						</Box>
 						<Box component={'div'} className={'right'}>
 							<div className={'more-box'} onClick={() => router.push('/shop')}>
-								<span>See All Shops</span>
+								<span>{t("See All Shops")}</span>
 								<img src="/img/icons/rightup.svg" alt="" />
 							</div>
 						</Box>

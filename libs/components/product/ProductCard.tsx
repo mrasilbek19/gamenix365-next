@@ -1,3 +1,5 @@
+import { intlLocale } from '../../i18n';
+import { useTranslation } from 'next-i18next';
 import React from 'react';
 import { Stack, Typography, Box } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
@@ -23,6 +25,7 @@ interface ProductCardType {
 }
 
 const ProductCard = (props: ProductCardType) => {
+	const { t, i18n } = useTranslation('common');
 	const { product, likeProductHandler, myFavorites, recentlyVisited, productPage } = props;
 	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
@@ -62,17 +65,17 @@ const ProductCard = (props: ProductCardType) => {
 						</Typography>
 					</Stack>
 					<Typography className="product-price">
-						${(product?.productPrice ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+						${(product?.productPrice ?? 0).toLocaleString(intlLocale(i18n.language), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
 					</Typography>
 					<Stack className="type-buttons">
 						<Stack className="buttons">
-							<IconButton color={'default'} aria-label="Product views">
+							<IconButton color={'default'} aria-label={t("Product views")}>
 								<RemoveRedEyeIcon />
 							</IconButton>
 							<Typography className="view-cnt">{product?.productViews}</Typography>
 							<IconButton
 								color={'default'}
-								aria-label="Like product"
+								aria-label={t("Like product")}
 								onClick={() => likeProductHandler(user, product?._id)}
 							>
 								{product?.meLiked && product?.meLiked[0]?.myFavorite ? (
@@ -85,7 +88,7 @@ const ProductCard = (props: ProductCardType) => {
 						</Stack>
 					</Stack>
 					<Stack className="cart-button">
-						<AddToBasket product={product} label={'Add to Cart'} />
+						<AddToBasket product={product} label={t("Add to Cart")} />
 					</Stack>
 				</Stack>
 			</Stack>
@@ -106,11 +109,11 @@ const ProductCard = (props: ProductCardType) => {
 				{product && product?.productRank > topProductRank && (
 					<Box component={'div'} className={'top-badge'}>
 						<img src="/img/icons/electricity.svg" alt="" />
-						<Typography>TOP</Typography>
+						<Typography>{t("TOP")}</Typography>
 					</Box>
 				)}
 				<Box component={'div'} className={'price-box'}>
-					<Typography>${(product?.productPrice ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
+					<Typography>${(product?.productPrice ?? 0).toLocaleString(intlLocale(i18n.language), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
 				</Box>
 			</Stack>
 			<Stack className="bottom" style={{ height: 'auto' }}>
@@ -125,12 +128,12 @@ const ProductCard = (props: ProductCardType) => {
 							<Typography>{product.productName}</Typography>
 						</Link>
 					</Stack>
-					<Stack className="address"><Typography>{product.productType}</Typography></Stack>
+					<Stack className="address"><Typography>{t('enum.ProductType.' + product.productType)}</Typography></Stack>
 				</Stack>
 				<AddToBasket product={product} />
 				<Stack className="divider"></Stack>
 				<Stack className="type-buttons">
-					<Stack className="type"><Typography sx={{ fontWeight: 500, fontSize: '13px' }}>{product.productStatus}</Typography></Stack>
+					<Stack className="type"><Typography sx={{ fontWeight: 500, fontSize: '13px' }}>{t('enum.ProductStatus.' + product.productStatus)}</Typography></Stack>
 					{!recentlyVisited && (
 						<Stack className="buttons">
 							<IconButton color={'default'}>

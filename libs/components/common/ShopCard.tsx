@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React from 'react';
 import { Stack, Box, Typography } from '@mui/material';
 import Link from 'next/link';
@@ -16,6 +17,7 @@ interface ShopCardProps {
 }
 
 const ShopCard = (props: ShopCardProps) => {
+	const { t } = useTranslation('common');
 	const { shop, likeMemberHandler } = props;
 	const user = useReactiveVar(userVar);
 	const shopName = shop.shopName || shop.memberFullName || shop.memberNick;
@@ -26,7 +28,7 @@ const ShopCard = (props: ShopCardProps) => {
 
 	return (
 		<Stack className="shop-general-card">
-			<Link className={'shop-profile-link'} href={shopLink} aria-label={`View ${shopName}`} />
+			<Link className={'shop-profile-link'} href={shopLink} aria-label={t('View {{name}}', { name: shopName })} />
 			<Box component={'div'} className={'shop-img'}>
 				<img src={imagePath} alt={shopName} loading="lazy" />
 			</Box>
@@ -36,18 +38,18 @@ const ShopCard = (props: ShopCardProps) => {
 				</Typography>
 				{shop.memberDesc && <Typography className={'shop-description'}>{shop.memberDesc}</Typography>}
 				<Typography className={'shop-product-count'}>
-					{shop.memberProducts ?? 0} product{shop.memberProducts === 1 ? '' : 's'}
+					{t('Products: {{count}}', { count: shop.memberProducts ?? 0 })}
 				</Typography>
 			</Stack>
 			<Stack className={'shop-card-footer'} direction={'row'}>
 				<Box component={'div'} className={'buttons'}>
 					<RemoveRedEyeIcon fontSize={'small'} />
-					<Typography className="view-cnt" aria-label={`${shop.memberViews ?? 0} views`}>
+					<Typography className="view-cnt" aria-label={t('Views: {{count}}', { count: shop.memberViews ?? 0 })}>
 						{shop.memberViews ?? 0}
 					</Typography>
 					<IconButton
 						className={'shop-like'}
-						aria-label={`Like ${shopName}`}
+						aria-label={t('Like {{name}}', { name: shopName })}
 						aria-pressed={Boolean(shop.meLiked?.[0]?.myFavorite)}
 						onClick={() => likeMemberHandler(user, shop._id)}
 					>
@@ -57,13 +59,11 @@ const ShopCard = (props: ShopCardProps) => {
 							<FavoriteBorderIcon />
 						)}
 					</IconButton>
-					<Typography className="view-cnt" aria-label={`${shop.memberLikes ?? 0} likes`}>
+					<Typography className="view-cnt" aria-label={t('Likes: {{count}}', { count: shop.memberLikes ?? 0 })}>
 						{shop.memberLikes ?? 0}
 					</Typography>
 				</Box>
-				<Link href={shopLink} className={'view-shop'}>
-					View Shop
-				</Link>
+				<Link href={shopLink} className={'view-shop'}>{t("View Shop")}{' '}</Link>
 			</Stack>
 		</Stack>
 	);

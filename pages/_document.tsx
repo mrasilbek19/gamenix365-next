@@ -1,8 +1,9 @@
-import { Html, Head, Main, NextScript } from 'next/document';
+import { Html, Head, Main, NextScript, DocumentProps } from 'next/document';
+import { intlLocale } from '../libs/i18n';
 
-export default function Document() {
+export default function Document({ locale }: DocumentProps) {
 	return (
-		<Html lang="en">
+		<Html lang={intlLocale(locale)}>
 			<Head>
 				<script
 					dangerouslySetInnerHTML={{

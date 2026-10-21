@@ -1,3 +1,5 @@
+import { intlLocale } from '../../i18n';
+import { useTranslation } from 'next-i18next';
 import { formatDate } from '../../date';
 import { Menu, MenuItem, Stack, Typography } from '@mui/material';
 import React, { useState } from 'react';
@@ -19,6 +21,7 @@ interface ProductCardProps {
 }
 
 export const ProductCard = (props: ProductCardProps) => {
+	const { t, i18n } = useTranslation('common');
 	const { product, deleteProductHandler, memberPage, updateProductHandler, inquiry } = props;
 	const device = useDeviceDetect();
 	const router = useRouter();
@@ -58,9 +61,9 @@ export const ProductCard = (props: ProductCardProps) => {
 			</Stack>
 			<Stack className="information-box" onClick={() => pushProductDetail(product?._id)}>
 				<Typography className="name">{product.productName}</Typography>
-				<Typography className="address">{product.productType}</Typography>
+				<Typography className="address">{t('enum.ProductType.' + product.productType)}</Typography>
 				<Typography className="price">
-					<strong>${(product?.productPrice ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+					<strong>${(product?.productPrice ?? 0).toLocaleString(intlLocale(i18n.language), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
 				</Typography>
 			</Stack>
 			<Stack className="date-box">
@@ -71,7 +74,7 @@ export const ProductCard = (props: ProductCardProps) => {
 			<Stack className="status-box">
 				<Stack className="coloured-box" sx={{ background: '#E5F0FD' }} onClick={handleClick}>
 					<Typography className="status" sx={{ color: '#3554d1' }}>
-						{product.productStatus}
+						{t('enum.ProductStatus.' + product.productStatus)}
 					</Typography>
 				</Stack>
 			</Stack>
@@ -103,9 +106,9 @@ export const ProductCard = (props: ProductCardProps) => {
 									updateProductHandler(product.productStatus === ProductStatus.PROCESS ? ProductStatus.PAUSE : ProductStatus.PROCESS, product?._id);
 								}}
 							>
-								{product.productStatus === ProductStatus.PROCESS ? 'Pause' : 'Activate'}
+								{product.productStatus === ProductStatus.PROCESS ? t("Pause") : t("Activate")}
 							</MenuItem>
-							<MenuItem onClick={() => { handleClose(); updateProductHandler(ProductStatus.FINISHED, product._id); }}>Finished</MenuItem>
+							<MenuItem onClick={() => { handleClose(); updateProductHandler(ProductStatus.FINISHED, product._id); }}>{t("Finished")}</MenuItem>
 				</Menu>
 			)}
 

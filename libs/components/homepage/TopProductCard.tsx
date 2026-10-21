@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'next-i18next';
 import { Stack, Box, Divider, Typography } from '@mui/material';
 import IconButton from '@mui/material/IconButton';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
@@ -16,6 +17,7 @@ interface TopProductCardProps {
 }
 
 const TopProductCard = (props: TopProductCardProps) => {
+	const { t } = useTranslation('common');
 	const { product, likeProductHandler } = props;
 	const device = useDeviceDetect();
 	const router = useRouter();
@@ -42,11 +44,11 @@ const TopProductCard = (props: TopProductCardProps) => {
 						onClick={() => { pushDetailHandler(product._id) }}>{product?.productName}</strong>
 					<p className={'desc'}>{product?.productDesc}</p>
 					<div className={'options'}>
-						<div><span>{product?.productType}</span></div>
+						<div><span>{t('enum.ProductType.' + product?.productType)}</span></div>
 					</div>
 					<Divider sx={{ mt: '15px', mb: '17px' }} />
 					<div className={'bott'}>
-						<p>{product?.productStatus}</p>
+						<p>{t('enum.ProductStatus.' + product?.productStatus)}</p>
 						<div className="view-like-box">
 							<IconButton color={'default'}>
 								<RemoveRedEyeIcon />
@@ -81,11 +83,11 @@ const TopProductCard = (props: TopProductCardProps) => {
 						onClick={() => { pushDetailHandler(product._id) }}>{product?.productName}</strong>
 					<p className={'desc'}>{product?.productDesc}</p>
 					<div className={'options'}>
-						<div><span>{product?.productType}</span></div>
+						<div><span>{t('enum.ProductType.' + product?.productType)}</span></div>
 					</div>
 					<Divider sx={{ mt: '15px', mb: '17px' }} />
 					<div className={'bott'}>
-						<p>{product?.productStatus}</p>
+						<p>{t('enum.ProductStatus.' + product?.productStatus)}</p>
 						<div className="view-like-box">
 							<IconButton color={'default'}>
 								<RemoveRedEyeIcon />

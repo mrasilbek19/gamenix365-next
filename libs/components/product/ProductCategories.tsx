@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React, { useEffect, useState } from 'react';
 import { Button, Checkbox, Collapse, FormControlLabel, Stack, Tab, Tabs } from '@mui/material';
 import KeyboardOutlined from '@mui/icons-material/KeyboardOutlined';
@@ -43,6 +44,7 @@ export default function ProductCategories({
 	onTypeSelect?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 	layout?: 'horizontal' | 'sidebar';
 }) {
+	const { t } = useTranslation('common');
 	const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
 	const group = getProductGroup(types);
 	const displayedTypes = group?.types ?? PRODUCT_GROUPS.flatMap((item) => item.types);
@@ -81,14 +83,14 @@ export default function ProductCategories({
 
 	if (layout === 'sidebar') {
 		return (
-			<nav className="product-category-sidebar" aria-label="Product categories">
-				<h2>Categories</h2>
+			<nav className="product-category-sidebar" aria-label={t("Product categories")}>
+				<h2>{t("Categories")}</h2>
 				{PRODUCT_GROUPS.map((item) => {
 					const expanded = expandedCategories.includes(item.id);
 					return (
 						<div className="category-section" key={item.id}>
 							<FormControlLabel
-								label={item.label}
+								label={t(item.label)}
 								labelPlacement="start"
 								className={`category-option category-toggle ${expanded ? 'selected' : ''}`}
 								control={
@@ -100,11 +102,11 @@ export default function ProductCategories({
 								}
 							/>
 							<Collapse in={expanded} timeout={300} easing={'ease-in-out'} unmountOnExit>
-								<div className="subcategory-list" role="group" aria-label={`${item.label} subcategories`}>
+								<div className="subcategory-list" role="group" aria-label={t('Subcategories of {{category}}', { category: t(item.label) })}>
 									{item.types.map((type) => (
 										<FormControlLabel
 											key={type}
-											label={PRODUCT_TYPE_LABELS[type]}
+											label={t(PRODUCT_TYPE_LABELS[type])}
 											labelPlacement="start"
 											className={`subcategory-option category-toggle ${types.includes(type) ? 'selected' : ''}`}
 											control={
@@ -143,7 +145,7 @@ export default function ProductCategories({
 				variant="scrollable"
 				scrollButtons="auto"
 				allowScrollButtonsMobile
-				aria-label="Product categories"
+				aria-label={t("Product categories")}
 				onChange={(_, id) => onChange(PRODUCT_GROUPS.find((item) => item.id === id)!.types)}
 				sx={{
 					'& .MuiTab-root': { color: 'var(--color-muted, #62666b)', textTransform: 'none', fontWeight: 600, minWidth: 90 },
@@ -152,7 +154,7 @@ export default function ProductCategories({
 				}}
 			>
 				{PRODUCT_GROUPS.map((item) => (
-					<Tab key={item.id} value={item.id} label={item.label} />
+					<Tab key={item.id} value={item.id} label={t(item.label)} />
 				))}
 			</Tabs>
 			<Stack direction="row" flexWrap="wrap" gap={1} sx={{ mt: 2 }}>
@@ -162,15 +164,13 @@ export default function ProductCategories({
 					aria-pressed={group ? types.length === group.types.length : types.length === 0}
 					sx={{ color: 'var(--color-text, #202124)', textTransform: 'none' }}
 				>
-					{group ? 'All in this category' : 'All products'}
+					{group ? t("All in this category") : t("All products")}
 				</Button>
 				{group && (
-					<Button size="small" onClick={() => onChange([])} sx={{ color: 'var(--color-muted, #62666b)', textTransform: 'none' }}>
-						All products
-					</Button>
+					<Button size="small" onClick={() => onChange([])} sx={{ color: 'var(--color-muted, #62666b)', textTransform: 'none' }}>{t("All products")}{' '}</Button>
 				)}
 			</Stack>
-			<div role="group" aria-label="Product types" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+			<div role="group" aria-label={t("Product types")} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
 				{displayedTypes.map((type) => {
 					const Icon = ICONS[type];
 					const selected = types.length === 1 && types[0] === type;
@@ -195,7 +195,7 @@ export default function ProductCategories({
 							}}
 						>
 							<Icon aria-hidden="true" fontSize="medium" />
-							{PRODUCT_TYPE_LABELS[type]}
+							{t(PRODUCT_TYPE_LABELS[type])}
 						</Button>
 					);
 				})}

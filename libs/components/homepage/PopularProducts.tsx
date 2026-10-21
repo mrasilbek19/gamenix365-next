@@ -1,3 +1,5 @@
+import { translateMessage } from '../../i18n';
+import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
 import { Alert, Stack, Box, Typography } from '@mui/material';
 import ProductCard from '../product/ProductCard';
@@ -16,6 +18,7 @@ interface PopularProductsProps {
 }
 
 const PopularProducts = (props: PopularProductsProps) => {
+	const { t } = useTranslation('common');
 	const { initialInput } = props;
 	const [popularProducts, setPopularProducts] = useState<Product[]>([]);
 
@@ -57,21 +60,19 @@ const PopularProducts = (props: PopularProductsProps) => {
 			<Stack className={'container'}>
 				<Stack className={'info-box'}>
 					<Box component={'div'} className={'left'}>
-						<span className={'section-label'}>THE COMMUNITY'S MOST EXPLORED</span>
-						<h2>Popular Products</h2>
-						<p>Gaming essentials, ranked by real product views.</p>
+						<span className={'section-label'}>{t("THE COMMUNITY'S MOST EXPLORED")}</span>
+						<h2>{t("Popular Products")}</h2>
+						<p>{t("Gaming essentials, ranked by real product views.")}</p>
 					</Box>
-					<Link href={'/product'} className={'view-all'}>
-						View All Products →
-					</Link>
+					<Link href={'/product'} className={'view-all'}>{t("View All Products →")}{' '}</Link>
 				</Stack>
 				<Stack className={'popular-grid'}>
 					{getProductsLoading && popularProducts.length === 0 ? (
-						<Typography role={'status'}>Loading products...</Typography>
+						<Typography role={'status'}>{t("Loading products...")}</Typography>
 					) : getProductsError ? (
-						<Alert severity={'error'}>{getProductsError.message}</Alert>
+						<Alert severity={'error'}>{translateMessage(getProductsError.message)}</Alert>
 					) : popularProducts.length === 0 ? (
-						<Typography>No products available yet.</Typography>
+						<Typography>{t("No products available yet.")}</Typography>
 					) : (
 						popularProducts.map((product: Product) => {
 							return (

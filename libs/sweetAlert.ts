@@ -1,9 +1,31 @@
-import Swal from 'sweetalert2';
+import Swal, { SweetAlertOptions } from 'sweetalert2';
+import { i18n } from 'next-i18next';
+import { translateMessage } from './i18n';
 import 'animate.css';
 import { Messages } from './config';
 
+const openAlerts = new Set<() => void>();
+export const refreshLocalizedAlerts = () => openAlerts.forEach(refresh => refresh());
+
+// Keep an open confirmation/error in sync with the existing language instance.
+async function localizedAlert(options: SweetAlertOptions) {
+ const translated = (): SweetAlertOptions => ({
+  ...options,
+  ...(typeof options.title === 'string' ? { title: translateMessage(options.title) } : {}),
+  ...(typeof options.text === 'string' ? { text: translateMessage(options.text) } : {}),
+  confirmButtonText: i18n?.t(options.confirmButtonText ?? 'Confirm') ?? 'Confirm',
+  cancelButtonText: i18n?.t('Cancel') ?? 'Cancel',
+ });
+ const refresh = () => { if (Swal.isVisible()) Swal.update(translated()); };
+ i18n?.on('languageChanged', refresh);
+ openAlerts.add(refresh);
+ try { return await Swal.fire(translated()); }
+ finally { i18n?.off('languageChanged', refresh); openAlerts.delete(refresh); }
+}
+
+
 export const sweetErrorHandling = async (err: any) => {
-	await Swal.fire({
+	await localizedAlert({
 		icon: 'error',
 		text: err.message,
 		showConfirmButton: false,
@@ -11,7 +33,7 @@ export const sweetErrorHandling = async (err: any) => {
 };
 
 export const sweetTopSuccessAlert = async (msg: string, duration: number = 2000) => {
-	await Swal.fire({
+	await localizedAlert({
 		position: 'center',
 		icon: 'success',
 		title: msg.replace('Definer: ', ''),
@@ -33,7 +55,7 @@ export const sweetContactAlert = async (msg: string, duration: number = 10000) =
 
 export const sweetConfirmAlert = (msg: string) => {
 	return new Promise(async (resolve, reject) => {
-		await Swal.fire({
+		await localizedAlert({
 			icon: 'question',
 			text: msg,
 			showClass: {
@@ -52,7 +74,7 @@ export const sweetConfirmAlert = (msg: string) => {
 
 export const sweetLoginConfirmAlert = (msg: string) => {
 	return new Promise(async (resolve, reject) => {
-		await Swal.fire({
+		await localizedAlert({
 			text: msg,
 			showCancelButton: true,
 			showConfirmButton: true,
@@ -68,7 +90,7 @@ export const sweetLoginConfirmAlert = (msg: string) => {
 };
 
 export const sweetErrorAlert = async (msg: string, duration: number = 3000) => {
-	await Swal.fire({
+	await localizedAlert({
 		icon: 'error',
 		title: msg,
 		showConfirmButton: false,
@@ -77,7 +99,7 @@ export const sweetErrorAlert = async (msg: string, duration: number = 3000) => {
 };
 
 export const sweetMixinErrorAlert = async (msg: string, duration: number = 3000) => {
-	await Swal.fire({
+	await localizedAlert({
 		icon: 'error',
 		title: msg,
 		showConfirmButton: false,
@@ -86,7 +108,7 @@ export const sweetMixinErrorAlert = async (msg: string, duration: number = 3000)
 };
 
 export const sweetMixinSuccessAlert = async (msg: string, duration: number = 2000) => {
-	await Swal.fire({
+	await localizedAlert({
 		icon: 'success',
 		title: msg,
 		showConfirmButton: false,
@@ -95,12 +117,12 @@ export const sweetMixinSuccessAlert = async (msg: string, duration: number = 200
 };
 
 export const sweetBasicAlert = async (text: string) => {
-	Swal.fire(text);
+	await localizedAlert({ text });
 };
 
 export const sweetErrorHandlingForAdmin = async (err: any) => {
 	const errorMessage = err.message ?? Messages.error1;
-	await Swal.fire({
+	await localizedAlert({
 		icon: 'error',
 		text: errorMessage,
 		showConfirmButton: false,
@@ -112,17 +134,14 @@ export const sweetTopSmallSuccessAlert = async (
 	duration: number = 2000,
 	enable_forward: boolean = false,
 ) => {
-	const Toast = Swal.mixin({
+	await localizedAlert({
+		icon: 'success',
+		title: msg,
 		toast: true,
 		position: 'top-end',
 		showConfirmButton: false,
 		timer: duration,
 		timerProgressBar: true,
-	});
-
-	Toast.fire({
-		icon: 'success',
-		title: msg,
 	}).then((data) => {
 		if (enable_forward) {
 			window.location.reload();

@@ -1,3 +1,5 @@
+import { intlLocale } from '../../i18n';
+import { useTranslation } from 'next-i18next';
 import React from 'react';
 import { Stack, Box, Divider, Typography } from '@mui/material';
 import IconButton from '@mui/material/IconButton';
@@ -16,6 +18,7 @@ interface ProductBigCardProps {
 }
 
 const ProductBigCard = (props: ProductBigCardProps) => {
+	const { t, i18n } = useTranslation('common');
 	const { product, likeProductHandler } = props;
 	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
@@ -36,21 +39,21 @@ const ProductBigCard = (props: ProductBigCardProps) => {
 				{product && product?.productRank >= topProductRank && (
 					<div className={'status'}>
 						<img src="/img/icons/electricity.svg" alt="" />
-						<span>top</span>
+						<span>{t("top")}</span>
 					</div>
 				)}
 
-				<div className={'price'}>${(product?.productPrice ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+				<div className={'price'}>${(product?.productPrice ?? 0).toLocaleString(intlLocale(i18n.language), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
 			</Box>
 			<Box component={'div'} className={'info'}>
 				<strong className={'title'}>{product?.productName}</strong>
 				<p className={'desc'}>{product?.productDesc}</p>
 				<div className={'options'}>
-					<div><span>{product?.productType}</span></div>
+					<div><span>{t('enum.ProductType.' + product?.productType)}</span></div>
 				</div>
 				<Divider sx={{ mt: '15px', mb: '17px' }} />
 				<div className={'bott'}>
-					<div><p>{product?.productStatus}</p></div>
+					<div><p>{t('enum.ProductStatus.' + product?.productStatus)}</p></div>
 					<div className="buttons-box">
 						<IconButton color={'default'}>
 							<RemoveRedEyeIcon />

@@ -1,3 +1,5 @@
+import { intlLocale } from '../../libs/i18n';
+import { translateMessage } from '../../libs/i18n';
 import { formatDate, formatRelativeDate } from '../../libs/date';
 import React, { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { Box, Button, Checkbox, CircularProgress, Stack, Typography, Dialog, IconButton } from '@mui/material';
@@ -50,7 +52,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 	const device = useDeviceDetect();
 	const router = useRouter();
-	const { t } = useTranslation('common');
+	const { t, i18n } = useTranslation('common');
 	const user = useReactiveVar(userVar);
 	const [productId, setProductId] = useState<string | null>(null);
 	const [product, setProduct] = useState<Product | null>(null);
@@ -221,7 +223,7 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 		);
 	}
 
-	if (getProductError) return <Typography>{getProductError.message}</Typography>;
+	if (getProductError) return <Typography>{translateMessage(getProductError.message)}</Typography>;
 
 	return (
 		<div id={'product-detail-page'}>
@@ -232,10 +234,10 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 							<Stack className={'left-box'}>
 								<Typography className={'title-main'}>{product?.productName}</Typography>
 								<Stack className={'top-box'}>
-									<Typography className={'city'}>{product?.productType}</Typography>
+									<Typography className={'city'}>{t('enum.ProductType.' + product?.productType)}</Typography>
 									<Stack className={'divider'}></Stack>
 									<Stack className={'buy-rent-box'}>
-										<Typography className={'buy-rent'}>{product?.productStatus}</Typography>
+										<Typography className={'buy-rent'}>{t('enum.ProductStatus.' + product?.productStatus)}</Typography>
 									</Stack>
 									<Stack className={'divider'}></Stack>
 									<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -283,7 +285,7 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 								</Stack>
 								<Typography>
 									$
-									{(product?.productPrice ?? 0).toLocaleString('en-US', {
+									{(product?.productPrice ?? 0).toLocaleString(intlLocale(i18n.language), {
 										minimumFractionDigits: 2,
 										maximumFractionDigits: 2,
 									})}
@@ -310,7 +312,7 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 									const imagePath: string = imageUrl(subImg);
 									return (
 										<Stack className={'sub-img-box'} onClick={() => changeImageHandler(subImg)} key={subImg}>
-											<img src={imagePath} alt={'sub-image'} />
+											<img src={imagePath} alt={t("sub-image")} />
 										</Stack>
 									);
 								})}
@@ -362,25 +364,25 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 							<Stack className={'options-config'}>
 								<Stack className={'option'}>
 									<Stack className={'option-includes'}>
-										<Typography className={'title'}>Category</Typography>
-										<Typography className={'option-data'}>{product?.productType}</Typography>
+										<Typography className={'title'}>{t("Category")}</Typography>
+										<Typography className={'option-data'}>{t('enum.ProductType.' + product?.productType)}</Typography>
 									</Stack>
 								</Stack>
 							</Stack>
 							<Stack className={'prop-desc-config'}>
 								<Stack className={'top'}>
-									<Typography className={'title'}>Product Description</Typography>
-									<Typography className={'desc'}>{product?.productDesc ?? 'No Description!'}</Typography>
+									<Typography className={'title'}>{t("Product Description")}</Typography>
+									<Typography className={'desc'}>{product?.productDesc ?? t("No Description!")}</Typography>
 								</Stack>
 								<Stack className={'bottom'}>
-									<Typography className={'title'}>Product Details</Typography>
+									<Typography className={'title'}>{t("Product Details")}</Typography>
 									<Stack className={'info-box'}>
 										<Stack className={'left'}>
 											<Box component={'div'} className={'info'}>
-												<Typography className={'title'}>Price</Typography>
+												<Typography className={'title'}>{t("Price")}</Typography>
 												<Typography className={'data'}>
 													$
-													{(product?.productPrice ?? 0).toLocaleString('en-US', {
+													{(product?.productPrice ?? 0).toLocaleString(intlLocale(i18n.language), {
 														minimumFractionDigits: 2,
 														maximumFractionDigits: 2,
 													})}
@@ -389,12 +391,14 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 										</Stack>
 										<Stack className={'right'}>
 											<Box component={'div'} className={'info'}>
-												<Typography className={'title'}>Listed</Typography>
-												<Typography className={'data'}>{formatDate(product?.createdAt, router.locale, { year: 'numeric' })}</Typography>
+												<Typography className={'title'}>{t("Listed")}</Typography>
+												<Typography className={'data'}>
+													{formatDate(product?.createdAt, router.locale, { year: 'numeric' })}
+												</Typography>
 											</Box>
 											<Box component={'div'} className={'info'}>
-												<Typography className={'title'}>Product Type</Typography>
-												<Typography className={'data'}>{product?.productType}</Typography>
+												<Typography className={'title'}>{t("Product Type")}</Typography>
+												<Typography className={'data'}>{t('enum.ProductType.' + product?.productType)}</Typography>
 											</Box>
 										</Stack>
 									</Stack>
@@ -472,7 +476,7 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 						</Stack>
 						<Stack className={'right-config'}>
 							<Stack className={'info-box'}>
-								<Typography className={'main-title'}>Get More Information</Typography>
+								<Typography className={'main-title'}>{t("Get More Information")}</Typography>
 								<Stack className={'image-info'}>
 									<img
 										className={'member-image'}

@@ -1,3 +1,5 @@
+import { translateMessage } from '../../i18n';
+import { useTranslation } from 'next-i18next';
 import EmptyState from '../common/EmptyState';
 import React, { useState } from 'react';
 import { NextPage } from 'next';
@@ -16,6 +18,7 @@ import { GET_SHOP_PRODUCTS } from '../../../apollo/user/query';
 import { sweetConfirmAlert, sweetErrorHandling } from '../../sweetAlert';
 
 const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
+	const { t } = useTranslation('common');
 	const device = useDeviceDetect();
 	const [searchFilter, setSearchFilter] = useState<ShopProductsInquiry>(initialInput);
 	const [shopProducts, setShopProducts] = useState<Product[]>([]);
@@ -94,8 +97,8 @@ const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 		<div id="my-product-page">
 			<Stack className="main-title-box">
 				<Stack className="right-box">
-					<Typography className="main-title">My Products</Typography>
-					<Typography className="sub-title">We are glad to see you again!</Typography>
+					<Typography className="main-title">{t("My Products")}</Typography>
+					<Typography className="sub-title">{t("We are glad to see you again!")}</Typography>
 				</Stack>
 			</Stack>
 			<Stack className="product-list-box">
@@ -103,40 +106,34 @@ const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 					<Typography
 						onClick={() => changeStatusHandler(ProductStatus.PAUSE)}
 						className={searchFilter.search.productStatus === 'PAUSE' ? 'active-tab-name' : 'tab-name'}
-					>
-						Paused
-					</Typography>
+					>{t("Paused")}{' '}</Typography>
 					<Typography
 						onClick={() => changeStatusHandler(ProductStatus.PROCESS)}
 						className={searchFilter.search.productStatus === 'PROCESS' ? 'active-tab-name' : 'tab-name'}
-					>
-						On Sale
-					</Typography>
+					>{t("On Sale")}{' '}</Typography>
 					<Typography
 						onClick={() => changeStatusHandler(ProductStatus.FINISHED)}
 						className={searchFilter.search.productStatus === 'FINISHED' ? 'active-tab-name' : 'tab-name'}
-					>
-						On Sold
-					</Typography>
+					>{t("On Sold")}{' '}</Typography>
 				</Stack>
 				<Stack className="list-box">
 					<Stack className="listing-title-box">
-						<Typography className="title-text">Listing title</Typography>
-						<Typography className="title-text">Date Published</Typography>
-						<Typography className="title-text">Status</Typography>
-						<Typography className="title-text">View</Typography>
-						{searchFilter.search.productStatus !== 'FINISHED' && <Typography className="title-text">Action</Typography>}
+						<Typography className="title-text">{t("Listing title")}</Typography>
+						<Typography className="title-text">{t("Date Published")}</Typography>
+						<Typography className="title-text">{t("Status")}</Typography>
+						<Typography className="title-text">{t("View")}</Typography>
+						{searchFilter.search.productStatus !== 'FINISHED' && <Typography className="title-text">{t("Action")}</Typography>}
 					</Stack>
 
 					{getShopProductsLoading ? (
-						<Typography role="status">Loading products...</Typography>
+						<Typography role="status">{t("Loading products...")}</Typography>
 					) : getShopProductsError ? (
-						<Alert severity="error">{getShopProductsError.message}</Alert>
+						<Alert severity="error">{translateMessage(getShopProductsError.message)}</Alert>
 					) : shopProducts?.length === 0 ? (
 						<EmptyState
-							title="No shop products found."
-							description="Add a product or choose another status."
-							actionLabel="Add product"
+							title={t("No shop products found.")}
+							description={t("Add a product or choose another status.")}
+							actionLabel={t("Add product")}
 							href="/mypage?category=addProduct"
 						/>
 					) : (
@@ -165,7 +162,7 @@ const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 								/>
 							</Stack>
 							<Stack className="total-result">
-								<Typography>{total} products available</Typography>
+								<Typography>{t('Products: {{count}}', { count: total })}</Typography>
 							</Stack>
 						</Stack>
 					)}

@@ -1,3 +1,5 @@
+import { translateMessage } from '../../i18n';
+import { useTranslation } from 'next-i18next';
 import EmptyState from '../common/EmptyState';
 import React, { useState } from 'react';
 import { NextPage } from 'next';
@@ -10,6 +12,7 @@ import { GET_VISITED } from '../../../apollo/user/query';
 import { useQuery } from '@apollo/client';
 
 const RecentlyVisited: NextPage = () => {
+	const { t } = useTranslation('common');
 	const device = useDeviceDetect();
 	const [recentlyVisited, setRecentlyVisited] = useState<Product[]>([]);
 	const [total, setTotal] = useState<number>(0);
@@ -41,24 +44,24 @@ const RecentlyVisited: NextPage = () => {
 		<div id="my-favorites-page">
 			<Stack className="main-title-box">
 				<Stack className="right-box">
-					<Typography className="main-title">Recently Visited</Typography>
-					<Typography className="sub-title">We are glad to see you again!</Typography>
+					<Typography className="main-title">{t("Recently Visited")}</Typography>
+					<Typography className="sub-title">{t("We are glad to see you again!")}</Typography>
 				</Stack>
 			</Stack>
 			<Stack className="favorites-list-box">
 				{getVisitedLoading ? (
-					<Typography role="status">Loading products...</Typography>
+					<Typography role="status">{t("Loading products...")}</Typography>
 				) : getVisitedError ? (
-					<Alert severity="error">{getVisitedError.message}</Alert>
+					<Alert severity="error">{translateMessage(getVisitedError.message)}</Alert>
 				) : recentlyVisited?.length ? (
 					recentlyVisited?.map((product: Product) => {
 						return <ProductCard key={product._id} product={product} recentlyVisited={true} />;
 					})
 				) : (
 					<EmptyState
-						title="No recently viewed products."
-						description="Products you open will appear here."
-						actionLabel="Browse products"
+						title={t("No recently viewed products.")}
+						description={t("Products you open will appear here.")}
+						actionLabel={t("Browse products")}
 						href="/product"
 					/>
 				)}
@@ -75,8 +78,7 @@ const RecentlyVisited: NextPage = () => {
 						/>
 					</Stack>
 					<Stack className="total-result">
-						<Typography>
-							Total {total} recently visited product{total > 1 ? 's' : ''}
+						<Typography>{t('Recently viewed products: {{count}}', { count: total })}
 						</Typography>
 					</Stack>
 				</Stack>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React from 'react';
 import Link from 'next/link';
 import {
@@ -94,6 +95,7 @@ interface EnhancedTableProps {
 }
 
 function EnhancedTableHead(props: EnhancedTableProps) {
+	const { t } = useTranslation('common');
 	const { onSelectAllClick } = props;
 
 	return (
@@ -105,7 +107,7 @@ function EnhancedTableHead(props: EnhancedTableProps) {
 						align={headCell.numeric ? 'left' : 'center'}
 						padding={headCell.disablePadding ? 'none' : 'normal'}
 					>
-						{headCell.label}
+						{t(headCell.label)}
 					</TableCell>
 				))}
 			</TableRow>
@@ -123,6 +125,7 @@ interface ProductPanelListType {
 }
 
 export const ProductPanelList = (props: ProductPanelListType) => {
+	const { t } = useTranslation('common');
 	const {
 		products,
 		anchorEl,
@@ -142,7 +145,7 @@ export const ProductPanelList = (props: ProductPanelListType) => {
 						{products.length === 0 && (
 							<TableRow>
 								<TableCell align="center" colSpan={8}>
-									<span className={'no-data'}>data not found!</span>
+									<span className={'no-data'}>{t("data not found!")}</span>
 								</TableCell>
 							</TableRow>
 						)}
@@ -178,7 +181,7 @@ export const ProductPanelList = (props: ProductPanelListType) => {
 										<TableCell align="center">{product.productPrice}</TableCell>
 										<TableCell align="center">{product.memberData?.memberNick}</TableCell>
 										<TableCell align="center">{product.productLeftCount}</TableCell>
-										<TableCell align="center">{product.productType}</TableCell>
+										<TableCell align="center">{t('enum.ProductType.' + product.productType)}</TableCell>
 										<TableCell align="center">
 											{!!product.deletedAt && (
 												<Button
@@ -191,13 +194,13 @@ export const ProductPanelList = (props: ProductPanelListType) => {
 											)}
 
 											{product.productStatus === ProductStatus.FINISHED && (
-												<Button className={'badge warning'}>{product.deletedAt ? 'Deleted' : product.productStatus}</Button>
+												<Button className={'badge warning'}>{product.deletedAt ? t("Deleted") : t('enum.ProductStatus.' + product.productStatus)}</Button>
 											)}
 
 											{!product.deletedAt && product.productStatus !== ProductStatus.FINISHED && (
 												<>
 													<Button onClick={(e: any) => menuIconClickHandler(e, index)} className={'badge success'}>
-														{product.productStatus}
+														{t('enum.ProductStatus.' + product.productStatus)}
 													</Button>
 
 													<Menu
@@ -219,11 +222,11 @@ export const ProductPanelList = (props: ProductPanelListType) => {
 																	key={status}
 																>
 																	<Typography variant={'subtitle1'} component={'span'}>
-																		{status}
+																		{t('enum.ProductStatus.' + status)}
 																	</Typography>
 																</MenuItem>
 															))}
-														<MenuItem onClick={() => updateProductHandler({ _id: product._id, deletedAt: new Date().toISOString() })}>Delete</MenuItem>
+														<MenuItem onClick={() => updateProductHandler({ _id: product._id, deletedAt: new Date().toISOString() })}>{t("Delete")}</MenuItem>
 													</Menu>
 												</>
 											)}

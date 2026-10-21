@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
 import { Stack, Box } from '@mui/material';
 import Link from 'next/link';
@@ -22,6 +23,7 @@ interface TrendProductsProps {
 }
 
 const TrendProducts = (props: TrendProductsProps) => {
+	const { t } = useTranslation('common');
 	const { initialInput } = props;
 	const device = useDeviceDetect();
 	const [trendProducts, setTrendProducts] = useState<Product[]>([]);
@@ -69,16 +71,14 @@ const TrendProducts = (props: TrendProductsProps) => {
 				<Stack className={'container'}>
 					<Stack className={'info-box'}>
 						<Box component={'div'} className={'left'}>
-							<span className={'section-label'}>COMMUNITY FAVORITES</span>
-							<span>Trending Products</span>
+							<span className={'section-label'}>{t("COMMUNITY FAVORITES")}</span>
+							<span>{t("Trending Products")}</span>
 						</Box>
-						<Link href={'/product'} className={'view-all'}>View All Products →</Link>
+						<Link href={'/product'} className={'view-all'}>{t("View All Products →")}</Link>
 					</Stack>
 					<Stack className={'card-box'}>
 						{trendProducts.length === 0 ? (
-							<Box component={'div'} className={'empty-list'}>
-								Trends Empty
-							</Box>
+							<Box component={'div'} className={'empty-list'}>{t("Trends Empty")}{' '}</Box>
 						) : (
 							<Swiper
 								className={'trend-product-swiper'}
@@ -106,12 +106,12 @@ const TrendProducts = (props: TrendProductsProps) => {
 				<Stack className={'container'}>
 					<Stack className={'info-box'}>
 						<Box component={'div'} className={'left'}>
-							<span className={'section-label'}>COMMUNITY FAVORITES</span>
-							<span>Trending Products</span>
-							<p>Trend is based on likes</p>
+							<span className={'section-label'}>{t("COMMUNITY FAVORITES")}</span>
+							<span>{t("Trending Products")}</span>
+							<p>{t("Trend is based on likes")}</p>
 						</Box>
 						<Box component={'div'} className={'right'}>
-							<Link href={'/product'} className={'view-all'}>View All Products →</Link>
+							<Link href={'/product'} className={'view-all'}>{t("View All Products →")}</Link>
 							<div className={'pagination-box'}>
 								<WestIcon className={'swiper-trend-prev'} />
 								<div className={'swiper-trend-pagination'}></div>
@@ -121,9 +121,7 @@ const TrendProducts = (props: TrendProductsProps) => {
 					</Stack>
 					<Stack className={'card-box'}>
 						{trendProducts.length === 0 ? (
-							<Box component={'div'} className={'empty-list'}>
-								Trends Empty
-							</Box>
+							<Box component={'div'} className={'empty-list'}>{t("Trends Empty")}{' '}</Box>
 						) : (
 							<Swiper
 								className={'trend-product-swiper'}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React from 'react';
 import { useRouter } from 'next/router';
 import { Stack } from '@mui/material';
@@ -8,6 +9,7 @@ interface TopShopProps {
 	shop: Member;
 }
 const TopShopCard = (props: TopShopProps) => {
+	const { t } = useTranslation('common');
 	const { shop } = props;
 	const device = useDeviceDetect();
 	const router = useRouter();
@@ -23,7 +25,7 @@ const TopShopCard = (props: TopShopProps) => {
 				<img src={shopImage} alt="" />
 
 				<strong>{shop?.shopName || shop?.memberNick}</strong>
-				<span>Shop · {shop?.memberFollowers ?? 0} followers</span>
+				<span>{t("Shop ·")}{' '}{shop?.memberFollowers ?? 0}{' '}{t("followers")}</span>
 			</Stack>
 		);
 	} else {
@@ -32,7 +34,7 @@ const TopShopCard = (props: TopShopProps) => {
 				<img src={shopImage} alt="" />
 
 				<strong>{shop?.shopName || shop?.memberNick}</strong>
-				<span>Shop · {shop?.memberFollowers ?? 0} followers</span>
+				<span>{t("Shop ·")}{' '}{shop?.memberFollowers ?? 0}{' '}{t("followers")}</span>
 			</Stack>
 		);
 	}

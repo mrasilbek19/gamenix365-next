@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Avatar, Box, Dialog, IconButton, Stack } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
@@ -12,6 +13,7 @@ import { Messages, REACT_APP_API_URL } from '../config';
 import { sweetErrorAlert } from '../sweetAlert';
 
 const NewMessage = (type: any) => {
+	const { t } = useTranslation('common');
 	if (type === 'right') {
 		return (
 			<Box
@@ -28,7 +30,7 @@ const NewMessage = (type: any) => {
 	} else {
 		return (
 			<Box flexDirection={'row'} style={{ display: 'flex' }} sx={{ m: '10px 0px' }} component={'div'}>
-				<Avatar alt={'jonik'} src={'/img/profile/defaultUser.svg'} />
+				<Avatar alt={t('Member')} src={'/img/profile/defaultUser.svg'} />
 				<div className={'msg_left'}></div>
 			</Box>
 		);
@@ -54,6 +56,7 @@ interface ChatProps {
 }
 
 const Chat = ({ open, onClose }: ChatProps) => {
+	const { t } = useTranslation('common');
 	const chatContentRef = useRef<HTMLDivElement>(null);
 	const [messagesList, setMessagesList] = useState<MessagePayload[]>([]);
 	const [onlineUsers, setOnlineUsers] = useState<number>(0);
@@ -124,9 +127,9 @@ const Chat = ({ open, onClose }: ChatProps) => {
 			aria-labelledby={'public-chat-title'}
 		>
 			<Box className={'chat-top'} component={'div'}>
-				<div id={'public-chat-title'}>Public Open Chatting</div>
+				<div id={'public-chat-title'}>{t("Public Open Chatting")}</div>
 				<RippleBadge style={{ margin: '-18px 0 0 21px' }} badgeContent={onlineUsers} />
-				<IconButton className={'close-chat'} aria-label={'Close public chat'} onClick={onClose}>
+				<IconButton className={'close-chat'} aria-label={t("Close public chat")} onClick={onClose}>
 					<CloseIcon />
 				</IconButton>
 			</Box>
@@ -134,7 +137,7 @@ const Chat = ({ open, onClose }: ChatProps) => {
 				<ScrollableFeed>
 					<Stack className={'chat-main'}>
 						<Box flexDirection={'row'} style={{ display: 'flex' }} sx={{ m: '10px 0px' }} component={'div'}>
-							<div className={'welcome'}>Public chat — messages are visible to everyone.</div>
+							<div className={'welcome'}>{t("Public chat — messages are visible to everyone.")}</div>
 						</Box>
 						{messagesList.map((ele: MessagePayload) => {
 							const { text, memberData } = ele;
@@ -155,7 +158,7 @@ const Chat = ({ open, onClose }: ChatProps) => {
 								</Box>
 							) : (
 								<Box flexDirection={'row'} style={{ display: 'flex' }} sx={{ m: '10px 0px' }} component={'div'}>
-									<Avatar alt={'jonik'} src={memberImage} />
+									<Avatar alt={t('Member')} src={memberImage} />
 									<div className={'msg-left'}>{text}</div>
 								</Box>
 							);
@@ -168,13 +171,13 @@ const Chat = ({ open, onClose }: ChatProps) => {
 					type={'text'}
 					name={'message'}
 					className={'msg-input'}
-					placeholder={'Type message'}
-					aria-label={'Public chat message'}
+					placeholder={t("Type message")}
+					aria-label={t("Public chat message")}
 					value={messageInput}
 					onChange={getInputMessageHandler}
 					onKeyDown={getKeyHandler}
 				/>
-				<button className={'send-msg-btn'} aria-label={'Send public message'} onClick={onClickHandler}>
+				<button className={'send-msg-btn'} aria-label={t("Send public message")} onClick={onClickHandler}>
 					<SendIcon style={{ color: '#202124' }} />
 				</button>
 			</Box>

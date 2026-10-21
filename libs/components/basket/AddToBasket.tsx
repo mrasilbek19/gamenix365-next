@@ -1,3 +1,5 @@
+import { translateMessage } from '../../i18n';
+import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
 import { Alert, Button, Stack } from '@mui/material';
 import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
@@ -5,6 +7,7 @@ import { Product } from '../../types/product/product';
 import { addToCart } from '../../cart';
 
 export default function AddToBasket({ product, label = 'Add to basket' }: { product: Product; label?: string }) {
+	const { t } = useTranslation('common');
 	const [message, setMessage] = useState('');
 	const available = product.productStatus === 'PROCESS' && !product.deletedAt && product.productLeftCount > 0;
 	return (
@@ -22,11 +25,11 @@ export default function AddToBasket({ product, label = 'Add to basket' }: { prod
 					}
 				}}
 			>
-				{available ? label : 'Unavailable'}
+				{available ? t(label) : t("Unavailable")}
 			</Button>
-			{message && (
+			{translateMessage(message) && (
 				<Alert severity="error" onClose={() => setMessage('')}>
-					{message}
+					{translateMessage(message)}
 				</Alert>
 			)}
 		</Stack>

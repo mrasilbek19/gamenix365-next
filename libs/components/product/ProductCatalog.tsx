@@ -1,3 +1,5 @@
+import { translateMessage } from '../../i18n';
+import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { Alert, Box, CircularProgress, MenuItem, Pagination, Stack, TextField, Typography } from '@mui/material';
@@ -14,6 +16,7 @@ import ProductCategories from './ProductCategories';
 import { normalizeCatalogInput, selectProductTypes } from '../../productCategories';
 
 export default function ProductCatalog({ mode = 'public', memberId, initialSearch = {} }: { mode?: 'public' | 'favorites' | 'visited'; memberId?: string; initialSearch?: any }) {
+	const { t } = useTranslation('common');
 	const user = useReactiveVar(userVar);
 	const [page, setPage] = useState(1);
 	const initialInput: ProductsInquiry = { page: 1, limit: 12, search: initialSearch };
@@ -36,16 +39,16 @@ export default function ProductCatalog({ mode = 'public', memberId, initialSearc
 			await sweetMixinErrorAlert(err.message);
 		}
 	};
-	if (mode !== 'public' && !user._id) return <Alert severity="info">Please log in to view your products.</Alert>;
+	if (mode !== 'public' && !user._id) return <Alert severity="info">{t("Please log in to view your products.")}</Alert>;
 	const result = data?.[field];
 	return <Stack spacing={3} sx={{ p: { xs: 2, md: 4 }, width: '100%' }}>
-		<Typography variant="h4">{mode === 'public' ? 'Gaming equipment' : mode === 'favorites' ? 'Favorite products' : 'Recently viewed products'}</Typography>
+		<Typography variant="h4">{mode === 'public' ? t("Gaming equipment") : mode === 'favorites' ? t("Favorite products") : t("Recently viewed products")}</Typography>
 		{mode === 'public' && <><ProductCategories types={filter.search.typeList} onChange={types => { setFilter(selectProductTypes(filter, types)); setPage(1); }} /><Filter searchFilter={filter} setSearchFilter={value => { setFilter(value); setPage(1); }} initialInput={initialInput} updateUrl={false} />
-			<TextField select label="Sort" value={sorting} onChange={e => { setSorting(e.target.value); setPage(1); }} sx={{ maxWidth: 260 }}>
-				{[['createdAt:DESC','Newest'],['productPrice:ASC','Price: low to high'],['productPrice:DESC','Price: high to low'],['productLikes:DESC','Most liked'],['productViews:DESC','Most viewed']].map(([value,label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}
+			<TextField select label={t("Sort")} value={sorting} onChange={e => { setSorting(e.target.value); setPage(1); }} sx={{ maxWidth: 260 }}>
+				{[['createdAt:DESC','Newest'],['productPrice:ASC','Price: low to high'],['productPrice:DESC','Price: high to low'],['productLikes:DESC','Most liked'],['productViews:DESC','Most viewed']].map(([value,label]) => <MenuItem key={value} value={value}>{t(label)}</MenuItem>)}
 			</TextField></>}
-		{loading && <CircularProgress />}{error && <Alert severity="error">{error.message}</Alert>}
-		{!loading && !error && !result?.list?.length && <Alert severity="info">No products found.</Alert>}
+		{loading && <CircularProgress />}{error && <Alert severity="error">{translateMessage(error.message)}</Alert>}
+		{!loading && !error && !result?.list?.length && <Alert severity="info">{t("No products found.")}</Alert>}
 		<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap: 24 }}>
 			{result?.list?.map((product: Product) => <ProductCard key={product._id} product={product} likeProductHandler={likeProductHandler} myFavorites={mode === 'favorites'} recentlyVisited={mode === 'visited'} />)}
 		</div>

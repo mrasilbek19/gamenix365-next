@@ -1,3 +1,4 @@
+import { translateMessage } from '../../libs/i18n';
 import { formatDate } from '../../libs/date';
 import { useRouter } from 'next/router';
 import EmptyState from '../../libs/components/common/EmptyState';
@@ -70,32 +71,32 @@ const Orders: NextPage = () => {
 	};
 
 	if (!user._id) return (
-		<div id="orders-page"><Alert severity="info"><Link href="/account/join?referrer=/orders">Log in to view your orders.</Link></Alert></div>
+		<div id="orders-page"><Alert severity="info"><Link href="/account/join?referrer=/orders">{t("Log in to view your orders.")}</Link></Alert></div>
 	);
 
 	return (
 		<div id="orders-page">
 			<Stack className={'orders-heading'}>
-				<Typography className={'eyebrow'}>YOUR GAMENIX ACCOUNT</Typography>
-				<Typography variant="h4">My Orders</Typography>
-				<Typography>Review and manage your gaming equipment orders.</Typography>
+				<Typography className={'eyebrow'}>{t("YOUR GAMENIX ACCOUNT")}</Typography>
+				<Typography variant="h4">{t("My Orders")}</Typography>
+				<Typography>{t("Review and manage your gaming equipment orders.")}</Typography>
 			</Stack>
 			<div className={'orders-layout'}>
 				<Stack className={'order-left'} spacing={3}>
-					<div className={'order-tabs'} role="tablist" aria-label="Order status">
+					<div className={'order-tabs'} role="tablist" aria-label={t("Order status")}>
 						{tabs.map(tab => (
 							<button key={tab.value} role="tab" aria-selected={status === tab.value} className={status === tab.value ? 'active' : ''} onClick={() => changeStatusHandler(tab.value)}>
 								{t(tab.label)}
 							</button>
 						))}
 					</div>
-					{message && <Alert severity="error">{message}</Alert>}
-					{loading ? <Typography className={'order-empty'}>Loading orders...</Typography> : error ? <Alert severity="error">{error.message}</Alert> : orders.length === 0 ? (
-						<EmptyState title="No orders here yet." description="Orders with this status will appear here." actionLabel="Browse products" href="/product" />
+					{translateMessage(message) && <Alert severity="error">{translateMessage(message)}</Alert>}
+					{loading ? <Typography className={'order-empty'}>{t("Loading orders...")}</Typography> : error ? <Alert severity="error">{translateMessage(error.message)}</Alert> : orders.length === 0 ? (
+						<EmptyState title={t("No orders here yet.")} description={t("Orders with this status will appear here.")} actionLabel={t("Browse products")} href="/product" />
 					) : orders.map(order => (
 						<div className={'order-card'} key={order._id}>
 							<div className={'order-summary'}>
-								<div><Typography className={'eyebrow'}>ORDER #{order._id.slice(-8).toUpperCase()}</Typography><Typography variant="body2">{formatDate(order.createdAt, router.locale)}</Typography></div>
+								<div><Typography className={'eyebrow'}>{t("ORDER #")}{order._id.slice(-8).toUpperCase()}</Typography><Typography variant="body2">{formatDate(order.createdAt, router.locale)}</Typography></div>
 								<span className={`order-status ${order.orderStatus.toLowerCase()}`}>{t(tabs.find(tab => tab.value === order.orderStatus)?.label ?? order.orderStatus)}</span>
 							</div>
 							<ol className="order-progress" aria-label={t('Order progress')}>
@@ -108,32 +109,32 @@ const Orders: NextPage = () => {
 									const product = order.productData?.find(product => product._id === item.productId);
 									return (
 										<div className={'order-product'} key={item._id}>
-											<img src={imageUrl(product?.productImages[0])} alt={product?.productName ?? 'Product'} />
-											<Link href={`/product/detail?id=${item.productId}`}>{product?.productName ?? 'Product'}</Link>
+											<img src={imageUrl(product?.productImages[0])} alt={product?.productName ?? t("Product")} />
+											<Link href={`/product/detail?id=${item.productId}`}>{product?.productName ?? t("Product")}</Link>
 											<div className={'order-line-price'}><Typography>${item.itemPrice.toFixed(2)} × {item.itemQuantity}</Typography><strong>${(item.itemPrice * item.itemQuantity).toFixed(2)}</strong></div>
 										</div>
 									);
 								})}
 							</div>
-							<Typography variant="body2" className={'order-delivery'}>{order.orderDeliveryType === 'PICKUP' ? 'Pickup at shop' : `Delivery to: ${order.orderAddress ?? ''}`}</Typography>
+							<Typography variant="body2" className={'order-delivery'}>{order.orderDeliveryType === 'PICKUP' ? t("Pickup at shop") : t('Delivery to: {{address}}', { address: order.orderAddress ?? '' })}</Typography>
 							<div className={'order-totals'}>
-								<div><span>Product price</span><strong>${(order.orderTotal - order.orderDelivery).toFixed(2)}</strong></div>
-								<div><span>Delivery</span><strong>{order.orderDelivery ? `$${order.orderDelivery.toFixed(2)}` : 'FREE'}</strong></div>
-								<div className={'order-total'}><span>Total</span><strong>${order.orderTotal.toFixed(2)}</strong></div>
+								<div><span>{t("Product price")}</span><strong>${(order.orderTotal - order.orderDelivery).toFixed(2)}</strong></div>
+								<div><span>{t("Delivery")}</span><strong>{order.orderDelivery ? `$${order.orderDelivery.toFixed(2)}` : t("FREE")}</strong></div>
+								<div className={'order-total'}><span>{t("Total")}</span><strong>${order.orderTotal.toFixed(2)}</strong></div>
 							</div>
 							{order.orderStatus !== OrderStatus.FINISHED && (
-								<div className={'order-actions'}><Button variant="contained" disabled={updating || user.memberStatus !== 'ACTIVE'} onClick={() => updateOrderHandler(order)}>{updating ? 'Updating...' : order.orderStatus === OrderStatus.PAUSE ? 'Confirm order' : 'Mark as received'}</Button></div>
+								<div className={'order-actions'}><Button variant="contained" disabled={updating || user.memberStatus !== 'ACTIVE'} onClick={() => updateOrderHandler(order)}>{updating ? t("Updating...") : order.orderStatus === OrderStatus.PAUSE ? t("Confirm order") : t("Mark as received")}</Button></div>
 							)}
 						</div>
 					))}
-					<div className={'order-pagination'}><Button disabled={page === 1 || loading} onClick={() => setPage(page - 1)}>Previous</Button><Typography>Page {page}</Typography><Button disabled={loading || orders.length < 10} onClick={() => setPage(page + 1)}>Next</Button></div>
+					<div className={'order-pagination'}><Button disabled={page === 1 || loading} onClick={() => setPage(page - 1)}>{t("Previous")}</Button><Typography>{t("Page")}{' '}{page}</Typography><Button disabled={loading || orders.length < 10} onClick={() => setPage(page + 1)}>{t("Next")}</Button></div>
 				</Stack>
 				<aside className={'order-account'}>
 					<img src={imageUrl(user.memberImage)} alt={user.memberNick} />
 					<Typography variant="h6">{user.memberNick}</Typography>
-					<Typography className={'member-role'}>{user.memberType}</Typography>
-					<div className={'account-details'}><Typography>{user.memberAddress || 'No address added'}</Typography><Typography>My points: <strong>{user.memberPoints ?? 0}</strong></Typography></div>
-					<Link href="/mypage">My profile</Link>
+					<Typography className={'member-role'}>{t('enum.MemberType.' + user.memberType)}</Typography>
+					<div className={'account-details'}><Typography>{user.memberAddress || t("No address added")}</Typography><Typography>{t("My points:")}{' '}<strong>{user.memberPoints ?? 0}</strong></Typography></div>
+					<Link href="/mypage">{t("My profile")}</Link>
 				</aside>
 			</div>
 		</div>

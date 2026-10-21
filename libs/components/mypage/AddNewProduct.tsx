@@ -1,3 +1,5 @@
+import { translateMessage } from '../../i18n';
+import { useTranslation } from 'next-i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import { Button, Stack, Typography } from '@mui/material';
@@ -14,6 +16,7 @@ import { GET_SHOP_PRODUCTS } from '../../../apollo/user/query';
 import { PRODUCT_GROUPS, PRODUCT_TYPE_LABELS, getProductGroup } from '../../productCategories';
 
 const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
+	const { t } = useTranslation('common');
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const inputRef = useRef<HTMLInputElement>(null);
@@ -123,27 +126,27 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 	};
 
 	if (user?.memberType !== 'SHOP') return null;
-	if (router.query.productId && (getProductLoading || !product)) return <Typography>{getProductError?.message ?? (getProductLoading ? 'Loading product...' : 'Product unavailable on this page. Return to My Products and select it again.')}</Typography>;
+	if (router.query.productId && (getProductLoading || !product)) return <Typography>{translateMessage(getProductError?.message) ?? (getProductLoading ? t("Loading product...") : t("Product unavailable on this page. Return to My Products and select it again."))}</Typography>;
 
-	if (product?.productStatus === ProductStatus.FINISHED) return <Typography>Finished products cannot be edited.</Typography>;
+	if (product?.productStatus === ProductStatus.FINISHED) return <Typography>{t("Finished products cannot be edited.")}</Typography>;
 
 	return (
 		<div id="add-product-page">
 			<Stack className="main-title-box">
-				<Typography className="main-title">{router.query.productId ? 'Edit Product' : 'Add New Product'}</Typography>
-				<Typography className="sub-title">We are glad to see you again!</Typography>
+				<Typography className="main-title">{router.query.productId ? t("Edit Product") : t("Add New Product")}</Typography>
+				<Typography className="sub-title">{t("We are glad to see you again!")}</Typography>
 			</Stack>
 
 			<div>
 				<Stack className="config">
 					<Stack className="description-box">
 						<Stack className="config-column">
-							<Typography className="title">Product Name</Typography>
+							<Typography className="title">{t("Product Name")}</Typography>
 							<input
 								type="text"
 								className="description-input"
 								maxLength={100}
-								placeholder={'Title'}
+								placeholder={t("Title")}
 								value={insertProductData.productName}
 								onChange={({ target: { value } }) =>
 									setInsertProductData({ ...insertProductData, productName: value })
@@ -153,11 +156,11 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 
 						<Stack className="config-row">
 							<Stack className="price-year-after-price">
-								<Typography className="title">Price</Typography>
+								<Typography className="title">{t("Price")}</Typography>
 								<input
 									type="number" min={0} step="0.01"
 									className="description-input"
-									placeholder={'Price'}
+									placeholder={t("Price")}
 									value={insertProductData.productPrice}
 									onChange={({ target: { value } }) =>
 										setInsertProductData({ ...insertProductData, productPrice: Number(value) })
@@ -165,28 +168,26 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 								/>
 							</Stack>
 							<Stack className="price-year-after-price">
-								<Typography className="title">Category</Typography>
-								<select className="select-description" aria-label="Product category" value={productGroup.id}
+								<Typography className="title">{t("Category")}</Typography>
+								<select className="select-description" aria-label={t("Product category")} value={productGroup.id}
 									onChange={e => setInsertProductData({ ...insertProductData, productType: PRODUCT_GROUPS.find(group => group.id === e.target.value)!.types[0] })}>
-									{PRODUCT_GROUPS.map(group => <option key={group.id} value={group.id}>{group.label}</option>)}
+									{PRODUCT_GROUPS.map(group => <option key={group.id} value={group.id}>{t(group.label)}</option>)}
 								</select>
 							</Stack>
 							<Stack className="price-year-after-price">
-								<Typography className="title">Select Type</Typography>
+								<Typography className="title">{t("Select Type")}</Typography>
 								<select
-									className={'select-description'} aria-label="Product type"
+									className={'select-description'} aria-label={t("Product type")}
 									value={insertProductData.productType || 'select'}
 									onChange={({ target: { value } }) =>
 										setInsertProductData({ ...insertProductData, productType: value as ProductType })
 									}
 								>
 									<>
-										<option disabled={true} value={'select'}>
-											Select
-										</option>
+										<option disabled={true} value={'select'}>{t("Select")}{' '}</option>
 										{productTypes.map((type) => (
 											<option value={`${type}`} key={type}>
-												{PRODUCT_TYPE_LABELS[type]}
+												{t(PRODUCT_TYPE_LABELS[type])}
 											</option>
 										))}
 									</>
@@ -197,14 +198,14 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 						</Stack>
 
 						<Stack className="config-column">
-							<Typography className="title">ProductLeftCount</Typography>
+							<Typography className="title">{t("ProductLeftCount")}</Typography>
 							<input type="number" min={0} step={1} className="description-input" value={insertProductData.productLeftCount}
 								onChange={({ target: { value } }) => setInsertProductData({ ...insertProductData, productLeftCount: Number(value) })} />
 						</Stack>
 
-						<Typography className="product-title">Product Description</Typography>
+						<Typography className="product-title">{t("Product Description")}</Typography>
 						<Stack className="config-column">
-							<Typography className="title">Description</Typography>
+							<Typography className="title">{t("Description")}</Typography>
 							<textarea
 								name=""
 								id=""
@@ -217,7 +218,7 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 						</Stack>
 					</Stack>
 
-					<Typography className="upload-title">Upload photos of your product</Typography>
+					<Typography className="upload-title">{t("Upload photos of your product")}</Typography>
 					<Stack className="images-box">
 						<Stack className="upload-box">
 							<svg xmlns="http://www.w3.org/2000/svg" width="121" height="120" viewBox="0 0 121 120" fill="none">
@@ -262,8 +263,8 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 								</defs>
 							</svg>
 							<Stack className="text-box">
-								<Typography className="drag-title">Choose up to 5 product images</Typography>
-								<Typography className="format-title">JPEG or PNG, up to 15 MB per image</Typography>
+								<Typography className="drag-title">{t("Choose up to 5 product images")}</Typography>
+								<Typography className="format-title">{t("JPEG or PNG, up to 15 MB per image")}</Typography>
 							</Stack>
 							<Button
 								className="browse-button"
@@ -272,7 +273,7 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 									inputRef.current?.click();
 								}}
 							>
-								<Typography className="browse-button-text">{uploading ? 'Uploading...' : 'Browse Files'}</Typography>
+								<Typography className="browse-button-text">{uploading ? t("Uploading...") : t("Browse Files")}</Typography>
 								<input
 									ref={inputRef}
 									type="file"
@@ -310,7 +311,7 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 
 					<Stack className="buttons-row">
 						<Button className="next-button" disabled={doDisabledCheck()} onClick={saveProduct}>
-							<Typography className="next-button-text">{creating || updating ? 'Saving...' : 'Save'}</Typography>
+							<Typography className="next-button-text">{creating || updating ? t("Saving...") : t("Save")}</Typography>
 						</Button>
 					</Stack>
 				</Stack>

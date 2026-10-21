@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import type { ComponentType } from 'react';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
@@ -18,10 +19,12 @@ import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { REACT_APP_API_URL } from '../../config';
 import { MemberType } from '../../enums/member.enum';
+import LanguageSelect from '../common/LanguageSelect';
 const drawerWidth = 280;
 
 const withAdminLayout = (Component: ComponentType) => {
 	return (props: object) => {
+	const { t } = useTranslation('common');
 		const router = useRouter();
 		const user = useReactiveVar(userVar);
 		const [settingsState, setSettingsStateState] = useState(false);
@@ -73,8 +76,9 @@ const withAdminLayout = (Component: ComponentType) => {
 						}}
 					>
 						<Toolbar>
-							<Typography className={'admin-toolbar-title'}>Gamenix365 / Administration</Typography>
-							<Tooltip title="Open settings">
+							<Typography className={'admin-toolbar-title'}>{t("Gamenix365 / Administration")}</Typography>
+							<LanguageSelect />
+							<Tooltip title={t("Open settings")}>
 								<IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
 									<Avatar
 										src={
@@ -118,9 +122,7 @@ const withAdminLayout = (Component: ComponentType) => {
 									<Divider />
 									<Box component={'div'} sx={{ p: 1, py: '6px' }} onClick={logoutHandler}>
 										<MenuItem sx={{ px: '16px', py: '6px' }}>
-											<Typography variant={'subtitle1'} component={'span'}>
-												Logout
-											</Typography>
+											<Typography variant={'subtitle1'} component={'span'}>{t("Logout")}{' '}</Typography>
 										</MenuItem>
 									</Box>
 								</Box>

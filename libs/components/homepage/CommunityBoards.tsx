@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
@@ -10,6 +11,7 @@ import { BoardArticleCategory } from '../../enums/board-article.enum';
 import { T } from '../../types/common';
 
 const CommunityBoards = () => {
+	const { t } = useTranslation('common');
 	const device = useDeviceDetect();
 	const [searchCommunity, setSearchCommunity] = useState({
 		page: 1,
@@ -50,19 +52,19 @@ const CommunityBoards = () => {
 	});
 
 	if (device === 'mobile') {
-		return <div>COMMUNITY BOARDS (MOBILE)</div>;
+		return <div>{t("COMMUNITY BOARDS (MOBILE)")}</div>;
 	} else {
 		return (
 			<Stack className={'community-board'}>
 				<Stack className={'container'}>
 					<Stack>
-						<Typography variant={'h1'}>COMMUNITY BOARD HIGHLIGHTS</Typography>
+						<Typography variant={'h1'}>{t("COMMUNITY BOARD HIGHLIGHTS")}</Typography>
 					</Stack>
 					<Stack className="community-main">
 						<Stack className={'community-left'}>
 							<Stack className={'content-top'}>
 								<Link href={'/community?articleCategory=NEWS'}>
-									<span>News</span>
+									<span>{t("News")}</span>
 								</Link>
 								<img src="/img/icons/arrowBig.svg" alt="" />
 							</Stack>
@@ -75,7 +77,7 @@ const CommunityBoards = () => {
 						<Stack className={'community-right'}>
 							<Stack className={'content-top'}>
 								<Link href={'/community?articleCategory=FREE'}>
-									<span>Free</span>
+									<span>{t("Free")}</span>
 								</Link>
 								<img src="/img/icons/arrowBig.svg" alt="" />
 							</Stack>

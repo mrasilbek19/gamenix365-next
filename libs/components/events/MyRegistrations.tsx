@@ -1,3 +1,5 @@
+import { translateMessage } from '../../i18n';
+import { useTranslation } from 'next-i18next';
 import { formatDateTime } from '../../date';
 import { useRouter } from 'next/router';
 import EmptyState from '../common/EmptyState';
@@ -13,6 +15,7 @@ import { ParticipantStatus } from '../../enums/event.enum';
 import { sweetConfirmAlert } from '../../sweetAlert';
 
 const MyRegistrations = () => {
+	const { t } = useTranslation('common');
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
 	const [page, setPage] = useState(1);
@@ -41,31 +44,31 @@ const MyRegistrations = () => {
 		}
 	};
 
-	if (!allowed) return <Alert severity="info">Log in with an active user account to view your registrations.</Alert>;
+	if (!allowed) return <Alert severity="info">{t("Log in with an active user account to view your registrations.")}</Alert>;
 	return (
 		<Stack className={'event-registrations'} spacing={3} sx={{ p: { xs: 2, md: 4 }, maxWidth: 1000, mx: 'auto', width: '100%' }}>
-			<Typography variant="h4">My Registrations</Typography>
-			<Link href="/events">Browse events</Link>
+			<Typography variant="h4">{t("My Registrations")}</Typography>
+			<Link href="/events">{t("Browse events")}</Link>
 			<TextField
 				select
-				label="Application status"
+				label={t("Application status")}
 				value={status}
 				onChange={(e) => {
 					setStatus(e.target.value);
 					setPage(1);
 				}}
 			>
-				<MenuItem value="">All statuses</MenuItem>
+				<MenuItem value="">{t("All statuses")}</MenuItem>
 				{Object.values(ParticipantStatus).map((value) => (
 					<MenuItem key={value} value={value}>
-						{value}
+						{t('enum.ParticipantStatus.' + value)}
 					</MenuItem>
 				))}
 			</TextField>
-			{message && <Alert severity="error">{message}</Alert>}
-			{error && <Alert severity="error">{error.message}</Alert>}
-			{loading && <Typography>Loading registrations...</Typography>}
-			{!loading && !error && !registrations.length && <EmptyState title="No registrations found." actionLabel="Browse events" href="/events" />}
+			{translateMessage(message) && <Alert severity="error">{translateMessage(message)}</Alert>}
+			{error && <Alert severity="error">{translateMessage(error.message)}</Alert>}
+			{loading && <Typography>{t("Loading registrations...")}</Typography>}
+			{!loading && !error && !registrations.length && <EmptyState title={t("No registrations found.")} actionLabel={t("Browse events")} href="/events" />}
 			{registrations.map((registration) => {
 				const event = registration.eventData;
 				const canCancel =
@@ -80,19 +83,17 @@ const MyRegistrations = () => {
 							{event && !event.deletedAt ? (
 								<Link href={`/events/detail?id=${registration.eventId}`}>{event.eventTitle}</Link>
 							) : (
-								<Typography>{event?.eventTitle ?? 'Event unavailable'}</Typography>
+								<Typography>{event?.eventTitle ?? t("Event unavailable")}</Typography>
 							)}
-							<Typography>Application: {registration.participantStatus}</Typography>
+							<Typography>{t("Application:")}{' '}{t('enum.ParticipantStatus.' + registration.participantStatus)}</Typography>
 							{event && (
 								<Typography>
-									{formatDateTime(event.eventStart, router.locale)} · {event.eventStatus}
-									{event.deletedAt ? ' · Removed' : ''}
+									{formatDateTime(event.eventStart, router.locale)} · {t('enum.EventStatus.' + event.eventStatus)}
+									{event.deletedAt ? t("· Removed") : ''}
 								</Typography>
 							)}
 							{canCancel && (
-								<Button disabled={cancelling} onClick={() => cancelHandler(registration.eventId)}>
-									Cancel registration
-								</Button>
+								<Button disabled={cancelling} onClick={() => cancelHandler(registration.eventId)}>{t("Cancel registration")}{' '}</Button>
 							)}
 						</Stack>
 					</Card>

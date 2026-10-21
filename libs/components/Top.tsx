@@ -26,6 +26,7 @@ import { Logout } from '@mui/icons-material';
 import { REACT_APP_API_URL } from '../config';
 
 import Basket from './basket/Basket';
+import { changeLanguage, isLanguage } from '../i18n';
 
 const Top = () => {
 	const device = useDeviceDetect();
@@ -34,7 +35,7 @@ const Top = () => {
 	const { t } = useTranslation('common');
 	const router = useRouter();
 	const [anchorEl2, setAnchorEl2] = useState<null | HTMLElement>(null);
-	const [lang, setLang] = useState(router.locale ?? 'en');
+	const lang = router.locale ?? 'en';
 	const drop = Boolean(anchorEl2);
 	const [colorChange, setColorChange] = useState(false);
 	const [anchorEl, setAnchorEl] = React.useState<any | HTMLElement>(null);
@@ -45,12 +46,6 @@ const Top = () => {
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
 	/** LIFECYCLES **/
-	useEffect(() => {
-		const locale = router.locale ?? 'en';
-		localStorage.setItem('locale', locale);
-		setLang(locale);
-	}, [router.locale]);
-
 	useEffect(() => {
 		switch (router.pathname) {
 			case '/product/detail':
@@ -91,10 +86,8 @@ const Top = () => {
 	const langChoice = useCallback(
 		async (e: any) => {
 			const locale = e.currentTarget.id;
-			setLang(locale);
-			localStorage.setItem('locale', locale);
 			setAnchorEl2(null);
-			await router.push(router.asPath, router.asPath, { locale });
+			if (isLanguage(locale)) await changeLanguage(router, locale);
 		},
 		[router],
 	);

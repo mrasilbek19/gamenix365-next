@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React, { useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import { Pagination, Stack, Typography } from '@mui/material';
@@ -14,6 +15,7 @@ import { Messages } from '../../config';
 import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../sweetAlert';
 
 const MemberArticles: NextPage = ({ initialInput, ...props }: any) => {
+	const { t } = useTranslation('common');
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const [total, setTotal] = useState<number>(0);
@@ -74,14 +76,14 @@ const MemberArticles: NextPage = ({ initialInput, ...props }: any) => {
 		<div id="member-articles-page">
 			<Stack className="main-title-box">
 				<Stack className="right-box">
-					<Typography className="main-title">Articles</Typography>
+					<Typography className="main-title">{t("Articles")}</Typography>
 				</Stack>
 			</Stack>
 			<Stack className="articles-list-box">
 				{memberBoArticles?.length === 0 && (
 					<div className={'no-data'}>
 						<img src="/img/icons/icoAlert.svg" alt="" />
-						<p>No Articles found!</p>
+						<p>{t("No Articles found!")}</p>
 					</div>
 				)}
 				{memberBoArticles?.map((boardArticle: BoardArticle) => {
@@ -100,7 +102,7 @@ const MemberArticles: NextPage = ({ initialInput, ...props }: any) => {
 						/>
 					</Stack>
 					<Stack className="total-result">
-						<Typography>{total} product available</Typography>
+						<Typography>{t('Articles: {{count}}', { count: total })}</Typography>
 					</Stack>
 				</Stack>
 			)}

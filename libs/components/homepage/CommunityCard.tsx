@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import { formatDate } from '../../date';
 import { useRouter } from 'next/router';
 import React from 'react';
@@ -13,6 +14,7 @@ interface CommunityCardProps {
 }
 
 const CommunityCard = (props: CommunityCardProps) => {
+	const { t } = useTranslation('common');
 	const { vertical, article, index } = props;
 	const device = useDeviceDetect();
 	const router = useRouter();
@@ -21,7 +23,7 @@ const CommunityCard = (props: CommunityCardProps) => {
 		: '/img/event.svg';
 
 	if (device === 'mobile') {
-		return <div>COMMUNITY CARD (MOBILE)</div>;
+		return <div>{t("COMMUNITY CARD (MOBILE)")}</div>;
 	} else {
 		if (vertical) {
 			return (
@@ -31,7 +33,7 @@ const CommunityCard = (props: CommunityCardProps) => {
 							<div>{index + 1}</div>
 						</div>
 						<strong>{article?.articleTitle}</strong>
-						<span>Free Board</span>
+						<span>{t("Free Board")}</span>
 					</Box>
 				</Link>
 			);

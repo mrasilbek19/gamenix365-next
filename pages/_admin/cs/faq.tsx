@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
 import type { NextPage } from 'next';
 import withAdminLayout from '../../../libs/components/layout/LayoutAdmin';
@@ -15,6 +16,7 @@ import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
 import { FaqArticlesPanelList } from '../../../libs/components/admin/cs/FaqList';
 
 const FaqArticles: NextPage = (props: any) => {
+	const { t } = useTranslation('common');
 	const [anchorEl, setAnchorEl] = useState<[] | HTMLElement[]>([]);
 
 	/** APOLLO REQUESTS **/
@@ -25,16 +27,14 @@ const FaqArticles: NextPage = (props: any) => {
 		// @ts-ignore
 		<Box component={'div'} className={'content admin-faq-page'}>
 			<Box component={'div'} className={'title flex_space'}>
-				<Typography variant={'h2'}>FAQ Management</Typography>
+				<Typography variant={'h2'}>{t("FAQ Management")}</Typography>
 				<Button
 					className="btn_add"
 					variant={'contained'}
 					size={'medium'}
 					// onClick={() => router.push(`/_admin/cs/faq_create`)}
 				>
-					<AddRoundedIcon sx={{ mr: '8px' }} />
-					ADD
-				</Button>
+					<AddRoundedIcon sx={{ mr: '8px' }} />{t("ADD")}{' '}</Button>
 			</Box>
 			<Box component={'div'} className={'table-wrap'}>
 				<Box component={'div'} sx={{ width: '100%', typography: 'body1' }}>
@@ -45,36 +45,28 @@ const FaqArticles: NextPage = (props: any) => {
 									// onClick={(e) => handleTabChange(e, 'all')}
 									value="all"
 									className={'all' === 'all' ? 'li on' : 'li'}
-								>
-									All (0)
-								</ListItem>
+								>{t("All (0)")}{' '}</ListItem>
 								<ListItem
 									// onClick={(e) => handleTabChange(e, 'active')}
 									value="active"
 									className={'all' === 'all' ? 'li on' : 'li'}
-								>
-									Active (0)
-								</ListItem>
+								>{t("Active (0)")}{' '}</ListItem>
 								<ListItem
 									// onClick={(e) => handleTabChange(e, 'blocked')}
 									value="blocked"
 									className={'all' === 'all' ? 'li on' : 'li'}
-								>
-									Blocked (0)
-								</ListItem>
+								>{t("Blocked (0)")}{' '}</ListItem>
 								<ListItem
 									// onClick={(e) => handleTabChange(e, 'deleted')}
 									value="deleted"
 									className={'all' === 'all' ? 'li on' : 'li'}
-								>
-									Deleted (0)
-								</ListItem>
+								>{t("Deleted (0)")}{' '}</ListItem>
 							</List>
 							<Divider />
 							<Stack className={'search-area'} sx={{ m: '24px' }}>
 								<Select sx={{ width: '160px', mr: '20px' }} value={'searchCategory'}>
-									<MenuItem value={'mb_nick'}>mb_nick</MenuItem>
-									<MenuItem value={'mb_id'}>mb_id</MenuItem>
+									<MenuItem value={'mb_nick'}>{t("mb_nick")}</MenuItem>
+									<MenuItem value={'mb_id'}>{t("mb_id")}</MenuItem>
 								</Select>
 
 								<OutlinedInput
@@ -82,7 +74,7 @@ const FaqArticles: NextPage = (props: any) => {
 									// onChange={(e) => handleInput(e.target.value)}
 									sx={{ width: '100%' }}
 									className={'search'}
-									placeholder="Search user name"
+									placeholder={t("Search user name")}
 									onKeyDown={(event) => {
 										// if (event.key == 'Enter') searchTargetHandler().then();
 									}}
@@ -90,7 +82,7 @@ const FaqArticles: NextPage = (props: any) => {
 										<>
 											{true && <CancelRoundedIcon onClick={() => {}} />}
 											<InputAdornment position="end" onClick={() => {}}>
-												<img src="/img/icons/search_icon.png" alt={'searchIcon'} />
+												<img src="/img/icons/search_icon.png" alt={t("searchIcon")} />
 											</InputAdornment>
 										</>
 									}

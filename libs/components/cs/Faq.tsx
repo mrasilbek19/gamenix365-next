@@ -131,7 +131,7 @@ const Faq = () => {
 					</Accordion>
 				))}
 				{!visible.length && (
-					<EmptyState title="No matching questions." description="Try another keyword or category." />
+					<EmptyState title={t("No matching questions.")} description={t("Try another keyword or category.")} />
 				)}
 			</Stack>
 		</Stack>

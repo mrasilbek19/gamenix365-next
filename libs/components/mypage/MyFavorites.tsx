@@ -1,3 +1,5 @@
+import { translateMessage } from '../../i18n';
+import { useTranslation } from 'next-i18next';
 import EmptyState from '../common/EmptyState';
 import React, { useState } from 'react';
 import { NextPage } from 'next';
@@ -13,6 +15,7 @@ import { Messages } from '../../config';
 import { sweetMixinErrorAlert } from '../../sweetAlert';
 
 const MyFavorites: NextPage = () => {
+	const { t } = useTranslation('common');
 	const device = useDeviceDetect();
 	const [myFavorites, setMyFavorites] = useState<Product[]>([]);
 	const [total, setTotal] = useState<number>(0);
@@ -65,15 +68,15 @@ const MyFavorites: NextPage = () => {
 		<div id="my-favorites-page">
 			<Stack className="main-title-box">
 				<Stack className="right-box">
-					<Typography className="main-title">My Favorites</Typography>
-					<Typography className="sub-title">We are glad to see you again!</Typography>
+					<Typography className="main-title">{t("My Favorites")}</Typography>
+					<Typography className="sub-title">{t("We are glad to see you again!")}</Typography>
 				</Stack>
 			</Stack>
 			<Stack className="favorites-list-box">
 				{getFavoritesLoading ? (
-					<Typography role="status">Loading products...</Typography>
+					<Typography role="status">{t("Loading products...")}</Typography>
 				) : getFavoritesError ? (
-					<Alert severity="error">{getFavoritesError.message}</Alert>
+					<Alert severity="error">{translateMessage(getFavoritesError.message)}</Alert>
 				) : myFavorites?.length ? (
 					myFavorites?.map((product: Product) => {
 						return (
@@ -87,9 +90,9 @@ const MyFavorites: NextPage = () => {
 					})
 				) : (
 					<EmptyState
-						title="No favorites yet."
-						description="Save products you like to find them here."
-						actionLabel="Browse products"
+						title={t("No favorites yet.")}
+						description={t("Save products you like to find them here.")}
+						actionLabel={t("Browse products")}
 						href="/product"
 					/>
 				)}
@@ -106,8 +109,7 @@ const MyFavorites: NextPage = () => {
 						/>
 					</Stack>
 					<Stack className="total-result">
-						<Typography>
-							Total {total} favorite product{total > 1 ? 's' : ''}
+						<Typography>{t('Favorite products: {{count}}', { count: total })}
 						</Typography>
 					</Stack>
 				</Stack>

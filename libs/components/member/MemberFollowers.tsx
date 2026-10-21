@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React, { ChangeEvent, useEffect, useState } from 'react';
 import { Box, Button, Pagination, Stack, Typography } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
@@ -22,6 +23,7 @@ interface MemberFollowsProps {
 }
 
 const MemberFollowers = (props: MemberFollowsProps) => {
+	const { t } = useTranslation('common');
 	const { initialInput, subscribeHandler, unsubscribeHandler, likeMemberHandler, redirectToMemberPageHandler } = props;
 	const device = useDeviceDetect();
 	const router = useRouter();
@@ -69,19 +71,19 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 		<div id="member-follows-page">
 			<Stack className="main-title-box">
 				<Stack className="right-box">
-					<Typography className="main-title">{category === 'followers' ? 'Followers' : 'Followings'}</Typography>
+					<Typography className="main-title">{category === 'followers' ? t("Followers") : t("Followings")}</Typography>
 				</Stack>
 			</Stack>
 			<Stack className="follows-list-box">
 				<Stack className="listing-title-box">
-					<Typography className="title-text">Name</Typography>
-					<Typography className="title-text">Details</Typography>
-					<Typography className="title-text">Subscription</Typography>
+					<Typography className="title-text">{t("Name")}</Typography>
+					<Typography className="title-text">{t("Details")}</Typography>
+					<Typography className="title-text">{t("Subscription")}</Typography>
 				</Stack>
 				{memberFollowers?.length === 0 && (
 					<div className={'no-data'}>
 						<img src="/img/icons/icoAlert.svg" alt="" />
-						<p>No Followers yet!</p>
+						<p>{t("No Followers yet!")}</p>
 					</div>
 				)}
 				{memberFollowers.map((follower: Follower) => {
@@ -104,12 +106,12 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 							</Stack>
 							<Stack className={'details-box'}>
 								<Box className={'info-box'} component={'div'}>
-									<p>Followers</p>
+									<p>{t("Followers")}</p>
 									<span>({follower?.followerData?.memberFollowers})</span>
 								</Box>
 								{follower?.followerData?.memberType !== 'SHOP' && (
 									<Box className={'info-box'} component={'div'}>
-										<p>Followings</p>
+										<p>{t("Followings")}</p>
 										<span>({follower?.followerData?.memberFollowings})</span>
 									</Box>
 								)}
@@ -128,23 +130,19 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 								<Stack className="action-box">
 									{follower.meFollowed && follower.meFollowed[0]?.myFollowing ? (
 										<>
-											<Typography>Following</Typography>
+											<Typography>{t("Following")}</Typography>
 											<Button
 												variant="outlined"
 												sx={{ background: '#ed5858', ':hover': { background: '#ee7171' } }}
 												onClick={() => unsubscribeHandler(follower?.followerData?._id, getMemberFollowersRefetch, followInquiry)}
-											>
-												Unfollow
-											</Button>
+											>{t("Unfollow")}{' '}</Button>
 										</>
 									) : (
 										<Button
 											variant="contained"
 											sx={{ background: '#60eb60d4', ':hover': { background: '#60eb60d4' } }}
 											onClick={() => subscribeHandler(follower?.followerData?._id, getMemberFollowersRefetch, followInquiry)}
-										>
-											Follow
-										</Button>
+										>{t("Follow")}{' '}</Button>
 									)}
 								</Stack>
 							)}
@@ -164,7 +162,7 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 						/>
 					</Stack>
 					<Stack className="total-result">
-						<Typography>{total} followers</Typography>
+						<Typography>{t('Followers: {{count}}', { count: total })}</Typography>
 					</Stack>
 				</Stack>
 			)}

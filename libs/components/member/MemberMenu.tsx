@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { Stack, Typography, Box, List, ListItem, Button } from '@mui/material';
@@ -17,6 +18,7 @@ interface MemberMenuProps {
 }
 
 const MemberMenu = (props: MemberMenuProps) => {
+	const { t } = useTranslation('common');
 	const { subscribeHandler, unsubscribeHandler } = props;
 	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
@@ -47,7 +49,7 @@ const MemberMenu = (props: MemberMenuProps) => {
 				<Box component={'div'} className={'profile-img'}>
 					<img
 						src={member?.memberImage ? `${REACT_APP_API_URL}/${member?.memberImage}` : '/img/profile/defaultUser.svg'}
-						alt={'member-photo'}
+						alt={t('Member')}
 					/>
 				</Box>
 				<Stack className={'user-info'}>
@@ -55,10 +57,10 @@ const MemberMenu = (props: MemberMenuProps) => {
 						{member?.memberType === MemberType.SHOP ? member.shopName || member.memberNick : member?.memberNick}
 					</Typography>
 					<Box component={'div'} className={'user-phone'}>
-						<img src={'/img/icons/call.svg'} alt={'icon'} />
+						<img src={'/img/icons/call.svg'} alt="" />
 						<Typography className={'p-number'}>{member?.memberPhone}</Typography>
 					</Box>
-					<Typography className={'view-list'}>{member?.memberType}</Typography>
+					<Typography className={'view-list'}>{t('enum.MemberType.' + member?.memberType)}</Typography>
 					{member?.memberType === 'SHOP' && <Typography>{member.memberDesc}</Typography>}
 				</Stack>
 			</Stack>
@@ -70,27 +72,21 @@ const MemberMenu = (props: MemberMenuProps) => {
 								variant="outlined"
 								sx={{ background: '#b9b9b9' }}
 								onClick={() => unsubscribeHandler(member?._id, getMemberRefetch, memberId)}
-							>
-								Unfollow
-							</Button>
-							<Typography>Following</Typography>
+							>{t("Unfollow")}{' '}</Button>
+							<Typography>{t("Following")}</Typography>
 						</>
 					) : (
 						<Button
 							variant="contained"
 							sx={{ background: '#ff5d18', ':hover': { background: '#ff5d18' } }}
 							onClick={() => subscribeHandler(member?._id, getMemberRefetch, memberId)}
-						>
-							Follow
-						</Button>
+						>{t("Follow")}{' '}</Button>
 					)}
 				</Stack>
 			)}
 			<Stack className={'sections'}>
 				<Stack className={'section'}>
-					<Typography className="title" variant={'h5'}>
-						Details
-					</Typography>
+					<Typography className="title" variant={'h5'}>{t("Details")}{' '}</Typography>
 					<List className={'sub-section'}>
 						{member?.memberType === 'SHOP' && (
 							<ListItem className={category === 'products' ? 'focus' : ''}>
@@ -104,13 +100,11 @@ const MemberMenu = (props: MemberMenuProps) => {
 								>
 									<div className={'flex-box'}>
 										{category === 'products' ? (
-											<img className={'com-icon'} src={'/img/icons/homeWhite.svg'} alt={'com-icon'} />
+											<img className={'com-icon'} src={'/img/icons/homeWhite.svg'} alt="" />
 										) : (
-											<img className={'com-icon'} src={'/img/icons/home.svg'} alt={'com-icon'} />
+											<img className={'com-icon'} src={'/img/icons/home.svg'} alt="" />
 										)}
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											Products
-										</Typography>
+										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("Products")}{' '}</Typography>
 										<Typography className="count-title" variant="subtitle1">
 											{member?.memberProducts}
 										</Typography>
@@ -160,9 +154,7 @@ const MemberMenu = (props: MemberMenuProps) => {
 											/>
 										</g>
 									</svg>
-									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-										Followers
-									</Typography>
+									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("Followers")}{' '}</Typography>
 									<Typography className="count-title" variant="subtitle1">
 										{member?.memberFollowers}
 									</Typography>
@@ -212,9 +204,7 @@ const MemberMenu = (props: MemberMenuProps) => {
 												/>
 											</g>
 										</svg>
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											Followings
-										</Typography>
+										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("Followings")}{' '}</Typography>
 										<Typography className="count-title" variant="subtitle1">
 											{member?.memberFollowings}
 										</Typography>
@@ -226,9 +216,7 @@ const MemberMenu = (props: MemberMenuProps) => {
 				</Stack>
 				<Stack className={'section'} sx={{ marginTop: '10px' }}>
 					<div>
-						<Typography className="title" variant={'h5'}>
-							Community
-						</Typography>
+						<Typography className="title" variant={'h5'}>{t("Community")}{' '}</Typography>
 						<List className={'sub-section'}>
 							<ListItem className={category === 'articles' ? 'focus' : ''}>
 								<Link
@@ -241,14 +229,12 @@ const MemberMenu = (props: MemberMenuProps) => {
 								>
 									<div className={'flex-box'}>
 										{category === 'articles' ? (
-											<img className={'com-icon'} src={'/img/icons/discoveryWhite.svg'} alt={'com-icon'} />
+											<img className={'com-icon'} src={'/img/icons/discoveryWhite.svg'} alt="" />
 										) : (
-											<img className={'com-icon'} src={'/img/icons/discovery.svg'} alt={'com-icon'} />
+											<img className={'com-icon'} src={'/img/icons/discovery.svg'} alt="" />
 										)}
 
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											Articles
-										</Typography>
+										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("Articles")}{' '}</Typography>
 										<Typography className="count-title" variant="subtitle1">
 											{member?.memberArticles}
 										</Typography>

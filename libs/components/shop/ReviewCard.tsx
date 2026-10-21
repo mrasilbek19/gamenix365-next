@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import { formatDate } from '../../date';
 import { useRouter } from 'next/router';
 import React from 'react';
@@ -12,6 +13,7 @@ interface ReviewCardProps {
 	comment: Comment;
 }
 const ReviewCard = (props: ReviewCardProps) => {
+	const { t } = useTranslation('common');
 	const { fromMyPage, comment } = props;
 	const device = useDeviceDetect();
 	const router = useRouter();
@@ -52,7 +54,7 @@ const ReviewCard = (props: ReviewCardProps) => {
 							</clipPath>
 						</defs>
 					</svg>
-					<Typography className="reply-text">Reply</Typography>
+					<Typography className="reply-text">{t("Reply")}</Typography>
 				</Stack>
 			)}
 		</Box>

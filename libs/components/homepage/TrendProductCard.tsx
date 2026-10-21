@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React from 'react';
 import { Stack, Box, Divider, Typography } from '@mui/material';
 import IconButton from '@mui/material/IconButton';
@@ -16,6 +17,7 @@ interface TrendProductCardProps {
 }
 
 const TrendProductCard = (props: TrendProductCardProps) => {
+	const { t } = useTranslation('common');
 	const { product, likeProductHandler } = props;
 	const device = useDeviceDetect();
 	const router = useRouter();
@@ -41,13 +43,13 @@ const TrendProductCard = (props: TrendProductCardProps) => {
 					<Typography className={'product-price'}>${product.productPrice}</Typography>
 					<strong className={'title'}
 						onClick={() => { pushDetailHandler(product._id) }}>{product.productName}</strong>
-					<p className={'desc'}>{product.productDesc ?? 'no description'}</p>
+					<p className={'desc'}>{product.productDesc ?? t("no description")}</p>
 					<div className={'options'}>
-						<div><span>{product?.productType}</span></div>
+						<div><span>{t('enum.ProductType.' + product?.productType)}</span></div>
 					</div>
 					<Divider sx={{ mt: '15px', mb: '17px' }} />
 					<div className={'bott'}>
-						<p>{product?.productStatus}</p>
+						<p>{t('enum.ProductStatus.' + product?.productStatus)}</p>
 						<div className="view-like-box">
 							<IconButton color={'default'}>
 								<RemoveRedEyeIcon />
@@ -84,13 +86,13 @@ const TrendProductCard = (props: TrendProductCardProps) => {
 					>
 						{product.productName}
 					</strong>
-					<p className={'desc'}>{product.productDesc ?? 'no description'}</p>
+					<p className={'desc'}>{product.productDesc ?? t("no description")}</p>
 					<div className={'options'}>
-						<div><span>{product?.productType}</span></div>
+						<div><span>{t('enum.ProductType.' + product?.productType)}</span></div>
 					</div>
 					<Divider sx={{ mt: '15px', mb: '17px' }} />
 					<div className={'bott'}>
-						<p>{product?.productStatus}</p>
+						<p>{t('enum.ProductStatus.' + product?.productStatus)}</p>
 						<div className="view-like-box">
 							<IconButton color={'default'}>
 								<RemoveRedEyeIcon />

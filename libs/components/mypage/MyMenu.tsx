@@ -1,3 +1,4 @@
+import { useTranslation } from 'next-i18next';
 import React from 'react';
 import { useRouter } from 'next/router';
 import { Stack, Typography, Box, List, ListItem } from '@mui/material';
@@ -24,6 +25,7 @@ import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 
 const MyMenu = () => {
+	const { t } = useTranslation('common');
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const pathname = router.query.category ?? 'myProfile';
@@ -45,17 +47,17 @@ const MyMenu = () => {
 				<Stack className={'shop-identity'}>
 					<img
 						src={user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'}
-						alt={'Shop profile'}
+						alt={t("Shop profile")}
 					/>
 					<Stack className={'shop-info'}>
-						<Typography className={'shop-label'}>Seller account</Typography>
+						<Typography className={'shop-label'}>{t("Seller account")}</Typography>
 						<Typography className={'shop-name'}>{user.shopName || user.memberFullName || user.memberNick}</Typography>
 						<Typography className={'shop-phone'}>{user?.memberPhone}</Typography>
 					</Stack>
 				</Stack>
 				<Stack className={'shop-sections'}>
 					<Stack className={'shop-section'}>
-						<Typography className={'shop-section-title'}>SHOP MANAGEMENT</Typography>
+						<Typography className={'shop-section-title'}>{t("SHOP MANAGEMENT")}</Typography>
 						<List className={'shop-nav'}>
 							<ListItem className={pathname === 'addProduct' ? 'focus' : ''}>
 								<Link
@@ -67,7 +69,7 @@ const MyMenu = () => {
 									aria-current={pathname === 'addProduct' ? 'page' : undefined}
 								>
 									<AddBoxOutlinedIcon />
-									<Typography>Add Product</Typography>
+									<Typography>{t("Add Product")}</Typography>
 								</Link>
 							</ListItem>
 							<ListItem className={pathname === 'myProducts' ? 'focus' : ''}>
@@ -80,7 +82,7 @@ const MyMenu = () => {
 									aria-current={pathname === 'myProducts' ? 'page' : undefined}
 								>
 									<Inventory2OutlinedIcon />
-									<Typography>My Products</Typography>
+									<Typography>{t("My Products")}</Typography>
 								</Link>
 							</ListItem>
 							<ListItem className={pathname === 'createEvent' ? 'focus' : ''}>
@@ -93,7 +95,7 @@ const MyMenu = () => {
 									aria-current={pathname === 'createEvent' ? 'page' : undefined}
 								>
 									<EventAvailableOutlinedIcon />
-									<Typography>Create Event</Typography>
+									<Typography>{t("Create Event")}</Typography>
 								</Link>
 							</ListItem>
 							<ListItem className={pathname === 'myEvents' ? 'focus' : ''}>
@@ -106,13 +108,14 @@ const MyMenu = () => {
 									aria-current={pathname === 'myEvents' ? 'page' : undefined}
 								>
 									<EventNoteOutlinedIcon />
-									<Typography>My Events</Typography>
+									<Typography>{t("My Events")}</Typography>
 								</Link>
 							</ListItem>
 						</List>
 					</Stack>
 					<Stack className={'shop-section'}>
-						<Typography className={'shop-section-title'}>ACTIVITY</Typography>
+						<Typography className={'shop-section-title'}>{t("ACTIVITY")}</Typography>
+
 						<List className={'shop-nav'}>
 							<ListItem className={pathname === 'myFavorites' ? 'focus' : ''}>
 								<Link
@@ -124,7 +127,7 @@ const MyMenu = () => {
 									aria-current={pathname === 'myFavorites' ? 'page' : undefined}
 								>
 									<FavoriteBorderOutlinedIcon />
-									<Typography>My Favorites</Typography>
+									<Typography>{t("My Favorites")}</Typography>
 								</Link>
 							</ListItem>
 							<ListItem className={pathname === 'recentlyVisited' ? 'focus' : ''}>
@@ -137,7 +140,7 @@ const MyMenu = () => {
 									aria-current={pathname === 'recentlyVisited' ? 'page' : undefined}
 								>
 									<HistoryOutlinedIcon />
-									<Typography>Recently Visited</Typography>
+									<Typography>{t("Recently Visited")}</Typography>
 								</Link>
 							</ListItem>
 							<ListItem className={pathname === 'followers' ? 'focus' : ''}>
@@ -150,13 +153,13 @@ const MyMenu = () => {
 									aria-current={pathname === 'followers' ? 'page' : undefined}
 								>
 									<PeopleOutlineIcon />
-									<Typography>My Followers</Typography>
+									<Typography>{t("My Followers")}</Typography>
 								</Link>
 							</ListItem>
 						</List>
 					</Stack>
 					<Stack className={'shop-section'}>
-						<Typography className={'shop-section-title'}>COMMUNITY</Typography>
+						<Typography className={'shop-section-title'}>{t("COMMUNITY")}</Typography>
 						<List className={'shop-nav'}>
 							<ListItem className={pathname === 'myArticles' ? 'focus' : ''}>
 								<Link
@@ -168,7 +171,7 @@ const MyMenu = () => {
 									aria-current={pathname === 'myArticles' ? 'page' : undefined}
 								>
 									<ArticleOutlinedIcon />
-									<Typography>Articles</Typography>
+									<Typography>{t("Articles")}</Typography>
 								</Link>
 							</ListItem>
 							<ListItem className={pathname === 'writeArticle' ? 'focus' : ''}>
@@ -181,13 +184,13 @@ const MyMenu = () => {
 									aria-current={pathname === 'writeArticle' ? 'page' : undefined}
 								>
 									<EditNoteOutlinedIcon />
-									<Typography>Write Article</Typography>
+									<Typography>{t("Write Article")}</Typography>
 								</Link>
 							</ListItem>
 						</List>
 					</Stack>
 					<Stack className={'shop-section'}>
-						<Typography className={'shop-section-title'}>ACCOUNT</Typography>
+						<Typography className={'shop-section-title'}>{t("ACCOUNT")}</Typography>
 						<List className={'shop-nav'}>
 							<ListItem className={pathname === 'myProfile' ? 'focus' : ''}>
 								<Link
@@ -199,13 +202,13 @@ const MyMenu = () => {
 									aria-current={pathname === 'myProfile' ? 'page' : undefined}
 								>
 									<PersonOutlineIcon />
-									<Typography>My Profile</Typography>
+									<Typography>{t("My Profile")}</Typography>
 								</Link>
 							</ListItem>
 							<ListItem>
 								<button type={'button'} onClick={logoutHandler}>
 									<LogoutOutlinedIcon />
-									<Typography>Logout</Typography>
+									<Typography>{t("Logout")}</Typography>
 								</button>
 							</ListItem>
 						</List>
@@ -221,29 +224,27 @@ const MyMenu = () => {
 				<Box component={'div'} className={'profile-img'}>
 					<img
 						src={user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'}
-						alt={'member-photo'}
+						alt={t('Member')}
 					/>
 				</Box>
 				<Stack className={'user-info'}>
 					<Typography className={'user-name'}>{user?.memberNick}</Typography>
 					<Box component={'div'} className={'user-phone'}>
-						<img src={'/img/icons/call.svg'} alt={'icon'} />
+						<img src={'/img/icons/call.svg'} alt="" />
 						<Typography className={'p-number'}>{user?.memberPhone}</Typography>
 					</Box>
 					{user?.memberType === 'ADMIN' ? (
 						<a href="/_admin/users" target={'_blank'}>
-							<Typography className={'view-list'}>{user?.memberType}</Typography>
+							<Typography className={'view-list'}>{t('enum.MemberType.' + user?.memberType)}</Typography>
 						</a>
 					) : (
-						<Typography className={'view-list'}>{user?.memberType}</Typography>
+						<Typography className={'view-list'}>{t('enum.MemberType.' + user?.memberType)}</Typography>
 					)}
 				</Stack>
 			</Stack>
 			<Stack className={'sections'}>
 				<Stack className={'section'}>
-					<Typography className="title" variant={'h5'}>
-						MANAGE LISTINGS
-					</Typography>
+					<Typography className="title" variant={'h5'}>{t("MANAGE LISTINGS")}{' '}</Typography>
 					<List className={'sub-section'}>
 						{user.memberType === 'SHOP' && (
 							<>
@@ -257,14 +258,12 @@ const MyMenu = () => {
 									>
 										<div className={'flex-box'}>
 											{category === 'addProduct' ? (
-												<img className={'com-icon'} src={'/img/icons/whiteTab.svg'} alt={'com-icon'} />
+												<img className={'com-icon'} src={'/img/icons/whiteTab.svg'} alt="" />
 											) : (
-												<img className={'com-icon'} src={'/img/icons/newTab.svg'} alt={'com_icon'} />
+												<img className={'com-icon'} src={'/img/icons/newTab.svg'} alt="" />
 											)}
-											<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-												Add Product
-											</Typography>
-											<IconButton aria-label="delete" sx={{ ml: '40px' }}>
+											<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("Add Product")}{' '}</Typography>
+											<IconButton aria-label={t("delete")} sx={{ ml: '40px' }}>
 												<PortraitIcon style={{ color: 'red' }} />
 											</IconButton>
 										</div>
@@ -280,14 +279,12 @@ const MyMenu = () => {
 									>
 										<div className={'flex-box'}>
 											{category === 'myProducts' ? (
-												<img className={'com-icon'} src={'/img/icons/homeWhite.svg'} alt={'com-icon'} />
+												<img className={'com-icon'} src={'/img/icons/homeWhite.svg'} alt="" />
 											) : (
-												<img className={'com-icon'} src={'/img/icons/home.svg'} alt={'com-icon'} />
+												<img className={'com-icon'} src={'/img/icons/home.svg'} alt="" />
 											)}
-											<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-												My Products
-											</Typography>
-											<IconButton aria-label="delete" sx={{ ml: '36px' }}>
+											<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("My Products")}{' '}</Typography>
+											<IconButton aria-label={t("delete")} sx={{ ml: '36px' }}>
 												<PortraitIcon style={{ color: 'red' }} />
 											</IconButton>
 										</div>
@@ -305,14 +302,12 @@ const MyMenu = () => {
 							>
 								<div className={'flex-box'}>
 									{category === 'myFavorites' ? (
-										<img className={'com-icon'} src={'/img/icons/likeWhite.svg'} alt={'com-icon'} />
+										<img className={'com-icon'} src={'/img/icons/likeWhite.svg'} alt="" />
 									) : (
-										<img className={'com-icon'} src={'/img/icons/like.svg'} alt={'com-icon'} />
+										<img className={'com-icon'} src={'/img/icons/like.svg'} alt="" />
 									)}
 
-									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-										My Favorites
-									</Typography>
+									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("My Favorites")}{' '}</Typography>
 								</div>
 							</Link>
 						</ListItem>
@@ -326,14 +321,12 @@ const MyMenu = () => {
 							>
 								<div className={'flex-box'}>
 									{category === 'recentlyVisited' ? (
-										<img className={'com-icon'} src={'/img/icons/searchWhite.svg'} alt={'com-icon'} />
+										<img className={'com-icon'} src={'/img/icons/searchWhite.svg'} alt="" />
 									) : (
-										<img className={'com-icon'} src={'/img/icons/search.svg'} alt={'com-icon'} />
+										<img className={'com-icon'} src={'/img/icons/search.svg'} alt="" />
 									)}
 
-									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-										Recently Visited
-									</Typography>
+									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("Recently Visited")}{' '}</Typography>
 								</div>
 							</Link>
 						</ListItem>
@@ -378,9 +371,7 @@ const MyMenu = () => {
 											/>
 										</g>
 									</svg>
-									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-										My Followers
-									</Typography>
+									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("My Followers")}{' '}</Typography>
 								</div>
 							</Link>
 						</ListItem>
@@ -427,9 +418,7 @@ const MyMenu = () => {
 											</g>
 										</svg>
 
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											My Followings
-										</Typography>
+										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("My Followings")}{' '}</Typography>
 									</div>
 								</Link>
 							</ListItem>
@@ -438,9 +427,7 @@ const MyMenu = () => {
 				</Stack>
 				<Stack className={'section'} sx={{ marginTop: '10px' }}>
 					<div>
-						<Typography className="title" variant={'h5'}>
-							Community
-						</Typography>
+						<Typography className="title" variant={'h5'}>{t("Community")}{' '}</Typography>
 						<List className={'sub-section'}>
 							<ListItem className={pathname === 'myArticles' ? 'focus' : ''}>
 								<Link
@@ -452,14 +439,12 @@ const MyMenu = () => {
 								>
 									<div className={'flex-box'}>
 										{category === 'myArticles' ? (
-											<img className={'com-icon'} src={'/img/icons/discoveryWhite.svg'} alt={'com-icon'} />
+											<img className={'com-icon'} src={'/img/icons/discoveryWhite.svg'} alt="" />
 										) : (
-											<img className={'com-icon'} src={'/img/icons/discovery.svg'} alt={'com-icon'} />
+											<img className={'com-icon'} src={'/img/icons/discovery.svg'} alt="" />
 										)}
 
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											Articles
-										</Typography>
+										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("Articles")}{' '}</Typography>
 									</div>
 								</Link>
 							</ListItem>
@@ -473,13 +458,11 @@ const MyMenu = () => {
 								>
 									<div className={'flex-box'}>
 										{category === 'writeArticle' ? (
-											<img className={'com-icon'} src={'/img/icons/whiteTab.svg'} alt={'com-icon'} />
+											<img className={'com-icon'} src={'/img/icons/whiteTab.svg'} alt="" />
 										) : (
-											<img className={'com-icon'} src={'/img/icons/newTab.svg'} alt={'com_icon'} />
+											<img className={'com-icon'} src={'/img/icons/newTab.svg'} alt="" />
 										)}
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											Write Article
-										</Typography>
+										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("Write Article")}{' '}</Typography>
 									</div>
 								</Link>
 							</ListItem>
@@ -487,9 +470,7 @@ const MyMenu = () => {
 					</div>
 				</Stack>
 				<Stack className={'section'} sx={{ marginTop: '30px' }}>
-					<Typography className="title" variant={'h5'}>
-						MANAGE ACCOUNT
-					</Typography>
+					<Typography className="title" variant={'h5'}>{t("MANAGE ACCOUNT")}{' '}</Typography>
 					<List className={'sub-section'}>
 						<ListItem className={pathname === 'myProfile' ? 'focus' : ''}>
 							<Link
@@ -501,22 +482,18 @@ const MyMenu = () => {
 							>
 								<div className={'flex-box'}>
 									{category === 'myProfile' ? (
-										<img className={'com-icon'} src={'/img/icons/userWhite.svg'} alt={'com-icon'} />
+										<img className={'com-icon'} src={'/img/icons/userWhite.svg'} alt="" />
 									) : (
-										<img className={'com-icon'} src={'/img/icons/user.svg'} alt={'com-icon'} />
+										<img className={'com-icon'} src={'/img/icons/user.svg'} alt="" />
 									)}
-									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-										My Profile
-									</Typography>
+									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("My Profile")}{' '}</Typography>
 								</div>
 							</Link>
 						</ListItem>
 						<ListItem onClick={logoutHandler}>
 							<div className={'flex-box'}>
-								<img className={'com-icon'} src={'/img/icons/logout.svg'} alt={'com-icon'} />
-								<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-									Logout
-								</Typography>
+								<img className={'com-icon'} src={'/img/icons/logout.svg'} alt="" />
+								<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("Logout")}{' '}</Typography>
 							</div>
 						</ListItem>
 					</List>

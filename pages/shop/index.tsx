@@ -1,3 +1,5 @@
+import { translateMessage } from '../../libs/i18n';
+import { useTranslation } from 'next-i18next';
 import React, { ChangeEvent, MouseEvent, useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
@@ -24,6 +26,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const ShopList: NextPage = ({ initialInput, ...props }: any) => {
+	const { t } = useTranslation('common');
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const [anchorEl2, setAnchorEl2] = useState<null | HTMLElement>(null);
@@ -136,8 +139,8 @@ const ShopList: NextPage = ({ initialInput, ...props }: any) => {
 						<SearchRoundedIcon />
 						<input
 							type="text"
-							placeholder={'Search shops...'}
-							aria-label={'Search shops'}
+							placeholder={t("Search shops...")}
+							aria-label={t("Search shops")}
 							value={searchText}
 							onChange={(e: any) => setSearchText(e.target.value)}
 							onKeyDown={(event: any) => {
@@ -153,39 +156,29 @@ const ShopList: NextPage = ({ initialInput, ...props }: any) => {
 						/>
 					</Box>
 					<Box component={'div'} className={'right'}>
-						<span>Sort by</span>
+						<span>{t("Sort by")}</span>
 						<div>
 							<Button onClick={sortingClickHandler} endIcon={<KeyboardArrowDownRoundedIcon />}>
-								{filterSortName}
+								{t(filterSortName)}
 							</Button>
 							<Menu anchorEl={anchorEl} open={sortingOpen} onClose={sortingCloseHandler} sx={{ paddingTop: '5px' }}>
-								<MenuItem onClick={sortingHandler} id={'recent'} disableRipple>
-									Recent
-								</MenuItem>
-								<MenuItem onClick={sortingHandler} id={'old'} disableRipple>
-									Oldest
-								</MenuItem>
-								<MenuItem onClick={sortingHandler} id={'likes'} disableRipple>
-									Likes
-								</MenuItem>
-								<MenuItem onClick={sortingHandler} id={'views'} disableRipple>
-									Views
-								</MenuItem>
+								<MenuItem onClick={sortingHandler} id={'recent'} disableRipple>{t("Recent")}{' '}</MenuItem>
+								<MenuItem onClick={sortingHandler} id={'old'} disableRipple>{t("Oldest")}{' '}</MenuItem>
+								<MenuItem onClick={sortingHandler} id={'likes'} disableRipple>{t("Likes")}{' '}</MenuItem>
+								<MenuItem onClick={sortingHandler} id={'views'} disableRipple>{t("Views")}{' '}</MenuItem>
 							</Menu>
 						</div>
 					</Box>
 				</Stack>
-				{getShopsError && <Alert severity={'error'}>{getShopsError.message}</Alert>}
+				{getShopsError && <Alert severity={'error'}>{translateMessage(getShopsError.message)}</Alert>}
 				<Stack className={'card-wrap'} aria-busy={getShopsLoading}>
 					{getShopsLoading && !shops.length ? (
-						<Typography className={'shop-list-message'} role={'status'}>
-							Loading shops...
-						</Typography>
+						<Typography className={'shop-list-message'} role={'status'}>{t("Loading shops...")}{' '}</Typography>
 					) : !getShopsError && shops?.length === 0 ? (
 						<div className={'no-data'}>
 							<img src="/img/icons/icoAlert.svg" alt="" />
-							<Typography component={'h2'}>No shops found</Typography>
-							<Typography>Try another search to find a gaming shop.</Typography>
+							<Typography component={'h2'}>{t("No shops found")}</Typography>
+							<Typography>{t("Try another search to find a gaming shop.")}</Typography>
 						</div>
 					) : (
 						shops.map((shop: Member) => {
@@ -209,9 +202,7 @@ const ShopList: NextPage = ({ initialInput, ...props }: any) => {
 					</Stack>
 
 					{shops.length !== 0 && (
-						<span>
-							Total {total} shop{total > 1 ? 's' : ''} available
-						</span>
+						<span>{t('Shops: {{count}}', { count: total })}</span>
 					)}
 				</Stack>
 			</Stack>

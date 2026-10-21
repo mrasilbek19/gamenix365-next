@@ -1,3 +1,5 @@
+import { translateMessage } from '../../libs/i18n';
+import { useTranslation } from 'next-i18next';
 import React, { ChangeEvent, MouseEvent, useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import { Box, Button, Menu, MenuItem, Pagination, Stack, Typography, Alert } from '@mui/material';
@@ -24,6 +26,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const ProductList: NextPage = ({ initialInput, ...props }: any) => {
+	const { t } = useTranslation('common');
 	const router = useRouter();
 	const [searchFilter, setSearchFilter] = useState<ProductsInquiry>(
 		router?.query?.input ? JSON.parse(router?.query?.input as string) : initialInput,
@@ -135,41 +138,33 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 					</Stack>
 					<Stack className="main-config" mb={'76px'}>
 						<Box component={'div'} className={'results-toolbar'}>
-							<Typography className={'catalog-count'}>
-								Showing {products.length} of {total} products
-							</Typography>
+							<Typography className={'catalog-count'}>{t('Showing {{shown}} of {{total}} products', { shown: products.length, total })}</Typography>
 							<Box component={'div'} className={'right'}>
-								<span>Sort by</span>
+								<span>{t("Sort by")}</span>
 								<div>
 									<Button
 										className={'sort-button'}
 										onClick={sortingClickHandler}
 										endIcon={<KeyboardArrowDownRoundedIcon />}
 									>
-										{filterSortName}
+										{t(filterSortName)}
 									</Button>
 									<Menu anchorEl={anchorEl} open={sortingOpen} onClose={sortingCloseHandler} sx={{ paddingTop: '5px' }}>
-										<MenuItem onClick={sortingHandler} id={'new'} disableRipple>
-											New
-										</MenuItem>
-										<MenuItem onClick={sortingHandler} id={'lowest'} disableRipple>
-											Lowest Price
-										</MenuItem>
-										<MenuItem onClick={sortingHandler} id={'highest'} disableRipple>
-											Highest Price
-										</MenuItem>
+										<MenuItem onClick={sortingHandler} id={'new'} disableRipple>{t("New")}{' '}</MenuItem>
+										<MenuItem onClick={sortingHandler} id={'lowest'} disableRipple>{t("Lowest Price")}{' '}</MenuItem>
+										<MenuItem onClick={sortingHandler} id={'highest'} disableRipple>{t("Highest Price")}{' '}</MenuItem>
 									</Menu>
 								</div>
 							</Box>
 						</Box>
 						<Stack className={'list-config'}>
 							{getProductsLoading ? (
-								<Typography role="status">Loading products...</Typography>
-							) : getProductsError ? <Alert severity="error">{getProductsError.message}</Alert> : products.length === 0 ? (
+								<Typography role="status">{t("Loading products...")}</Typography>
+							) : getProductsError ? <Alert severity="error">{translateMessage(getProductsError.message)}</Alert> : products.length === 0 ? (
 								<EmptyState
-									title="No products found."
-									description="Try changing your filters."
-									actionLabel="Reset filters"
+									title={t("No products found.")}
+									description={t("Try changing your filters.")}
+									actionLabel={t("Reset filters")}
 									onAction={() => router.push({ pathname: '/product', query: { input: JSON.stringify(initialInput) } })}
 								/>
 							) : (
@@ -200,9 +195,7 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 
 							{products.length !== 0 && (
 								<Stack className="total-result">
-									<Typography>
-										Total {total} product{total > 1 ? 's' : ''} available
-									</Typography>
+									<Typography>{t('Products: {{count}}', { count: total })}</Typography>
 								</Stack>
 							)}
 						</Stack>
