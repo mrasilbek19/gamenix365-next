@@ -37,7 +37,7 @@ const withAdminLayout = (Component: ComponentType) => {
 		/** LIFECYCLES **/
 		useEffect(() => {
 			const jwt = getJwtToken();
-			if (jwt) updateUserInfo(jwt);
+			if (jwt && !userVar()._id) updateUserInfo(jwt);
 			setLoading(false);
 		}, []);
 

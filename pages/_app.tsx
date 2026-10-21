@@ -9,6 +9,7 @@ import { appWithTranslation } from 'next-i18next';
 import { themeVar, userVar } from '../apollo/store';
 import { getJwtToken, updateUserInfo } from '../libs/auth';
 import { basketStorageKey, restoreCart } from '../libs/cart';
+import Session from '../libs/components/Session';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import { changeLanguage, intlLocale, isLanguage, persistLanguage } from '../libs/i18n';
@@ -111,6 +112,7 @@ const App = ({ Component, pageProps }: AppProps) => {
 		<ApolloProvider client={client}>
 			<ThemeProvider theme={theme}>
 				<CssBaseline />
+				<Session />
 				<Component {...pageProps} />
 			</ThemeProvider>
 		</ApolloProvider>

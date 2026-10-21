@@ -1,7 +1,9 @@
+import { useTranslation } from 'next-i18next';
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { NextPage } from 'next';
-import { Stack } from '@mui/material';
+import { getJwtToken } from '../../libs/auth';
+import { Alert, Stack } from '@mui/material';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import MyProducts from '../../libs/components/mypage/MyProducts';
@@ -28,6 +30,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const MyPage: NextPage = () => {
+	const { t } = useTranslation('common');
 	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
 	const router = useRouter();
@@ -40,8 +43,8 @@ const MyPage: NextPage = () => {
 
 	/** LIFECYCLES **/
 	useEffect(() => {
-		if (!user._id) router.push('/').then();
-	}, [user]);
+		if (!user._id && !getJwtToken()) router.push('/account/join?referrer=/mypage').then();
+	}, [user._id, router]);
 
 	/** HANDLERS **/
 	const subscribeHandler = async (id: string, refetch: any, query: any) => {
@@ -112,7 +115,11 @@ const MyPage: NextPage = () => {
 	};
 
 	return (
-		<div id="my-page" className={user.memberType === 'SHOP' ? 'shop-account' : undefined} style={{ position: 'relative' }}>
+		<div
+			id="my-page"
+			className={user.memberType === 'SHOP' ? 'shop-account' : undefined}
+			style={{ position: 'relative' }}
+		>
 			<div className="container">
 				<Stack className={'my-page'}>
 					<Stack className={'back-frame'}>
@@ -121,8 +128,11 @@ const MyPage: NextPage = () => {
 						</Stack>
 						<Stack className="main-config" mb={'76px'}>
 							<Stack className={'list-config'}>
-								{category === 'addProduct' && <AddProduct />}
-								{category === 'myProducts' && <MyProducts />}
+								{user.memberType === 'SHOP' && user.memberStatus === 'PENDING' && (
+									<Alert severity="info">{t("Your shop is awaiting administrator approval. Product and event management unlock after approval.")}{' '}</Alert>
+								)}
+								{category === 'addProduct' && user.memberStatus === 'ACTIVE' && <AddProduct />}
+								{category === 'myProducts' && user.memberStatus === 'ACTIVE' && <MyProducts />}
 								{category === 'myFavorites' && <MyFavorites />}
 								{category === 'recentlyVisited' && <RecentlyVisited />}
 								{category === 'myArticles' && <MyArticles />}

@@ -51,6 +51,9 @@ const MyMenu = () => {
 					/>
 					<Stack className={'shop-info'}>
 						<Typography className={'shop-label'}>{t("Seller account")}</Typography>
+						{user.memberStatus === 'PENDING' && (
+							<Typography variant="caption" role="status">{t("Awaiting approval")}{' '}</Typography>
+						)}
 						<Typography className={'shop-name'}>{user.shopName || user.memberFullName || user.memberNick}</Typography>
 						<Typography className={'shop-phone'}>{user?.memberPhone}</Typography>
 					</Stack>
@@ -66,6 +69,10 @@ const MyMenu = () => {
 										query: { category: 'addProduct' },
 									}}
 									scroll={false}
+									aria-disabled={user.memberStatus !== 'ACTIVE'}
+									onClick={(event) => {
+										if (user.memberStatus !== 'ACTIVE') event.preventDefault();
+									}}
 									aria-current={pathname === 'addProduct' ? 'page' : undefined}
 								>
 									<AddBoxOutlinedIcon />
@@ -79,6 +86,10 @@ const MyMenu = () => {
 										query: { category: 'myProducts' },
 									}}
 									scroll={false}
+									aria-disabled={user.memberStatus !== 'ACTIVE'}
+									onClick={(event) => {
+										if (user.memberStatus !== 'ACTIVE') event.preventDefault();
+									}}
 									aria-current={pathname === 'myProducts' ? 'page' : undefined}
 								>
 									<Inventory2OutlinedIcon />
@@ -92,6 +103,10 @@ const MyMenu = () => {
 										query: { category: 'createEvent' },
 									}}
 									scroll={false}
+									aria-disabled={user.memberStatus !== 'ACTIVE'}
+									onClick={(event) => {
+										if (user.memberStatus !== 'ACTIVE') event.preventDefault();
+									}}
 									aria-current={pathname === 'createEvent' ? 'page' : undefined}
 								>
 									<EventAvailableOutlinedIcon />
@@ -105,6 +120,10 @@ const MyMenu = () => {
 										query: { category: 'myEvents' },
 									}}
 									scroll={false}
+									aria-disabled={user.memberStatus !== 'ACTIVE'}
+									onClick={(event) => {
+										if (user.memberStatus !== 'ACTIVE') event.preventDefault();
+									}}
 									aria-current={pathname === 'myEvents' ? 'page' : undefined}
 								>
 									<EventNoteOutlinedIcon />

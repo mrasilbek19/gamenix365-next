@@ -247,6 +247,7 @@ Module._load = function (request, parent, ...args) {
 			};
 		if (request.includes('uploads')) return { imageUrl: (image) => image };
 		if (request.includes('sweetAlert')) return { sweetConfirmAlert: async () => true };
+		if (request.includes('components/Session')) return { __esModule: true, default: () => null };
 		if (request === '../apollo/client') return { useApollo: () => ({}) };
 		if (request === '@apollo/client')
 			return {

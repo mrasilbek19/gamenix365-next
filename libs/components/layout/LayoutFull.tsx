@@ -22,7 +22,7 @@ const withLayoutFull = (Component: any) => {
 		/** LIFECYCLES **/
 		useEffect(() => {
 			const jwt = getJwtToken();
-			if (jwt) updateUserInfo(jwt);
+			if (jwt && !userVar()._id) updateUserInfo(jwt);
 		}, []);
 
 		/** HANDLERS **/
