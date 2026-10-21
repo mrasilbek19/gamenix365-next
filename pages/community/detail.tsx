@@ -27,7 +27,12 @@ import { BoardArticle } from '../../libs/types/board-article/board-article';
 import { CREATE_COMMENT, LIKE_TARGET_BOARD_ARTICLE, UPDATE_COMMENT } from '../../apollo/user/mutation';
 import { GET_BOARD_ARTICLE, GET_COMMENTS } from '../../apollo/user/query';
 import { Messages } from '../../libs/config';
-import { sweetConfirmAlert, sweetMixinErrorAlert, sweetMixinSuccessAlert, sweetTopSmallSuccessAlert } from '../../libs/sweetAlert';
+import {
+	sweetConfirmAlert,
+	sweetMixinErrorAlert,
+	sweetMixinSuccessAlert,
+	sweetTopSmallSuccessAlert,
+} from '../../libs/sweetAlert';
 import { CommentUpdate } from '../../libs/types/comment/comment.update';
 import { MemberType } from '../../libs/enums/member.enum';
 const ToastViewerComponent = dynamic(() => import('../../libs/components/community/TViewer'), { ssr: false });
@@ -79,6 +84,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 		error: boardArticleError,
 		refetch: boardArticleRefetch,
 	} = useQuery(GET_BOARD_ARTICLE, {
+		skip: !articleId,
 		fetchPolicy: 'network-only',
 		variables: {
 			input: articleId,
@@ -88,9 +94,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 			setBoardArticle(data?.getBoardArticle);
 
 			if (data?.getBoardArticle?.memberData?.memberImage) {
-				setMemberImage(
-					`${process.env.REACT_APP_API_URL}/${data?.getBoardArticle?.memberData?.memberImage}`,
-				);
+				setMemberImage(`${process.env.REACT_APP_API_URL}/${data?.getBoardArticle?.memberData?.memberImage}`);
 			}
 		},
 	});
@@ -101,6 +105,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 		error: getCommentsError,
 		refetch: getCommentsRefetch,
 	} = useQuery(GET_COMMENTS, {
+		skip: !searchFilter.search.commentRefId,
 		fetchPolicy: 'cache-and-network',
 		variables: {
 			input: searchFilter,
@@ -259,13 +264,13 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 						<Stack className={'image-info'}>
 							<span className={'community-mark'}>G365</span>
 							<Stack className={'community-name'}>
-								<Typography className={'name'}>Community Board Article</Typography>
+								<Typography className={'name'}>{t("Community Board Article")}</Typography>
 							</Stack>
 						</Stack>
 						<Stack>
 							<Tabs
 								orientation="vertical"
-								aria-label="lab API tabs example"
+								aria-label={t("lab API tabs example")}
 								TabIndicatorProps={{
 									style: { display: 'none' },
 								}}
@@ -274,41 +279,33 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 							>
 								<Tab
 									value={'FREE'}
-									label={'Free Board'}
+									label={t("Free Board")}
 									className={`tab-button ${articleCategory === 'FREE' ? 'active' : ''}`}
 								/>
 								<Tab
 									value={'RECOMMEND'}
-									label={'Recommendation'}
+									label={t("Recommendation")}
 									className={`tab-button ${articleCategory === 'RECOMMEND' ? 'active' : ''}`}
 								/>
 								<Tab
 									value={'NEWS'}
-									label={'News'}
+									label={t("News")}
 									className={`tab-button ${articleCategory === 'NEWS' ? 'active' : ''}`}
 								/>
 								<Tab
 									value={'HUMOR'}
-									label={'Humor'}
+									label={t("Humor")}
 									className={`tab-button ${articleCategory === 'HUMOR' ? 'active' : ''}`}
 								/>
 							</Tabs>
-							<Button
-								className={'tab-button'}
-								onClick={() => setChatOpen(true)}
-								aria-haspopup={'dialog'}
-							>
-								Open Chatting
-							</Button>
+							<Button className={'tab-button'} onClick={() => setChatOpen(true)} aria-haspopup={'dialog'}>{t("Open Chatting")}{' '}</Button>
 						</Stack>
 					</Stack>
 					<div className="community-detail-config">
 						<Stack className="title-box">
 							<Stack className="left">
-								<Typography className="title">{articleCategory} BOARD</Typography>
-								<Typography className="sub-title">
-									Express your opinions freely here without content restrictions
-								</Typography>
+								<Typography className="title">{t(articleCategory)}{' '}{t("BOARD")}</Typography>
+								<Typography className="sub-title">{t("Express your opinions freely here without content restrictions")}{' '}</Typography>
 							</Stack>
 							<Button
 								onClick={() =>
@@ -320,9 +317,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 									})
 								}
 								className="right"
-							>
-								Write
-							</Button>
+							>{t("Write")}{' '}</Button>
 						</Stack>
 						<div className="config">
 							<Stack className="first-box-config">
@@ -347,10 +342,11 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 									</Stack>
 									<Stack className="info">
 										<Stack className="icon-info">
-											{boardArticle?.meLiked ?
+											{boardArticle?.meLiked?.[0]?.myFavorite ? (
 												<ThumbUpAltIcon onClick={() => likeBoArticleHandler(user, boardArticle?._id)} />
-												:
-												<ThumbUpOffAltIcon onClick={() => likeBoArticleHandler(user, boardArticle?._id)} />}
+											) : (
+												<ThumbUpOffAltIcon onClick={() => likeBoArticleHandler(user, boardArticle?._id)} />
+											)}
 
 											<Typography className="text">{boardArticle?.articleLikes}</Typography>
 										</Stack>
@@ -372,11 +368,11 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 								<Stack className="like-and-dislike">
 									<Stack className="top">
 										<Button>
-											{boardArticle?.meLiked ?
-												<ThumbUpAltIcon
-													onClick={() => likeBoArticleHandler(user, boardArticle?._id)} /> :
-												<ThumbUpOffAltIcon
-													onClick={() => likeBoArticleHandler(user, boardArticle?._id)} />}
+											{boardArticle?.meLiked?.[0]?.myFavorite ? (
+												<ThumbUpAltIcon onClick={() => likeBoArticleHandler(user, boardArticle?._id)} />
+											) : (
+												<ThumbUpOffAltIcon onClick={() => likeBoArticleHandler(user, boardArticle?._id)} />
+											)}
 											<Typography className="text">{boardArticle?.articleLikes}</Typography>
 										</Button>
 									</Stack>
@@ -386,11 +382,11 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 								className="second-box-config"
 								sx={{ borderBottom: total > 0 ? 'none' : '1px solid #d4d7da', border: '1px solid #d4d7da' }}
 							>
-								<Typography className="title-text">Comments ({total})</Typography>
+								<Typography className="title-text">{t('Comments ({{count}})', { count: total })}</Typography>
 								<Stack className="leave-comment">
 									<input
 										type="text"
-										placeholder="Leave a comment"
+										placeholder={t("Leave a comment")}
 										value={comment}
 										onChange={(e) => {
 											if (e.target.value.length > 100) return;
@@ -400,13 +396,13 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 									/>
 									<Stack className="button-box">
 										<Typography>{wordsCnt}/100</Typography>
-										<Button onClick={creteCommentHandler}>comment</Button>
+										<Button onClick={creteCommentHandler}>{t("comment")}</Button>
 									</Stack>
 								</Stack>
 							</Stack>
 							{total > 0 && (
 								<Stack className="comments">
-									<Typography className="comments-title">Comments</Typography>
+									<Typography className="comments-title">{t("Comments")}</Typography>
 								</Stack>
 							)}
 							{comments?.map((commentData, index) => {
@@ -426,7 +422,9 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 																: commentData?.memberData?.memberNick}
 														</Typography>
 														<Typography className="date">
-															<span className={'time-added'}>{formatDateTime(commentData?.createdAt, router.locale)}</span>
+															<span className={'time-added'}>
+																{formatDateTime(commentData?.createdAt, router.locale)}
+															</span>
 														</Typography>
 													</Stack>
 												</Stack>
@@ -490,9 +488,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 																	boxShadow: 'rgba(99, 99, 99, 0.2) 0px 2px 8px 0px',
 																}}
 															>
-																<Typography variant="h4" color={'var(--color-muted, #62666b)'}>
-																	Update comment
-																</Typography>
+																<Typography variant="h4" color={'var(--color-muted, #62666b)'}>{t("Update comment")}{' '}</Typography>
 																<Stack gap={'20px'}>
 																	<input
 																		autoFocus
@@ -512,20 +508,12 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 																			{updatedCommentWordsCnt}/100
 																		</Typography>
 																		<Stack sx={{ flexDirection: 'row', alignSelf: 'flex-end', gap: '10px' }}>
-																			<Button
-																				variant="outlined"
-																				color="inherit"
-																				onClick={() => cancelButtonHandler()}
-																			>
-																				Cancel
-																			</Button>
+																			<Button variant="outlined" color="inherit" onClick={() => cancelButtonHandler()}>{t("Cancel")}{' '}</Button>
 																			<Button
 																				variant="contained"
 																				color="inherit"
 																				onClick={() => updateButtonHandler(updatedCommentId, undefined)}
-																			>
-																				Update
-																			</Button>
+																			>{t("Update")}{' '}</Button>
 																		</Stack>
 																	</Stack>
 																</Stack>

@@ -1,195 +1,153 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { Box, Button, FormControl, MenuItem, Stack, Typography, Select, TextField } from '@mui/material';
+import { translateMessage } from '../../i18n';
+import { useTranslation } from 'next-i18next';
+import React, { useEffect, useRef, useState } from 'react';
+import { Alert, Box, Button, FormControl, MenuItem, Stack, Typography, Select, TextField } from '@mui/material';
 import { BoardArticleCategory } from '../../enums/board-article.enum';
 import { Editor } from '@toast-ui/react-editor';
-import { getJwtToken } from '../../auth';
-import { REACT_APP_API_URL } from '../../config';
 import { useRouter } from 'next/router';
-import axios from 'axios';
-import { T } from '../../types/common';
 import '@toast-ui/editor/dist/toastui-editor.css';
-import { useMutation } from '@apollo/client';
-import { CREATE_BOARD_ARTICLE } from '../../../apollo/user/mutation';
+import '@toast-ui/editor/dist/i18n/ko-kr';
+import '@toast-ui/editor/dist/i18n/ru-ru';
+import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
+import { CREATE_BOARD_ARTICLE, UPDATE_BOARD_ARTICLE } from '../../../apollo/user/mutation';
+import { GET_BOARD_ARTICLE } from '../../../apollo/user/query';
+import { userVar } from '../../../apollo/store';
+import { imageUrl, uploadImages } from '../../uploads';
 import { sweetErrorHandling, sweetTopSuccessAlert } from '../../sweetAlert';
-import { Message } from '../../enums/common.enum';
 
 const TuiEditor = () => {
-	const editorRef = useRef<Editor>(null),
-		token = getJwtToken(),
-		router = useRouter();
+	const { t } = useTranslation('common');
+	const editorRef = useRef<Editor>(null);
+	const router = useRouter();
+	const user = useReactiveVar(userVar);
+	const articleId = typeof router.query.articleId === 'string' ? router.query.articleId : '';
 	const [articleCategory, setArticleCategory] = useState<BoardArticleCategory>(BoardArticleCategory.FREE);
-
-	/** APOLLO REQUESTS **/
-	const [createBoardArticle] = useMutation(CREATE_BOARD_ARTICLE)
-
-	const memoizedValues = useMemo(() => {
-		const articleTitle = '',
-			articleContent = '',
-			articleImage = '';
-
-		return { articleTitle, articleContent, articleImage };
-	}, []);
-
-	/** HANDLERS **/
-	const uploadImage = async (image: any) => {
+	const [values, setValues] = useState({ articleTitle: '', articleContent: '', articleImage: '' });
+	const [uploading, setUploading] = useState(false);
+	const [uploadError, setUploadError] = useState('');
+	const [createBoardArticle, { loading: creating }] = useMutation(CREATE_BOARD_ARTICLE);
+	const [updateBoardArticle, { loading: updating }] = useMutation(UPDATE_BOARD_ARTICLE);
+	const { data, loading, error } = useQuery(GET_BOARD_ARTICLE, {
+		variables: { input: articleId },
+		skip: !articleId,
+		fetchPolicy: 'network-only',
+	});
+	const article = data?.getBoardArticle;
+	const busy = creating || updating || uploading;
+	useEffect(() => {
+		if (!article) return;
+		setValues({
+			articleTitle: article.articleTitle,
+			articleContent: article.articleContent,
+			articleImage: article.articleImage ?? '',
+		});
+		setArticleCategory(article.articleCategory);
+		editorRef.current?.getInstance().setHTML(article.articleContent);
+	}, [article]);
+	const handleSave = async () => {
+		if (busy) return;
 		try {
-			const formData = new FormData();
-			formData.append(
-				'operations',
-				JSON.stringify({
-					query: `mutation ImageUploader($file: Upload!, $target: String!) {
-						imageUploader(file: $file, target: $target) 
-				  }`,
-					variables: {
-						file: null,
-						target: 'article',
-					},
-				}),
-			);
-			formData.append(
-				'map',
-				JSON.stringify({
-					'0': ['variables.file'],
-				}),
-			);
-			formData.append('0', image);
-
-			const response = await axios.post(`${process.env.REACT_APP_API_GRAPHQL_URL}`, formData, {
-				headers: {
-					'Content-Type': 'multipart/form-data',
-					'apollo-require-preflight': true,
-					Authorization: `Bearer ${token}`,
-				},
-			});
-
-			const responseImage = response.data.data.imageUploader;
-			console.log('=responseImage: ', responseImage);
-			memoizedValues.articleImage = responseImage;
-
-			return `${REACT_APP_API_URL}/${responseImage}`;
-		} catch (err) {
-			console.log('Error, uploadImage:', err);
-		}
-	};
-
-	const changeCategoryHandler = (e: any) => {
-		setArticleCategory(e.target.value);
-	};
-
-	const articleTitleHandler = (e: T) => {
-		console.log(e.target.value);
-		memoizedValues.articleTitle = e.target.value;
-	};
-
-	const handleRegisterButton = async () => {
-		try {
-			const editor = editorRef.current;
-			const articleContent = editor?.getInstance().getHTML() as string;
-			memoizedValues.articleContent = articleContent;
-
-			if (memoizedValues.articleContent === '' && memoizedValues.articleTitle === '') {
-				throw new Error(Message.INSERT_ALL_INPUTS);
-			}
-
-			await createBoardArticle({
-				variables: {
-					input: { ...memoizedValues, articleCategory },
-				},
-			});
-
-			await sweetTopSuccessAlert('Article is created successfully', 700);
-			await router.push({
-				pathname: '/mypage',
-				query: {
-					category: 'myArticles',
-				},
-			});
+			const editor = editorRef.current?.getInstance();
+			const input = { ...values, articleTitle: values.articleTitle.trim(), articleContent: editor?.getHTML() ?? '' };
+			if (input.articleTitle.length < 3 || input.articleTitle.length > 50)
+				throw new Error('Use 3–50 characters for the title.');
+			if (!editor?.getMarkdown().trim() || input.articleContent.length < 3 || input.articleContent.length > 250)
+				throw new Error('Article content must contain 3–250 characters, including formatting.');
+			if (articleId) await updateBoardArticle({ variables: { input: { ...input, _id: articleId } } });
+			else await createBoardArticle({ variables: { input: { ...input, articleCategory } } });
+			await sweetTopSuccessAlert(articleId ? 'Article updated successfully' : 'Article created successfully', 700);
+			await router.push('/mypage?category=myArticles');
 		} catch (err: any) {
-			console.log(err);
-			sweetErrorHandling(new Error(Message.INSERT_ALL_INPUTS)).then();
+			await sweetErrorHandling(err);
 		}
 	};
-
-	const doDisabledCheck = () => {
-		if (memoizedValues.articleContent === '' || memoizedValues.articleTitle === '') {
-			return true;
-		}
-	};
-
+	if (articleId && loading) return <Typography role="status">{t("Loading your article...")}</Typography>;
+	if (error) return <Alert severity="error">{translateMessage(error.message)}</Alert>;
+	if (!user._id || user.memberStatus !== 'ACTIVE')
+		return <Alert severity="info">{t("An active account is required to write articles.")}</Alert>;
+	if (articleId && (!article || article.memberId !== user._id))
+		return <Alert severity="warning">{t("Only the author can edit this article.")}</Alert>;
 	return (
-		<Stack className={'article-editor'}>
-			<Stack className={'article-fields'}>
-				<Box component={'div'} className={'form_row'}>
-					<Typography style={{ color: 'var(--color-muted, #62666b)', margin: '10px' }} variant="h3">
-						Category
-					</Typography>
-					<FormControl sx={{ width: '100%' }}>
+		<Stack className="article-editor" spacing={2}>
+			{translateMessage(uploadError) && <Alert severity="error">{translateMessage(uploadError)}</Alert>}
+			<Stack className="article-fields">
+				<Box component="div" className="form_row">
+					<Typography sx={{ my: 1 }}>{t("Category")}</Typography>
+					<FormControl fullWidth>
 						<Select
 							value={articleCategory}
-							onChange={changeCategoryHandler}
-							displayEmpty
-							inputProps={{ 'aria-label': 'Without label' }}
+							onChange={(e) => setArticleCategory(e.target.value as BoardArticleCategory)}
+							disabled={!!articleId || busy}
+							inputProps={{ 'aria-label': t('Article category') }}
 						>
-							<MenuItem value={BoardArticleCategory.FREE}>
-								<span>Free</span>
-							</MenuItem>
-							<MenuItem value={BoardArticleCategory.HUMOR}>Humor</MenuItem>
-							<MenuItem value={BoardArticleCategory.NEWS}>News</MenuItem>
-							<MenuItem value={BoardArticleCategory.RECOMMEND}>Recommendation</MenuItem>
+							{Object.values(BoardArticleCategory).map((category) => (
+								<MenuItem value={category} key={category}>
+									{t('enum.BoardArticleCategory.' + category)}
+								</MenuItem>
+							))}
 						</Select>
 					</FormControl>
+					{articleId && <Typography variant="caption">{t("Category is set when an article is created.")}</Typography>}
 				</Box>
-				<Box component={'div'} className={'form_row'}>
-					<Typography style={{ color: 'var(--color-muted, #62666b)', margin: '10px' }} variant="h3">
-						Title
-					</Typography>
-					<TextField
-						onChange={articleTitleHandler}
-						id="filled-basic"
-						label="Type Title"
-						fullWidth
-					/>
-				</Box>
+				<TextField
+					fullWidth
+					label={t("Title")}
+					value={values.articleTitle}
+					inputProps={{ minLength: 3, maxLength: 50 }}
+					onChange={(e) => setValues({ ...values, articleTitle: e.target.value })}
+					disabled={busy}
+				/>
 			</Stack>
-
 			<Editor
-				theme={'light'}
-				initialValue={'Type here'}
-				placeholder={'Type here'}
-				previewStyle={'vertical'}
-				height={'640px'}
-				// @ts-ignore
-				initialEditType={'WYSIWYG'}
+				key={router.locale}
+				language={router.locale === 'kr' ? 'ko-KR' : router.locale === 'ru' ? 'ru-RU' : 'en-US'}
+				ref={editorRef}
+				initialValue={values.articleContent}
+				placeholder={t("Share your gaming ideas...")}
+				previewStyle="vertical"
+				height="480px"
+				initialEditType="wysiwyg"
 				toolbarItems={[
 					['heading', 'bold', 'italic', 'strike'],
 					['image', 'table', 'link'],
 					['ul', 'ol', 'task'],
 				]}
-				ref={editorRef}
+				onChange={() =>
+					setValues((prev) => ({ ...prev, articleContent: editorRef.current?.getInstance().getHTML() ?? '' }))
+				}
 				hooks={{
-					addImageBlobHook: async (image: any, callback: any) => {
-						const uploadedImageURL = await uploadImage(image);
-						callback(uploadedImageURL);
+					addImageBlobHook: async (image: Blob, callback: (url: string, text: string) => void) => {
+						setUploading(true);
+						setUploadError('');
+						try {
+							const file = new File([image], image.type === 'image/png' ? 'article-image.png' : 'article-image.jpg', {
+								type: image.type,
+							});
+							const [path] = await uploadImages([file], 'article');
+							setValues((prev) => ({ ...prev, articleImage: path }));
+							callback(imageUrl(path), t('Article image'));
+						} catch (err: any) {
+							setUploadError(err.message);
+						} finally {
+							setUploading(false);
+						}
 						return false;
 					},
 				}}
-				events={{
-					load: function (param: any) { },
-				}}
 			/>
-
-			<Stack direction="row" justifyContent="center">
+			<Typography variant="caption" color={values.articleContent.length > 250 ? 'error' : 'text.secondary'}>
+				{values.articleContent.length}{t("/250 characters, including formatting")}{' '}</Typography>
+			<Stack direction="row" justifyContent="center" gap={2}>
+				<Button variant="outlined" disabled={busy} onClick={() => void router.push('/mypage?category=myArticles')}>{t("Cancel")}{' '}</Button>
 				<Button
 					variant="contained"
-					color="primary"
-					style={{ margin: '30px', width: '250px', height: '45px' }}
-					onClick={handleRegisterButton}
+					disabled={busy || values.articleTitle.trim().length < 3 || values.articleContent.length > 250}
+					onClick={() => void handleSave()}
 				>
-					Register
+					{busy ? t("Saving...") : articleId ? t("Save changes") : t("Publish article")}
 				</Button>
 			</Stack>
 		</Stack>
 	);
 };
-
 export default TuiEditor;
