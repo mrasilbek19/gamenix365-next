@@ -149,6 +149,7 @@ export const CREATE_PRODUCT = gql`
 			productStatus
 			productName
 			productPrice
+			currency
 			productLeftCount
 			productViews
 			productLikes
@@ -173,6 +174,7 @@ export const UPDATE_PRODUCT = gql`
 			productStatus
 			productName
 			productPrice
+			currency
 			productLeftCount
 			productViews
 			productLikes
@@ -197,6 +199,7 @@ export const LIKE_TARGET_PRODUCT = gql`
 			productStatus
 			productName
 			productPrice
+			currency
 			productLeftCount
 			productViews
 			productLikes
@@ -341,6 +344,8 @@ export const CREATE_ORDER = gql`
 		createOrder(input: $input) {
 			_id
 			orderTotal
+			orderSubtotal
+			currency
 			orderDelivery
 			orderDeliveryType
 			orderAddress
@@ -357,6 +362,8 @@ export const UPDATE_ORDER = gql`
 		updateOrder(input: $input) {
 			_id
 			orderTotal
+			orderSubtotal
+			currency
 			orderDelivery
 			orderDeliveryType
 			orderAddress

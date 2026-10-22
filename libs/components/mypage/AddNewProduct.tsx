@@ -59,7 +59,7 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 		if (!product) return;
 		setInsertProductData({
 			productName: product.productName,
-			productPrice: product.productPrice,
+			productPrice: product.currency === 'KRW' ? product.productPrice : 0,
 			productType: product.productType,
 			productLeftCount: product.productLeftCount,
 			productDesc: product.productDesc ?? '',
@@ -88,11 +88,11 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 	}
 
 	const doDisabledCheck = () => {
-		return user.memberType !== 'SHOP' || uploading || creating || updating ||
+		return (!!router.query.productId && product?.currency !== 'KRW') || user.memberType !== 'SHOP' || uploading || creating || updating ||
 			insertProductData.productName.trim().length < 3 ||
 			insertProductData.productName.trim().length > 100 ||
 			!Object.values(ProductType).includes(insertProductData.productType) ||
-			!Number.isFinite(insertProductData.productPrice) || insertProductData.productPrice < 0 ||
+			!Number.isSafeInteger(insertProductData.productPrice) || insertProductData.productPrice < 0 ||
 			!Number.isInteger(insertProductData.productLeftCount) || insertProductData.productLeftCount < 0 || insertProductData.productLeftCount > 2147483647 ||
 			(!!insertProductData.productDesc && (insertProductData.productDesc.length < 5 || insertProductData.productDesc.length > 500)) ||
 			insertProductData.productImages.length === 0 || insertProductData.productImages.some((image) => !image);
@@ -132,6 +132,7 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 
 	return (
 		<div id="add-product-page">
+			{!!router.query.productId && product && product.currency !== 'KRW' && <Typography>{t('KRW repricing required')}</Typography>}
 			<Stack className="main-title-box">
 				<Typography className="main-title">{router.query.productId ? t("Edit Product") : t("Add New Product")}</Typography>
 				<Typography className="sub-title">{t("We are glad to see you again!")}</Typography>
@@ -156,11 +157,11 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 
 						<Stack className="config-row">
 							<Stack className="price-year-after-price">
-								<Typography className="title">{t("Price")}</Typography>
+								<Typography className="title">{t("Price (KRW)")}</Typography>
 								<input
-									type="number" min={0} step="0.01"
+									type="number" min={0} step={1}
 									className="description-input"
-									placeholder={t("Price")}
+									placeholder={t("Price (KRW)")}
 									value={insertProductData.productPrice}
 									onChange={({ target: { value } }) =>
 										setInsertProductData({ ...insertProductData, productPrice: Number(value) })

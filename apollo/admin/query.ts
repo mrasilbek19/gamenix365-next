@@ -52,6 +52,7 @@ export const GET_ALL_PRODUCTS_BY_ADMIN = gql`
 				productStatus
 				productName
 				productPrice
+				currency
 				productLeftCount
 				productViews
 				productLikes

@@ -1,4 +1,4 @@
-import { intlLocale } from '../../i18n';
+import { formatProductPrice } from '../../money';
 import { useTranslation } from 'next-i18next';
 import React from 'react';
 import { Stack, Typography, Box } from '@mui/material';
@@ -65,7 +65,7 @@ const ProductCard = (props: ProductCardType) => {
 						</Typography>
 					</Stack>
 					<Typography className="product-price">
-						${(product?.productPrice ?? 0).toLocaleString(intlLocale(i18n.language), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+						{formatProductPrice(product, i18n.language, t('KRW repricing required'))}
 					</Typography>
 					<Stack className="type-buttons">
 						<Stack className="buttons">
@@ -113,7 +113,7 @@ const ProductCard = (props: ProductCardType) => {
 					</Box>
 				)}
 				<Box component={'div'} className={'price-box'}>
-					<Typography>${(product?.productPrice ?? 0).toLocaleString(intlLocale(i18n.language), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Typography>
+					<Typography>{formatProductPrice(product, i18n.language, t('KRW repricing required'))}</Typography>
 				</Box>
 			</Stack>
 			<Stack className="bottom" style={{ height: 'auto' }}>

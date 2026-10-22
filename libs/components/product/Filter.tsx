@@ -217,7 +217,7 @@ const Filter = (props: FilterType) => {
 				<Stack className="square-year-input">
 					<input
 						type="number"
-						placeholder={t("$ min")}
+						placeholder={t("₩ min")}
 						min={0}
 						value={searchFilter?.search?.pricesRange?.start ?? 0}
 						onChange={(e: any) => {
@@ -229,7 +229,7 @@ const Filter = (props: FilterType) => {
 					<div className="central-divider"></div>
 					<input
 						type="number"
-						placeholder={t("$ max")}
+						placeholder={t("₩ max")}
 						value={searchFilter?.search?.pricesRange?.end ?? 2000000}
 						onChange={(e: any) => {
 							if (e.target.value >= 0) {

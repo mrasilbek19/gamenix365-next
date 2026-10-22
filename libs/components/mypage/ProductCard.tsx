@@ -1,4 +1,4 @@
-import { intlLocale } from '../../i18n';
+import { formatProductPrice } from '../../money';
 import { useTranslation } from 'next-i18next';
 import { formatDate } from '../../date';
 import { Menu, MenuItem, Stack, Typography } from '@mui/material';
@@ -63,7 +63,7 @@ export const ProductCard = (props: ProductCardProps) => {
 				<Typography className="name">{product.productName}</Typography>
 				<Typography className="address">{t('enum.ProductType.' + product.productType)}</Typography>
 				<Typography className="price">
-					<strong>${(product?.productPrice ?? 0).toLocaleString(intlLocale(i18n.language), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+					<strong>{formatProductPrice(product, i18n.language, t('KRW repricing required'))}</strong>
 				</Typography>
 			</Stack>
 			<Stack className="date-box">

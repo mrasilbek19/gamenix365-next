@@ -5,6 +5,8 @@ export interface OrderInput {
 	orderItems: { productId: string; itemQuantity: number }[];
 }
 export interface Order {
+	currency?: string;
+	orderSubtotal?: number;
 	_id: string;
 	orderTotal: number;
 	orderDelivery: number;
@@ -14,6 +16,6 @@ export interface Order {
 	memberId: string;
 	shopId: string;
 	createdAt: string;
-	orderItems?: { _id: string; productId: string; itemQuantity: number; itemPrice: number }[];
+	orderItems?: { _id: string; productId: string; itemQuantity: number; itemPrice: number; currency?: string }[];
 	productData?: { _id: string; productName: string; productImages: string[] }[];
 }

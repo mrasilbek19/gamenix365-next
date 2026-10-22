@@ -44,7 +44,7 @@ const ShoppingAssistant = () => {
 				<Stack className={'assistant-compose'}>
 					<TextField
 						label={t("Your budget and needs")}
-						placeholder={t("e.g. A gaming mouse under $60")}
+						placeholder={t("e.g. A gaming mouse under ₩50,000")}
 						multiline
 						maxRows={3}
 						fullWidth

@@ -1,3 +1,4 @@
+import { formatMoney } from '../../money';
 import React from 'react';
 import Link from 'next/link';
 import { useQuery } from '@apollo/client';
@@ -7,7 +8,7 @@ import { GET_KAKAOPAY_TEST_AVAILABILITY } from '../../../apollo/user/query';
 import { Order } from '../../types/order/order';
 
 const KakaoPayCheckout = ({ order }: { order: Order }) => {
-	const { t } = useTranslation('common');
+	const { t, i18n } = useTranslation('common');
 	const { data, loading, error, refetch } = useQuery(GET_KAKAOPAY_TEST_AVAILABILITY, {
 		fetchPolicy: 'no-cache',
 		context: { handleErrorsLocally: true },
@@ -23,10 +24,10 @@ const KakaoPayCheckout = ({ order }: { order: Order }) => {
 				<Typography>{t('Fulfillment')}: {t(order.orderDeliveryType === 'PICKUP' ? 'Pickup' : 'Delivery')}</Typography>
 				{order.orderAddress && <Typography>{t('Delivery address')}: {order.orderAddress}</Typography>}
 				<div className={'checkout-total-row'}>
-					<span>{t('Delivery fee')}</span><strong>USD ${order.orderDelivery.toFixed(2)}</strong>
+					<span>{t('Delivery fee')}</span><strong>{formatMoney(order.orderDelivery, order.currency, i18n.language)}</strong>
 				</div>
 				<div className={'checkout-total-row checkout-total'}>
-					<span>{t('Total payment amount')}</span><strong>USD ${order.orderTotal.toFixed(2)}</strong>
+					<span>{t('Total payment amount')}</span><strong>{formatMoney(order.orderTotal, order.currency, i18n.language)}</strong>
 				</div>
 				<Typography variant="h6">{t('KakaoPay test payment')}</Typography>
 				{loading ? <Typography role="status">{t('Checking payment availability...')}</Typography> : error || !availability ? (
@@ -35,7 +36,7 @@ const KakaoPayCheckout = ({ order }: { order: Order }) => {
 					</Alert>
 				) : (
 					<Alert severity="warning">
-						{t('KakaoPay requires KRW prices. This order is in USD and cannot be paid with KakaoPay.')}
+						{t('KakaoPay test checkout is not connected yet. Your order is saved and unpaid.')}
 						{availability.blockers.includes('TEST_CHANNEL_NOT_CONFIGURED') && (
 							<> {t('A verified KakaoPay test channel is also required.')}</>
 						)}

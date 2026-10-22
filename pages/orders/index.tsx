@@ -1,3 +1,4 @@
+import { formatMoney } from '../../libs/money';
 import { translateMessage } from '../../libs/i18n';
 import { formatDate } from '../../libs/date';
 import { useRouter } from 'next/router';
@@ -28,7 +29,7 @@ const Orders: NextPage = () => {
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
 	const client = useApolloClient();
-	const { t } = useTranslation('common');
+	const { t, i18n } = useTranslation('common');
 	const [page, setPage] = useState(1);
 	const [status, setStatus] = useState(OrderStatus.PAUSE);
 	const [message, setMessage] = useState('');
@@ -111,16 +112,17 @@ const Orders: NextPage = () => {
 										<div className={'order-product'} key={item._id}>
 											<img src={imageUrl(product?.productImages[0])} alt={product?.productName ?? t("Product")} />
 											<Link href={`/product/detail?id=${item.productId}`}>{product?.productName ?? t("Product")}</Link>
-											<div className={'order-line-price'}><Typography>${item.itemPrice.toFixed(2)} × {item.itemQuantity}</Typography><strong>${(item.itemPrice * item.itemQuantity).toFixed(2)}</strong></div>
+											<div className={'order-line-price'}><Typography>{formatMoney(item.itemPrice, order.currency, i18n.language)} × {item.itemQuantity}</Typography><strong>{formatMoney((item.itemPrice * item.itemQuantity), order.currency, i18n.language)}</strong></div>
 										</div>
 									);
 								})}
 							</div>
+							{order.currency !== 'KRW' && <Typography>{t('Historical order — original USD amounts retained')}</Typography>}
 							<Typography variant="body2" className={'order-delivery'}>{order.orderDeliveryType === 'PICKUP' ? t("Pickup at shop") : t('Delivery to: {{address}}', { address: order.orderAddress ?? '' })}</Typography>
 							<div className={'order-totals'}>
-								<div><span>{t("Product price")}</span><strong>${(order.orderTotal - order.orderDelivery).toFixed(2)}</strong></div>
-								<div><span>{t("Delivery")}</span><strong>{order.orderDelivery ? `$${order.orderDelivery.toFixed(2)}` : t("FREE")}</strong></div>
-								<div className={'order-total'}><span>{t("Total")}</span><strong>${order.orderTotal.toFixed(2)}</strong></div>
+								<div><span>{t("Product price")}</span><strong>{formatMoney((order.orderTotal - order.orderDelivery), order.currency, i18n.language)}</strong></div>
+								<div><span>{t("Delivery")}</span><strong>{order.orderDelivery ? formatMoney(order.orderDelivery, order.currency, i18n.language) : t("FREE")}</strong></div>
+								<div className={'order-total'}><span>{t("Total")}</span><strong>{formatMoney(order.orderTotal, order.currency, i18n.language)}</strong></div>
 							</div>
 							{order.orderStatus !== OrderStatus.FINISHED && (
 								<div className={'order-actions'}><Button variant="contained" disabled={updating || user.memberStatus !== 'ACTIVE'} onClick={() => updateOrderHandler(order)}>{updating ? t("Updating...") : order.orderStatus === OrderStatus.PAUSE ? t("Confirm order") : t("Mark as received")}</Button></div>

@@ -1,3 +1,4 @@
+import { formatKrw, formatProductPrice } from '../../money';
 import { translateMessage } from '../../i18n';
 import { useTranslation } from 'next-i18next';
 import EmptyState from '../common/EmptyState';
@@ -15,15 +16,16 @@ import useBasket from '../../hooks/useBasket';
 import { imageUrl } from '../../uploads';
 
 export default function Basket({ light = false }: { light?: boolean }) {
-	const { t } = useTranslation('common');
+	const { t, i18n } = useTranslation('common');
 	const { cartItems, onAdd, onRemove, onDelete, onDeleteAll } = useBasket();
 	const user = useReactiveVar(userVar);
 	const router = useRouter();
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 	const [message, setMessage] = useState('');
 	const subtotal = cartItems.reduce((total, item) => total + item.product.productPrice * item.itemQuantity, 0);
+	const legacyPrices = cartItems.some((item) => item.product.currency !== 'KRW');
 	const handleOrder = async () => {
-		if (!cartItems.length) return;
+		if (!cartItems.length || legacyPrices) return;
 		if (!user._id) {
 			setAnchor(null);
 			await router.push({ pathname: '/account/join', query: { referrer: '/orders/process' } });
@@ -73,6 +75,7 @@ export default function Basket({ light = false }: { light?: boolean }) {
 						)}
 					</Stack>
 					{translateMessage(message) && <Alert severity="error">{translateMessage(message)}</Alert>}
+					{legacyPrices && <Alert severity="warning">{t('Legacy products require approved KRW repricing before checkout.')}</Alert>}
 					{!cartItems.length ? (
 						<EmptyState title={t("Your basket is empty.")} actionLabel={t("Browse products")} href="/product" onAction={() => setAnchor(null)} />
 					) : (
@@ -93,7 +96,7 @@ export default function Basket({ light = false }: { light?: boolean }) {
 												{product.productName}
 											</Link>
 											<Typography variant="body2">
-												${product.productPrice.toFixed(2)} × {itemQuantity}
+												{formatProductPrice(product, i18n.language, t('KRW repricing required'))} × {itemQuantity}
 											</Typography>
 											<Stack direction="row" alignItems="center">
 												<IconButton
@@ -132,9 +135,9 @@ export default function Basket({ light = false }: { light?: boolean }) {
 							<Divider />
 							<Stack direction="row" justifyContent="space-between">
 								<Typography>{t("Subtotal")}</Typography>
-								<Typography>${subtotal.toFixed(2)}</Typography>
+								<Typography>{legacyPrices ? '—' : formatKrw(subtotal, i18n.language)}</Typography>
 							</Stack>
-							<Button variant="contained" onClick={handleOrder}>{t("Place order")}{' '}</Button>
+							<Button variant="contained" disabled={legacyPrices} onClick={handleOrder}>{t("Place order")}{' '}</Button>
 						</>
 					)}
 				</Stack>

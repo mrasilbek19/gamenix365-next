@@ -2,6 +2,7 @@ import { ProductType, ProductStatus } from '../../enums/product.enum';
 import { Member } from '../member/member';
 import { Direction } from '../../enums/common.enum';
 export interface Product {
+	currency?: string;
 	_id: string;
 	productType: ProductType;
 	productStatus: ProductStatus;

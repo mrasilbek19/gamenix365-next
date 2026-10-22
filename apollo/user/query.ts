@@ -1,5 +1,11 @@
 import { gql } from '@apollo/client';
 
+export const GET_SHIPPING_POLICY = gql`
+	query GetShippingPolicy {
+		getShippingPolicy { currency freeDeliveryThreshold standardDeliveryFee furnitureDeliveryFee }
+	}
+`;
+
 export const GET_KAKAOPAY_TEST_AVAILABILITY = gql`
 	query GetKakaoPayTestAvailability {
 		getKakaoPayTestAvailability {
@@ -107,6 +113,7 @@ export const GET_PRODUCT = gql`
 			productStatus
 			productName
 			productPrice
+			currency
 			productLeftCount
 			productViews
 			productLikes
@@ -146,6 +153,7 @@ export const GET_PRODUCTS = gql`
 				productStatus
 				productName
 				productPrice
+				currency
 				productLeftCount
 				productViews
 				productLikes
@@ -190,6 +198,7 @@ export const GET_SHOP_PRODUCTS = gql`
 				productStatus
 				productName
 				productPrice
+				currency
 				productLeftCount
 				productViews
 				productLikes
@@ -233,6 +242,7 @@ export const GET_FAVORITES = gql`
 				productStatus
 				productName
 				productPrice
+				currency
 				productLeftCount
 				productViews
 				productLikes
@@ -276,6 +286,7 @@ export const GET_VISITED = gql`
 				productStatus
 				productName
 				productPrice
+				currency
 				productLeftCount
 				productViews
 				productLikes
@@ -581,6 +592,8 @@ export const GET_MY_ORDERS = gql`
 		getMyOrders(input: $input) {
 			_id
 			orderTotal
+			orderSubtotal
+			currency
 			orderDelivery
 			orderDeliveryType
 			orderAddress
@@ -593,6 +606,7 @@ export const GET_MY_ORDERS = gql`
 				productId
 				itemQuantity
 				itemPrice
+				currency
 			}
 			productData {
 				_id

@@ -1,3 +1,4 @@
+import { formatProductPrice } from '../../../money';
 import { useTranslation } from 'next-i18next';
 import React from 'react';
 import Link from 'next/link';
@@ -125,7 +126,7 @@ interface ProductPanelListType {
 }
 
 export const ProductPanelList = (props: ProductPanelListType) => {
-	const { t } = useTranslation('common');
+	const { t, i18n } = useTranslation('common');
 	const {
 		products,
 		anchorEl,
@@ -178,7 +179,7 @@ export const ProductPanelList = (props: ProductPanelListType) => {
 												</Stack>
 											)}
 										</TableCell>
-										<TableCell align="center">{product.productPrice}</TableCell>
+										<TableCell align="center">{formatProductPrice(product, i18n.language, t('KRW repricing required'))}</TableCell>
 										<TableCell align="center">{product.memberData?.memberNick}</TableCell>
 										<TableCell align="center">{product.productLeftCount}</TableCell>
 										<TableCell align="center">{t('enum.ProductType.' + product.productType)}</TableCell>

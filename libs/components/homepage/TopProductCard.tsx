@@ -1,3 +1,4 @@
+import { formatProductPrice } from '../../money';
 import React from 'react';
 import { useTranslation } from 'next-i18next';
 import { Stack, Box, Divider, Typography } from '@mui/material';
@@ -17,7 +18,7 @@ interface TopProductCardProps {
 }
 
 const TopProductCard = (props: TopProductCardProps) => {
-	const { t } = useTranslation('common');
+	const { t, i18n } = useTranslation('common');
 	const { product, likeProductHandler } = props;
 	const device = useDeviceDetect();
 	const router = useRouter();
@@ -39,7 +40,7 @@ const TopProductCard = (props: TopProductCardProps) => {
 				>
 				</Box>
 				<Box component={'div'} className={'info'}>
-					<Typography className={'product-price'}>${product.productPrice}</Typography>
+					<Typography className={'product-price'}>{formatProductPrice(product, i18n.language, t('KRW repricing required'))}</Typography>
 					<strong className={'title'}
 						onClick={() => { pushDetailHandler(product._id) }}>{product?.productName}</strong>
 					<p className={'desc'}>{product?.productDesc}</p>
@@ -78,7 +79,7 @@ const TopProductCard = (props: TopProductCardProps) => {
 				>
 				</Box>
 				<Box component={'div'} className={'info'}>
-					<Typography className={'product-price'}>${product.productPrice}</Typography>
+					<Typography className={'product-price'}>{formatProductPrice(product, i18n.language, t('KRW repricing required'))}</Typography>
 					<strong className={'title'}
 						onClick={() => { pushDetailHandler(product._id) }}>{product?.productName}</strong>
 					<p className={'desc'}>{product?.productDesc}</p>

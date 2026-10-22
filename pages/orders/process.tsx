@@ -1,12 +1,14 @@
+import { formatKrw } from '../../libs/money';
 import { translateMessage } from '../../libs/i18n';
 import { useTranslation } from 'next-i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import { NextPage } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useMutation, useReactiveVar } from '@apollo/client';
+import { useMutation, useReactiveVar, useQuery } from '@apollo/client';
 import { Alert, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { userVar } from '../../apollo/store';
+import { GET_SHIPPING_POLICY } from '../../apollo/user/query';
 import { CREATE_ORDER } from '../../apollo/user/mutation';
 import { cartVar, clearPurchasedCart } from '../../libs/cart';
 import { OrderDeliveryType } from '../../libs/enums/order.enum';
@@ -23,7 +25,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const OrderProcess: NextPage = () => {
-	const { t } = useTranslation('common');
+	const { t, i18n } = useTranslation('common');
 	const user = useReactiveVar(userVar);
 	const cart = useReactiveVar(cartVar);
 	const router = useRouter();
@@ -33,14 +35,14 @@ const OrderProcess: NextPage = () => {
 	const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
 	const ordering = useRef(false);
 	const subtotal = cart.reduce((total, item) => total + item.product.productPrice * item.itemQuantity, 0);
-	const fee =
-		delivery === OrderDeliveryType.PICKUP
-			? 0
-			: cart.some((item) => ['CHAIR', 'DESK'].includes(item.product.productType))
-			? 15
-			: subtotal < 100
-			? 5
-			: 0;
+	const { data: shippingData, loading: shippingLoading, error: shippingError } = useQuery(GET_SHIPPING_POLICY, {
+		fetchPolicy: 'network-only', context: { handleErrorsLocally: true },
+	});
+	const policy = shippingData?.getShippingPolicy;
+	const fee = delivery === OrderDeliveryType.PICKUP ? 0 : policy?.currency === 'KRW'
+		? subtotal >= policy.freeDeliveryThreshold ? 0
+		: cart.some((item) => ['CHAIR', 'DESK'].includes(item.product.productType)) ? policy.furnitureDeliveryFee : policy.standardDeliveryFee
+		: undefined;
 
 	/** APOLLO REQUESTS **/
 	const [createOrder, { loading }] = useMutation(CREATE_ORDER);
@@ -56,7 +58,7 @@ const OrderProcess: NextPage = () => {
 	/** HANDLERS **/
 	const confirmOrderHandler = async (event: React.FormEvent) => {
 		event.preventDefault();
-		if (ordering.current || createdOrder || !cart.length) return;
+		if (ordering.current || createdOrder || !cart.length || fee === undefined || cart.some((item) => item.product.currency !== 'KRW')) return;
 		if (!user._id) {
 			await router.push({ pathname: '/account/join', query: { referrer: '/orders/process' } });
 			return;
@@ -114,6 +116,8 @@ const OrderProcess: NextPage = () => {
 		);
 
 	if (createdOrder?.memberId === user._id) return <KakaoPayCheckout order={createdOrder} />;
+	if (cart.some((item) => item.product.currency !== 'KRW'))
+		return <div id="order-process-page"><Alert severity="warning">{t('Legacy products require approved KRW repricing before checkout.')}</Alert></div>;
 
 	if (!cart.length)
 		return (
@@ -136,9 +140,9 @@ const OrderProcess: NextPage = () => {
 								<img src={imageUrl(product.productImages[0])} alt={product.productName} />
 								<Stack className={'checkout-product-info'}>
 									<Link href={{ pathname: '/product/detail', query: { id: product._id } }}>{product.productName}</Link>
-									<Typography>{t("Quantity:")}{' '}{itemQuantity} · ${product.productPrice.toFixed(2)}{' '}{t("each")}{' '}</Typography>
+									<Typography>{t("Quantity:")}{' '}{itemQuantity} · {formatKrw(product.productPrice, i18n.language)}{' '}{t("each")}{' '}</Typography>
 								</Stack>
-								<strong className={'checkout-line-total'}>${(product.productPrice * itemQuantity).toFixed(2)}</strong>
+								<strong className={'checkout-line-total'}>{formatKrw((product.productPrice * itemQuantity), i18n.language)}</strong>
 							</div>
 						))}
 					</section>
@@ -189,19 +193,21 @@ const OrderProcess: NextPage = () => {
 					aria-labelledby="checkout-summary-title"
 				>
 					<Typography variant="h6" id="checkout-summary-title">{t("Order summary")}{' '}</Typography>
+					{policy && <Typography className={'checkout-note'}>{t('Free delivery from {{amount}}', { amount: formatKrw(policy.freeDeliveryThreshold, i18n.language) })}</Typography>}
 					<div className={'checkout-total-row'}>
 						<span>{t("Subtotal")}</span>
-						<strong>${subtotal.toFixed(2)}</strong>
+						<strong>{formatKrw(subtotal, i18n.language)}</strong>
 					</div>
 					<div className={'checkout-total-row'}>
 						<span>{delivery === OrderDeliveryType.PICKUP ? t("Pickup") : t("Delivery fee")}</span>
-						<strong>{fee ? `$${fee.toFixed(2)}` : t("FREE")}</strong>
+						<strong>{fee === undefined ? t("Shipping fee unavailable") : formatKrw(fee, i18n.language)}</strong>
 					</div>
 					<div className={'checkout-total-row checkout-total'}>
 						<span>{t("Estimated total")}</span>
-						<strong>${(subtotal + fee).toFixed(2)}</strong>
+						<strong>{fee === undefined ? '—' : formatKrw(subtotal + fee, i18n.language)}</strong>
 					</div>
 					<Typography className={'checkout-note'}>{t("Final prices are confirmed when your order is created. It will appear in My Orders under Awaiting confirmation.")}{' '}</Typography>
+					{(shippingLoading || shippingError) && <Alert severity="info">{t(shippingLoading ? 'Loading shipping fees...' : 'Shipping fee unavailable')}</Alert>}
 					{translateMessage(message) && <Alert severity="error">{translateMessage(message)}</Alert>}
 					{user.memberStatus !== 'ACTIVE' && (
 						<Alert severity="info">{t("An active account is required to place an order.")}</Alert>
@@ -210,7 +216,7 @@ const OrderProcess: NextPage = () => {
 						variant="contained"
 						type="submit"
 						disabled={
-							loading || user.memberStatus !== 'ACTIVE' || (delivery === OrderDeliveryType.DELIVERY && !address.trim())
+							loading || fee === undefined || cart.some((item) => item.product.currency !== 'KRW') || user.memberStatus !== 'ACTIVE' || (delivery === OrderDeliveryType.DELIVERY && !address.trim())
 						}
 					>
 						{loading ? t("Preparing order...") : t("Confirm order")}

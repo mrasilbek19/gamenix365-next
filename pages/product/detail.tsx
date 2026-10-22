@@ -1,4 +1,4 @@
-import { intlLocale } from '../../libs/i18n';
+import { formatProductPrice } from '../../libs/money';
 import { translateMessage } from '../../libs/i18n';
 import { formatDate, formatRelativeDate } from '../../libs/date';
 import React, { ChangeEvent, useEffect, useRef, useState } from 'react';
@@ -222,11 +222,7 @@ const ProductDetail: NextPage = () => {
 									</Stack>
 								</Stack>
 								<Typography>
-									$
-									{(product?.productPrice ?? 0).toLocaleString(intlLocale(i18n.language), {
-										minimumFractionDigits: 2,
-										maximumFractionDigits: 2,
-									})}
+									{formatProductPrice(product, i18n.language, t('KRW repricing required'))}
 								</Typography>
 							</Stack>
 						</Stack>
@@ -319,11 +315,7 @@ const ProductDetail: NextPage = () => {
 											<Box component={'div'} className={'info'}>
 												<Typography className={'title'}>{t("Price")}</Typography>
 												<Typography className={'data'}>
-													$
-													{(product?.productPrice ?? 0).toLocaleString(intlLocale(i18n.language), {
-														minimumFractionDigits: 2,
-														maximumFractionDigits: 2,
-													})}
+													{formatProductPrice(product, i18n.language, t('KRW repricing required'))}
 												</Typography>
 											</Box>
 										</Stack>

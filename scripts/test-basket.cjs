@@ -65,7 +65,7 @@ const product = {
 	productName: 'Gaming keyboard',
 	productType: 'KEYBOARD',
 	productStatus: 'PROCESS',
-	productPrice: 25,
+	productPrice: 20000, currency: 'KRW',
 	productLeftCount: 8,
 	productImages: ['uploads/product/keyboard.png'],
 };
@@ -227,7 +227,7 @@ Module._load = function (request, parent, ...args) {
 		if (request === 'next/router')
 			return { useRouter: () => ({ asPath: '/product', push: async (target) => routes.push(target) }) };
 		if (request === 'next-i18next')
-			return { appWithTranslation: (Component) => Component, useTranslation: () => ({ t: (key) => key }) };
+			return { appWithTranslation: (Component) => Component, useTranslation: () => ({ t: (key, values = {}) => key.replace(/{{(\w+)}}/g, (_, name) => values[name] ?? ''), i18n: { language: 'en' } }) };
 		if (request === 'next-i18next/serverSideTranslations') return { serverSideTranslations: async () => ({}) };
 		if (request.includes('layout/LayoutBasic')) return { __esModule: true, default: (Component) => Component };
 		if (request.includes('useBasket'))
@@ -241,6 +241,7 @@ Module._load = function (request, parent, ...args) {
 					onDeleteAll: cart.clearCart,
 				}),
 			};
+		if (request.includes('payment/KakaoPayCheckout')) return { __esModule: true, default: 'KakaoPayCheckout' };
 		if (request.includes('uploads')) return { imageUrl: (image) => image };
 		if (request.includes('sweetAlert')) return { sweetConfirmAlert: async () => true };
 		if (request.includes('components/Session')) return { __esModule: true, default: () => null };
@@ -253,6 +254,7 @@ Module._load = function (request, parent, ...args) {
 				useQuery: () => ({
 					data: {
 						getMyOrders: [],
+						getShippingPolicy: { currency: 'KRW', freeDeliveryThreshold: 50000, standardDeliveryFee: 50, furnitureDeliveryFee: 70 },
 					},
 					loading: false,
 					refetch: async () => {
@@ -269,7 +271,7 @@ Module._load = function (request, parent, ...args) {
 							});
 						if (fail) throw Error('Insufficient product stock');
 						options.update?.({ evict: (value) => evictions.push(value), gc: () => collections++ });
-						return { data: { createOrder: { _id: '507f1f77bcf86cd799439018', orderTotal: 55 } } };
+						return { data: { createOrder: { _id: '507f1f77bcf86cd799439018', memberId: 'buyer', currency: 'KRW', orderTotal: 40050, orderDelivery: 50 } } };
 					},
 					{ loading: false },
 				],
@@ -375,7 +377,7 @@ function select(tree, label, value) {
 	data.set('accessToken', token('buyer'));
 	cart.cartVar([]);
 	render(App);
-	let cleanup = effects[0]();
+	let cleanup = effects.find((effect) => effect.toString().includes('restoreCart'))();
 	assert.equal(cart.cartVar()[0].itemQuantity, 2);
 	assert.equal(listeners.size, 1);
 	const beforeRead = writes;
@@ -394,7 +396,7 @@ function select(tree, label, value) {
 	assert.equal(listeners.size, 0);
 	for (const storageKey of ['accessToken', 'login', 'logout', null]) {
 		render(App);
-		cleanup = effects[0]();
+		cleanup = effects.find((effect) => effect.toString().includes('restoreCart'))();
 		const beforeReload = reloads;
 		for (const listener of [...listeners]) listener({ key: storageKey });
 		assert.equal(reloads, beforeReload + 1);
@@ -408,7 +410,7 @@ function select(tree, label, value) {
 	reset();
 	let tree = render();
 	assert(text(tree).includes('Subtotal'));
-	assert(text(tree).includes('$50.00'));
+	assert(text(tree).includes('₩40,000'));
 	assert(!/Fulfillment|Delivery|Estimated total|Payment/.test(text(tree)));
 	assert(!nodes(tree).some((node) => node.props?.label === 'Delivery address'));
 	const beforeNavigation = data.get(key);
@@ -424,11 +426,11 @@ function select(tree, label, value) {
 	assert.equal(data.get(key), beforeNavigation);
 	assert(!nodes(render(Orders)).some((node) => node.type === 'form' || node.props?.component === 'form'));
 	assert.equal(data.get(key), beforeNavigation);
-	assert(text(render()).includes('$50.00'));
+	assert(text(render()).includes('₩40,000'));
 
 	for (const [label, quantity] of [
-		['Increase Gaming keyboard quantity', 3],
-		['Decrease Gaming keyboard quantity', 2],
+		['Increase quantity for Gaming keyboard', 3],
+		['Decrease quantity for Gaming keyboard', 2],
 	]) {
 		nodes(render())
 			.find((node) => node.props?.['aria-label'] === label)
@@ -471,26 +473,27 @@ function select(tree, label, value) {
 	);
 
 	reset();
-	assert(text(render(OrderProcess)).includes('$55.00'));
+	assert(text(render(OrderProcess)).includes('₩40,050'));
 	assert(text(render(OrderProcess)).includes('Pay later'));
 	assert(text(render(OrderProcess)).includes('Online payment is not integrated'));
 	assert(!nodes(render(OrderProcess)).some((node) => node.props?.type === 'password'));
 	cart.saveCart([{ product: { ...product, productType: 'CHAIR' }, itemQuantity: 2 }]);
-	assert(text(render(OrderProcess)).includes('$65.00'));
+	assert(text(render(OrderProcess)).includes('₩40,070'));
 	cart.saveCart([{ product, itemQuantity: 4 }]);
-	assert(text(render(OrderProcess)).includes('FREE'));
-	assert(text(render(OrderProcess)).includes('$100.00'));
+	assert(text(render(OrderProcess)).includes('₩0'));
+	assert(text(render(OrderProcess)).includes('₩80,000'));
 	reset();
 	select(render(OrderProcess), 'Fulfillment', 'PICKUP');
 	assert(!nodes(render(OrderProcess)).some((node) => node.props?.label === 'Delivery address'));
-	assert(text(render(OrderProcess)).includes('$50.00'));
+	assert(text(render(OrderProcess)).includes('₩40,000'));
 	await order(render(OrderProcess), OrderProcess)();
 	assert.deepEqual(requests[0].input, {
 		orderDeliveryType: 'PICKUP',
 		orderItems: [{ productId: product._id, itemQuantity: 2 }],
 	});
 	assert.equal(saved(), null);
-	assert.deepEqual(routes, ['/orders']);
+	assert.deepEqual(routes, []);
+	assert.equal(render(OrderProcess).type, 'KakaoPayCheckout');
 
 	reset();
 	select(render(OrderProcess), 'Delivery address', '   Seoul delivery address   ');
@@ -502,7 +505,8 @@ function select(tree, label, value) {
 	});
 	assert.deepEqual(cart.cartVar(), []);
 	assert.equal(saved(), null);
-	assert.deepEqual(routes, ['/orders']);
+	assert.deepEqual(routes, []);
+	assert.equal(render(OrderProcess).type, 'KakaoPayCheckout');
 	assert.deepEqual(evictions, [{ id: 'ROOT_QUERY', fieldName: 'getMyOrders' }]);
 	assert.equal(collections, 1);
 	reset();

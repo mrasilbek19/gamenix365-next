@@ -46,6 +46,7 @@ export const UPDATE_PRODUCT_BY_ADMIN = gql`
 			productStatus
 			productName
 			productPrice
+			currency
 			productLeftCount
 			productViews
 			productLikes
@@ -70,6 +71,7 @@ export const REMOVE_PRODUCT_BY_ADMIN = gql`
 			productStatus
 			productName
 			productPrice
+			currency
 			productLeftCount
 			productViews
 			productLikes

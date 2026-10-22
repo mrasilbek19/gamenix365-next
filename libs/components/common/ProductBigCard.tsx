@@ -1,4 +1,4 @@
-import { intlLocale } from '../../i18n';
+import { formatProductPrice } from '../../money';
 import { useTranslation } from 'next-i18next';
 import React from 'react';
 import { Stack, Box, Divider, Typography } from '@mui/material';
@@ -43,7 +43,7 @@ const ProductBigCard = (props: ProductBigCardProps) => {
 					</div>
 				)}
 
-				<div className={'price'}>${(product?.productPrice ?? 0).toLocaleString(intlLocale(i18n.language), { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+				<div className={'price'}>{formatProductPrice(product, i18n.language, t('KRW repricing required'))}</div>
 			</Box>
 			<Box component={'div'} className={'info'}>
 				<strong className={'title'}>{product?.productName}</strong>

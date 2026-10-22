@@ -51,7 +51,8 @@ export const restoreCart = (memberId = userVar()._id, keepGuest = false) => {
 					!Object.values(ProductType).includes(product.productType) ||
 					product.productStatus !== 'PROCESS' ||
 					!!product.deletedAt ||
-					!Number.isFinite(product.productPrice) ||
+					product.currency !== 'KRW' ||
+					!Number.isSafeInteger(product.productPrice) ||
 					product.productPrice < 0 ||
 					!Array.isArray(product.productImages) ||
 					product.productImages.some((image) => typeof image !== 'string') ||
@@ -83,6 +84,11 @@ export const restoreCart = (memberId = userVar()._id, keepGuest = false) => {
 
 export const addToCart = (product: Product, quantity = 1) => {
 	const cart = cartVar();
+
+	if (product.currency !== 'KRW' || !Number.isSafeInteger(product.productPrice) || product.productPrice < 0 ||
+		cart.some((item) => item.product.currency !== 'KRW')) {
+		throw new Error('Legacy products require approved KRW repricing before checkout.');
+	}
 
 	if (product.productStatus !== 'PROCESS' || product.deletedAt) {
 		throw new Error('Product is unavailable');
