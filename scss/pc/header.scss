@@ -111,7 +111,7 @@
 			.hero-image {
 				position: absolute;
 				inset: 0 0 0 auto;
-				width: 58%;
+				width: 50%;
 				height: 100%;
 				object-fit: cover;
 				filter: grayscale(1);
@@ -131,6 +131,10 @@
 				padding: 70px 0;
 				align-items: flex-start;
 				color: var(--color-text, #202124);
+				> * {
+					max-width: calc(50% - 32px);
+					min-width: 0;
+				}
 				.hero-label {
 					font-size: 11px;
 					font-weight: 600;
@@ -138,17 +142,19 @@
 				}
 				h1 {
 					margin: 24px 0;
-					font-size: clamp(44px, 5.5vw, 82px);
+					font-size: clamp(32px, 4.2vw, 64px);
 					font-weight: 800;
-					line-height: 1;
-					letter-spacing: -3px;
+					line-height: 1.08;
+					letter-spacing: -0.035em;
+					overflow-wrap: anywhere;
+					text-wrap: balance;
 					text-transform: uppercase;
 					span {
 						color: var(--color-text, #202124);
 					}
 				}
 				p {
-					max-width: 370px;
+					max-width: min(370px, calc(50% - 32px));
 					margin: 0;
 					font-size: 15px;
 					line-height: 1.7;
@@ -166,6 +172,8 @@
 					font-size: 12px;
 					font-weight: 600;
 					text-transform: uppercase;
+					white-space: normal;
+					svg { flex-shrink: 0; }
 					&:hover {
 						background: var(--color-paper, #fff);
 						color: var(--color-text, #111);
@@ -296,14 +304,15 @@
 		.header-main {
 			.hero-banner {
 				min-height: 590px;
+				padding-bottom: 240px;
 				justify-content: flex-start;
 				.hero-content {
 					width: calc(100% - 40px);
 					padding: 40px 0;
+					> * { max-width: 100%; }
 				}
 				.hero-content h1 {
-					font-size: clamp(36px, 9vw, 60px);
-					letter-spacing: -1.6px;
+					font-size: clamp(32px, 7.5vw, 48px);
 				}
 				.hero-content p {
 					max-width: 320px;
