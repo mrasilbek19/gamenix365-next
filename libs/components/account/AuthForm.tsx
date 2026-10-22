@@ -18,33 +18,42 @@ export default function AuthForm({ onComplete }: { onComplete: () => void | Prom
 	const [message, setMessage] = useState('');
 	const [showPassword, setShowPassword] = useState(false);
 	const [recoveryOpen, setRecoveryOpen] = useState(false);
+	const [touched, setTouched] = useState<Partial<Record<keyof typeof input, boolean>>>({});
+	const validation = {
+		nick: !input.nick.trim() ? 'Required field' : !loginView && (input.nick.trim().length < 3 || input.nick.trim().length > 12) ? 'Username must contain 3–12 characters.' : '',
+		password: !input.password.trim() ? 'Required field' : !loginView && (input.password.length < 5 || input.password.length > 12) ? 'Password must contain 5–12 characters.' : '',
+		phone: !loginView && !input.phone.trim() ? 'Required field' : '',
+		shopName: !loginView && input.type === 'SHOP' && (!input.shopName.trim() || input.shopName.trim().length > 100) ? 'Shop Name must contain 1–100 characters.' : '',
+		email: !loginView && input.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim()) ? 'Enter a valid email address.' : '',
+	};
+	const validationMessage = Object.values(validation).find(Boolean);
+	const markTouched = (name: keyof typeof input) => setTouched((prev) => ({ ...prev, [name]: true }));
 
 	const handleInput = (name: keyof typeof input, value: string) => {
 		setInput((prev) => ({ ...prev, [name]: value }));
+		setMessage('');
 	};
 
 	const changeView = (login: boolean) => {
 		setLoginView(login);
 		setMessage('');
 		setShowPassword(false);
+		setTouched({});
 	};
 
 	const submit = async (event: React.FormEvent) => {
 		event.preventDefault();
 		if (busy) return;
+		if (validationMessage) {
+			setTouched({ nick: true, password: true, phone: true, shopName: true, email: true });
+			setMessage(validationMessage);
+			return;
+		}
 		setBusy(true);
 		setMessage('');
 		try {
 			if (loginView) await logIn(input.nick, input.password);
 			else {
-				if (input.nick.trim().length < 3 || input.nick.trim().length > 12)
-					throw new Error('Username must contain 3–12 characters.');
-				if (input.password.length < 5 || input.password.length > 12 || !input.password.trim())
-					throw new Error('Password must contain 5–12 characters.');
-				if (input.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim()))
-					throw new Error('Enter a valid email address.');
-				if (input.type === 'SHOP' && (!input.shopName.trim() || input.shopName.trim().length > 100))
-					throw new Error('Shop Name must contain 1–100 characters.');
 				await signUp(input.nick, input.password, input.phone, input.type,
 					input.type === 'SHOP' ? input.shopName : undefined, input.email);
 			}
@@ -95,17 +104,22 @@ export default function AuthForm({ onComplete }: { onComplete: () => void | Prom
 						)}
 						<div className={!loginView ? 'auth-field-grid' : ''}>
 							<TextField fullWidth required autoFocus label={t('Username')} autoComplete="username" value={input.nick} disabled={busy}
-								onChange={(event) => handleInput('nick', event.target.value)} inputProps={!loginView ? { minLength: 3, maxLength: 12 } : {}} />
+								onChange={(event) => handleInput('nick', event.target.value)} onBlur={() => markTouched('nick')}
+								error={Boolean(touched.nick && validation.nick)} helperText={touched.nick && validation.nick ? t(validation.nick) : undefined} inputProps={!loginView ? { minLength: 3, maxLength: 12 } : {}} />
 							{!loginView && <TextField fullWidth required label={t('Phone')} type="tel" autoComplete="tel" value={input.phone} disabled={busy}
-								onChange={(event) => handleInput('phone', event.target.value)} />}
+								onChange={(event) => handleInput('phone', event.target.value)} onBlur={() => markTouched('phone')}
+								error={Boolean(touched.phone && validation.phone)} helperText={touched.phone && validation.phone ? t(validation.phone) : undefined} />}
 						</div>
 						{!loginView && input.type === 'SHOP' && <TextField fullWidth required label={t('Shop Name')} value={input.shopName} disabled={busy}
-							inputProps={{ maxLength: 100 }} onChange={(event) => handleInput('shopName', event.target.value)} />}
+							inputProps={{ maxLength: 100 }} onChange={(event) => handleInput('shopName', event.target.value)} onBlur={() => markTouched('shopName')}
+							error={Boolean(touched.shopName && validation.shopName)} helperText={touched.shopName && validation.shopName ? t(validation.shopName) : undefined} />}
 						{!loginView && <TextField fullWidth type="email" label={t('Email (optional, for password recovery)')} autoComplete="email" value={input.email} disabled={busy}
-							onChange={(event) => handleInput('email', event.target.value)} />}
+							onChange={(event) => handleInput('email', event.target.value)} onBlur={() => markTouched('email')}
+							error={Boolean(touched.email && validation.email)} helperText={touched.email && validation.email ? t(validation.email) : undefined} />}
 						<TextField fullWidth required label={t('Password')} type={showPassword ? 'text' : 'password'} value={input.password} disabled={busy}
 							autoComplete={loginView ? 'current-password' : 'new-password'} onChange={(event) => handleInput('password', event.target.value)}
-							helperText={!loginView ? t('Use 5–12 characters for your password.') : undefined}
+							onBlur={() => markTouched('password')} error={Boolean(touched.password && validation.password)}
+							helperText={touched.password && validation.password ? t(validation.password) : !loginView ? t('Use 5–12 characters for your password.') : undefined}
 							inputProps={!loginView ? { minLength: 5, maxLength: 12 } : {}}
 							InputProps={{ endAdornment: <InputAdornment position="end"><IconButton type="button" edge="end" disabled={busy}
 								aria-label={t(showPassword ? 'Hide password' : 'Show password')} onClick={() => setShowPassword(!showPassword)}>
@@ -114,15 +128,15 @@ export default function AuthForm({ onComplete }: { onComplete: () => void | Prom
 						{loginView && <Button className={'auth-forgot'} type="button" disabled={busy} onClick={() => setRecoveryOpen(true)}>{t('Forgot Password?')}</Button>}
 						{!loginView && input.type === 'SHOP' && <Alert severity="info">{t('Your shop will be reviewed by an administrator before you can sell or organize events.')}</Alert>}
 						<Button className={'auth-submit'} type="submit" variant="contained" fullWidth endIcon={<ArrowForwardRoundedIcon />}
-							disabled={busy || !input.nick.trim() || !input.password || (!loginView && (!input.phone.trim() || (input.type === 'SHOP' && !input.shopName.trim())))}>
+							disabled={busy || Boolean(validationMessage)} aria-busy={busy}>
 							{t(busy ? 'Please wait...' : loginView ? 'Log in' : 'Create account')}
 						</Button>
 					</form>
-					<GoogleLogin disabled={busy} onBusyChange={setBusy} onComplete={onComplete} />
 					<div className={'auth-switch-footer'}>
 						<Typography component="span">{t(loginView ? 'Not registered yet?' : 'Have account?')}</Typography>
 						<Button disabled={busy} onClick={() => changeView(!loginView)}>{t(loginView ? 'Sign up' : 'Log in')}</Button>
 					</div>
+					<GoogleLogin disabled={busy} onBusyChange={setBusy} onComplete={onComplete} />
 				</div>
 			</section>
 		</>
