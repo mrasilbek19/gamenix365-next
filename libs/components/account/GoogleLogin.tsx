@@ -18,7 +18,7 @@ export default function GoogleLogin({ disabled, onBusyChange, onComplete }: {
 	onComplete: () => void | Promise<void>;
 }) {
 	const { t, i18n } = useTranslation('common');
-	const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+	const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
 	const container = useRef<HTMLDivElement>(null);
 	const pending = useRef(false);
 	const callbacks = useRef({ disabled, onBusyChange, onComplete });
@@ -51,12 +51,16 @@ export default function GoogleLogin({ disabled, onBusyChange, onComplete }: {
 				}
 			},
 		});
+		let renderedWidth = 0;
 		const render = () => {
 			if (!container.current) return;
+			const width = Math.min(400, Math.floor(container.current.clientWidth));
+			if (!width || width === renderedWidth) return;
+			renderedWidth = width;
 			container.current.replaceChildren();
 			google.accounts.id.renderButton(container.current, {
 				theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular',
-				width: Math.min(400, container.current.clientWidth), locale: i18n.language === 'kr' ? 'ko' : i18n.language,
+				width, locale: i18n.language === 'kr' ? 'ko' : i18n.language,
 			});
 		};
 		render();
