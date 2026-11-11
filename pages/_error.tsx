@@ -1,5 +1,5 @@
 import NextError, { ErrorProps } from 'next/error';
-import { NextPageContext } from 'next';
+import { NextPage, NextPageContext } from 'next';
 import { Button, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'next-i18next';
 import Link from 'next/link';
@@ -13,6 +13,6 @@ function ErrorPage({ statusCode }: ErrorProps) {
 		<Button component={Link} href="/">{t('Return home')}</Button>
 	</Stack>;
 }
-const LocalizedError = withLayoutBasic(ErrorPage);
+const LocalizedError: NextPage<ErrorProps> = withLayoutBasic(ErrorPage);
 LocalizedError.getInitialProps = (context: NextPageContext) => NextError.getInitialProps(context);
 export default LocalizedError;

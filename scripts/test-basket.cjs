@@ -225,7 +225,7 @@ Module._load = function (request, parent, ...args) {
 		if (request.startsWith('@mui/icons-material/')) return { __esModule: true, default: 'Icon' };
 		if (request === 'next/link') return { __esModule: true, default: 'Link' };
 		if (request === 'next/router')
-			return { useRouter: () => ({ asPath: '/product', push: async (target) => routes.push(target) }) };
+			return { useRouter: () => ({ asPath: '/product', query: {}, isReady: true, push: async (target) => routes.push(target), replace: async () => true }) };
 		if (request === 'next-i18next')
 			return { appWithTranslation: (Component) => Component, useTranslation: () => ({ t: (key, values = {}) => key.replace(/{{(\w+)}}/g, (_, name) => values[name] ?? ''), i18n: { language: 'en' } }) };
 		if (request === 'next-i18next/serverSideTranslations') return { serverSideTranslations: async () => ({}) };
@@ -474,8 +474,8 @@ function select(tree, label, value) {
 
 	reset();
 	assert(text(render(OrderProcess)).includes('₩40,050'));
-	assert(text(render(OrderProcess)).includes('Pay later'));
-	assert(text(render(OrderProcess)).includes('Online payment is not integrated'));
+	assert(text(render(OrderProcess)).includes('KakaoPay test payment'));
+	assert(text(render(OrderProcess)).includes('Continue to KakaoPay after your order is created.'));
 	assert(!nodes(render(OrderProcess)).some((node) => node.props?.type === 'password'));
 	cart.saveCart([{ product: { ...product, productType: 'CHAIR' }, itemQuantity: 2 }]);
 	assert(text(render(OrderProcess)).includes('₩40,070'));

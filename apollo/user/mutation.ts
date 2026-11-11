@@ -1,5 +1,49 @@
 import { gql } from '@apollo/client';
 
+export const PREPARE_KAKAOPAY_CHECKOUT = gql`
+	mutation PrepareKakaoPayCheckout($orderId: String!) {
+		prepareKakaoPayCheckout(orderId: $orderId) {
+			orderId paymentId nextRedirectPcUrl nextRedirectMobileUrl
+		}
+	}
+`;
+
+export const APPROVE_KAKAOPAY_PAYMENT = gql`
+	mutation ApproveKakaoPayPayment($orderId: String!, $state: String!, $pgToken: String!) {
+		approveKakaoPayPayment(orderId: $orderId, state: $state, pgToken: $pgToken) {
+			orderId provider paymentId status verifiedSuccess paidAt paymentMethod cancellationPending preparationRetryable preparationError
+			order {
+				_id memberId shopId orderStatus orderTotal orderSubtotal currency
+				orderDelivery orderDeliveryType orderAddress createdAt
+			}
+		}
+	}
+`;
+
+export const VERIFY_KAKAOPAY_PAYMENT = gql`
+	mutation VerifyKakaoPayPayment($orderId: String!) {
+		verifyKakaoPayPayment(orderId: $orderId) {
+			orderId provider paymentId status verifiedSuccess paidAt paymentMethod cancellationPending preparationRetryable preparationError
+			order {
+				_id memberId shopId orderStatus orderTotal orderSubtotal currency
+				orderDelivery orderDeliveryType orderAddress createdAt
+			}
+		}
+	}
+`;
+
+export const CANCEL_KAKAOPAY_PAYMENT = gql`
+	mutation CancelKakaoPayPayment($orderId: String!) {
+		cancelKakaoPayPayment(orderId: $orderId) {
+			orderId provider paymentId status verifiedSuccess paidAt paymentMethod cancellationPending preparationRetryable preparationError
+			order {
+				_id memberId shopId orderStatus orderTotal orderSubtotal currency
+				orderDelivery orderDeliveryType orderAddress createdAt
+			}
+		}
+	}
+`;
+
 /**************************
  *         MEMBER         *
  *************************/

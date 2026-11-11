@@ -8,7 +8,7 @@ import { useRouter } from 'next/router';
 import { useMutation, useReactiveVar, useQuery } from '@apollo/client';
 import { Alert, Button, MenuItem, Stack, TextField, Typography } from '@mui/material';
 import { userVar } from '../../apollo/store';
-import { GET_SHIPPING_POLICY } from '../../apollo/user/query';
+import { GET_KAKAOPAY_PAYMENT_STATUS, GET_SHIPPING_POLICY } from '../../apollo/user/query';
 import { CREATE_ORDER } from '../../apollo/user/mutation';
 import { cartVar, clearPurchasedCart } from '../../libs/cart';
 import { OrderDeliveryType } from '../../libs/enums/order.enum';
@@ -16,6 +16,7 @@ import { imageUrl } from '../../libs/uploads';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import KakaoPayCheckout from '../../libs/components/payment/KakaoPayCheckout';
 import { Order } from '../../libs/types/order/order';
+import { DirectKakaoPayReturn, cleanPaymentReturnUrl, readDirectKakaoPayReturn } from '../../libs/payment/kakaopay';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 
 export const getStaticProps = async ({ locale }: any) => ({
@@ -29,6 +30,13 @@ const OrderProcess: NextPage = () => {
 	const user = useReactiveVar(userVar);
 	const cart = useReactiveVar(cartVar);
 	const router = useRouter();
+	const hasPaymentReturn = ['paymentId', 'code', 'message', 'kakaoState', 'kakaoReturn', 'pg_token'].some(key => router.query[key] !== undefined);
+	const resumeRequested = router.query.orderId !== undefined || hasPaymentReturn;
+	const resumeOrderId = typeof router.query.orderId === 'string' && /^[a-f\d]{24}$/i.test(router.query.orderId) ? router.query.orderId : '';
+	const capturedReturn = useRef<{ source: string; orderId: string; value: DirectKakaoPayReturn | null } | null>(null);
+	if (router.isReady && hasPaymentReturn && capturedReturn.current?.source !== router.asPath)
+		capturedReturn.current = { source: router.asPath, orderId: resumeOrderId, value: readDirectKakaoPayReturn(router.query, resumeOrderId) };
+	const paymentReturn = capturedReturn.current?.orderId === resumeOrderId ? capturedReturn.current.value : undefined;
 	const [delivery, setDelivery] = useState(OrderDeliveryType.DELIVERY);
 	const [address, setAddress] = useState(user.memberAddress ?? '');
 	const [message, setMessage] = useState('');
@@ -46,8 +54,20 @@ const OrderProcess: NextPage = () => {
 
 	/** APOLLO REQUESTS **/
 	const [createOrder, { loading }] = useMutation(CREATE_ORDER);
+	const { data: savedPayment, loading: savedLoading, error: savedError, refetch: reloadSaved } = useQuery(GET_KAKAOPAY_PAYMENT_STATUS, {
+		variables: { orderId: resumeOrderId }, skip: !router.isReady || !resumeOrderId || !user._id,
+		fetchPolicy: 'no-cache', context: { handleErrorsLocally: true, queryDeduplication: false },
+	});
 
 	/** LIFECYCLES **/
+	useEffect(() => {
+		if (!router.isReady || !hasPaymentReturn) return;
+		const nextState = window.history.state && typeof window.history.state === 'object' ? { ...window.history.state } : window.history.state;
+		if (nextState && typeof nextState === 'object') {
+			for (const key of ['url', 'as']) if (typeof nextState[key] === 'string') nextState[key] = cleanPaymentReturnUrl(nextState[key], window.location.origin);
+		}
+		window.history.replaceState(nextState, '', cleanPaymentReturnUrl(window.location.href, window.location.origin));
+	}, [router.isReady, router.asPath]);
 	useEffect(() => {
 		setAddress(user.memberAddress ?? '');
 	}, [user._id, user.memberAddress]);
@@ -58,7 +78,7 @@ const OrderProcess: NextPage = () => {
 	/** HANDLERS **/
 	const confirmOrderHandler = async (event: React.FormEvent) => {
 		event.preventDefault();
-		if (ordering.current || createdOrder || !cart.length || fee === undefined || cart.some((item) => item.product.currency !== 'KRW')) return;
+		if (ordering.current || createdOrder || resumeRequested || !router.isReady || !cart.length || fee === undefined || cart.some((item) => item.product.currency !== 'KRW')) return;
 		if (!user._id) {
 			await router.push({ pathname: '/account/join', query: { referrer: '/orders/process' } });
 			return;
@@ -98,6 +118,7 @@ const OrderProcess: NextPage = () => {
 				return;
 			}
 			setCreatedOrder(data.createOrder);
+			void router.replace({ pathname: '/orders/process', query: { orderId: data.createOrder._id } }, undefined, { shallow: true }).catch(() => undefined);
 		} catch (err: any) {
 			if (userVar()._id === memberId)
 				setMessage(orderCreated ? 'Your order was created. Open My Orders to view it.' : err.message);
@@ -110,12 +131,24 @@ const OrderProcess: NextPage = () => {
 		return (
 			<div id="order-process-page">
 				<Alert severity="info">
-					<Link href="/account/join?referrer=/orders/process">{t("Log in to continue with your order.")}</Link>
+					<Link href={{ pathname: '/account/join', query: { referrer: resumeOrderId ? `/orders/process?orderId=${encodeURIComponent(resumeOrderId)}` : resumeRequested ? '/orders' : '/orders/process' } }}>{t("Log in to continue with your order.")}</Link>
 				</Alert>
 			</div>
 		);
 
-	if (createdOrder?.memberId === user._id) return <KakaoPayCheckout order={createdOrder} />;
+	if (createdOrder?.memberId === user._id && (!resumeRequested || createdOrder._id === resumeOrderId))
+		return <KakaoPayCheckout key={`${user._id}:${createdOrder._id}`} order={createdOrder} paymentReturn={paymentReturn} />;
+	if (!router.isReady || resumeRequested) {
+		const savedOrder = savedPayment?.getKakaoPayPaymentStatus?.order;
+		if (router.isReady && !savedLoading && savedOrder?.memberId === user._id && savedOrder._id === resumeOrderId)
+			return <KakaoPayCheckout key={`${user._id}:${savedOrder._id}`} order={savedOrder} paymentReturn={paymentReturn} />;
+		return <div id="order-process-page"><Stack spacing={2}>
+			{!router.isReady || savedLoading ? <Typography role="status">{t('Loading your saved order...')}</Typography>
+				: <Alert severity="warning">{t(savedError ? 'Your saved order could not be loaded. Check My Orders before placing another order.' : 'This saved order is unavailable for this account.')}</Alert>}
+			{savedError && <Button onClick={() => { void reloadSaved().catch(() => undefined); }}>{t('Retry')}</Button>}
+			<Link href="/orders">{t('View My Orders')}</Link>
+		</Stack></div>;
+	}
 	if (cart.some((item) => item.product.currency !== 'KRW'))
 		return <div id="order-process-page"><Alert severity="warning">{t('Legacy products require approved KRW repricing before checkout.')}</Alert></div>;
 
@@ -181,8 +214,8 @@ const OrderProcess: NextPage = () => {
 					<section className={'checkout-section'} aria-labelledby="checkout-payment-title">
 						<Typography variant="h6" id="checkout-payment-title">{t("Payment method")}{' '}</Typography>
 						<div className={'checkout-payment'}>
-							<Typography>{t("Pay later")}</Typography>
-							<Typography className={'checkout-note'}>{t("Online payment is not integrated. No payment is collected when you confirm this order.")}{' '}</Typography>
+							<Typography>{t('KakaoPay test payment')}</Typography>
+							<Typography className={'checkout-note'}>{t('Continue to KakaoPay after your order is created.')}{' '}</Typography>
 						</div>
 					</section>
 				</Stack>

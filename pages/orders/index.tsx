@@ -124,6 +124,9 @@ const Orders: NextPage = () => {
 								<div><span>{t("Delivery")}</span><strong>{order.orderDelivery ? formatMoney(order.orderDelivery, order.currency, i18n.language) : t("FREE")}</strong></div>
 								<div className={'order-total'}><span>{t("Total")}</span><strong>{formatMoney(order.orderTotal, order.currency, i18n.language)}</strong></div>
 							</div>
+							{order.currency === 'KRW' && order.orderStatus === OrderStatus.PAUSE && (
+								<Link href={{ pathname: '/orders/process', query: { orderId: order._id } }}>{t('View payment / Pay with KakaoPay')}</Link>
+							)}
 							{order.orderStatus !== OrderStatus.FINISHED && (
 								<div className={'order-actions'}><Button variant="contained" disabled={updating || user.memberStatus !== 'ACTIVE'} onClick={() => updateOrderHandler(order)}>{updating ? t("Updating...") : order.orderStatus === OrderStatus.PAUSE ? t("Confirm order") : t("Mark as received")}</Button></div>
 							)}

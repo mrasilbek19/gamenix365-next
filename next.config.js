@@ -1,6 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	reactStrictMode: true,
+	async headers() {
+		return [
+			{
+				source: '/orders/process',
+				headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+			},
+		];
+	},
 	async redirects() {
 		return [
 			{ source: '/agent', destination: '/shop', permanent: false },

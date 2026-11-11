@@ -10,9 +10,22 @@ export const GET_KAKAOPAY_TEST_AVAILABILITY = gql`
 	query GetKakaoPayTestAvailability {
 		getKakaoPayTestAvailability {
 			enabled
+			provider
 			currency
 			requiredCurrency
 			blockers
+		}
+	}
+`;
+
+export const GET_KAKAOPAY_PAYMENT_STATUS = gql`
+	query GetKakaoPayPaymentStatus($orderId: String!) {
+		getKakaoPayPaymentStatus(orderId: $orderId) {
+			orderId provider paymentId status verifiedSuccess paidAt paymentMethod cancellationPending preparationRetryable preparationError
+			order {
+				_id memberId shopId orderStatus orderTotal orderSubtotal currency
+				orderDelivery orderDeliveryType orderAddress createdAt
+			}
 		}
 	}
 `;
