@@ -1,13 +1,12 @@
 import { translateMessage } from '../../i18n';
 import { useTranslation } from 'next-i18next';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { NextPage } from 'next';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { Alert, Button, Stack, Typography } from '@mui/material';
-import axios from 'axios';
-import { imageUrl } from '../../uploads';
-import { Messages, REACT_APP_API_URL } from '../../config';
-import { getJwtToken, updateStorage, updateUserInfo } from '../../auth';
+import { imageUrl, uploadImages } from '../../uploads';
+import { Messages } from '../../config';
+import { updateStorage, updateUserInfo } from '../../auth';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { MemberUpdate } from '../../types/member/member.update';
@@ -19,12 +18,13 @@ import { sweetErrorHandling, sweetMixinSuccessAlert } from '../../sweetAlert';
 const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 	const { t } = useTranslation('common');
 	const device = useDeviceDetect();
-	const token = getJwtToken();
 	const user = useReactiveVar(userVar);
 	const isShop = user.memberType === MemberType.SHOP;
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
 	const [updateData, setUpdateData] = useState<MemberUpdate>(initialValues);
+	const [uploading, setUploading] = useState(false);
+	const uploadBusyRef = useRef(false);
 
 	/** APOLLO REQUESTS **/
 	const [updateMember, { loading: updating }] = useMutation(UPDATE_MEMBER);
@@ -74,56 +74,28 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 	}, [memberData, user._id, user.shopName]);
 
 	/** HANDLERS **/
-	const uploadImage = async (e: any) => {
+	const uploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+		const input = e.currentTarget;
+		const image = input.files?.[0];
+		if (!image || uploadBusyRef.current || updating) return;
+		uploadBusyRef.current = true;
+		setUploading(true);
 		try {
-			const image = e.target.files?.[0];
-			if (!image) return;
-			if (!['image/jpeg', 'image/jpg', 'image/png'].includes(image.type) || image.size > 15000000)
-				throw new Error('Choose a JPG or PNG image under 15 MB.');
-
-			const formData = new FormData();
-			formData.append(
-				'operations',
-				JSON.stringify({
-					query: `mutation ImageUploader($file: Upload!, $target: String!) {
-						imageUploader(file: $file, target: $target) 
-				  }`,
-					variables: {
-						file: null,
-						target: 'member',
-					},
-				}),
-			);
-			formData.append(
-				'map',
-				JSON.stringify({
-					'0': ['variables.file'],
-				}),
-			);
-			formData.append('0', image);
-
-			const response = await axios.post(`${process.env.REACT_APP_API_GRAPHQL_URL}`, formData, {
-				headers: {
-					'Content-Type': 'multipart/form-data',
-					'apollo-require-preflight': true,
-					Authorization: `Bearer ${token}`,
-				},
-			});
-
-			if (response.data.errors?.length) throw new Error(response.data.errors[0].message);
-			const responseImage = response.data.data?.imageUploader;
-			if (!responseImage) throw new Error('Image upload failed. Please try again.');
-
-			updateData.memberImage = responseImage;
-			setUpdateData({ ...updateData });
-
-			return `${REACT_APP_API_URL}/${responseImage}`;
+			if (!user._id) throw new Error(Messages.error2);
+			const ownerId = user._id;
+			const [memberImage] = await uploadImages([image], 'member');
+			if (userVar()._id === ownerId) setUpdateData((current) => ({ ...current, memberImage }));
 		} catch (err) {
 			void sweetErrorHandling(err);
+		} finally {
+			uploadBusyRef.current = false;
+			setUploading(false);
+			input.value = '';
 		}
 	};
 
 	const updateProductHandler = useCallback(async () => {
+		if (uploadBusyRef.current || uploading || updating) return;
 		try {
 			if (!user._id) throw new Error(Messages.error2);
 
@@ -170,10 +142,11 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 		} catch (err: any) {
 			sweetErrorHandling(err).then();
 		}
-	}, [updateData, user._id, isShop, email, password, memberData, refetch, updateMember, user.shopName]);
+	}, [updateData, user._id, isShop, email, password, memberData, refetch, updateMember, user.shopName, uploading, updating]);
 
 	const doDisabledCheck = () =>
 		loading ||
+		uploading ||
 		updating ||
 		!!error ||
 		user.memberStatus !== 'ACTIVE' ||
@@ -208,10 +181,11 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 								hidden
 								id="hidden-input"
 								onChange={uploadImage}
+								disabled={uploading || updating || user.memberStatus !== 'ACTIVE'}
 								accept="image/jpg, image/jpeg, image/png"
 							/>
 							<label htmlFor="hidden-input" className="labeler">
-								<Typography>{t("Upload Profile Image")}</Typography>
+								<Typography>{t(uploading ? "Uploading..." : "Upload Profile Image")}</Typography>
 							</label>
 							<Typography className="upload-text">{t("A photo must be in JPG, JPEG or PNG format!")}</Typography>
 						</Stack>
