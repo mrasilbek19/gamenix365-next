@@ -20,6 +20,7 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded';
 import { useTranslation } from 'next-i18next';
 import { ProductType } from '../../enums/product.enum';
+import { maximumPriceInput, setProductPriceBound } from '../../productPrices';
 
 interface FilterType {
 	searchFilter: ProductsInquiry;
@@ -130,59 +131,16 @@ const Filter = (props: FilterType) => {
 	};
 
 	const productPriceHandler = useCallback(
-		async (value: number, type: string) => {
-			if (!Number.isInteger(value * 1) || value < 0) return;
-			if (type == 'start' && value * 1 > (searchFilter.search.pricesRange?.end ?? 2000000)) return;
-			if (type == 'end' && value * 1 < (searchFilter.search.pricesRange?.start ?? 0)) return;
-			if (!updateUrl) {
-				setSearchFilter({
-					...searchFilter,
-					search: {
-						...searchFilter.search,
-						pricesRange: { start: 0, end: 2000000, ...searchFilter.search.pricesRange, [type]: value * 1 },
-					},
-				});
-				return;
-			}
-			if (type == 'start') {
-				await router.push(
-					`/product?input=${JSON.stringify({
-						...searchFilter,
-						search: {
-							...searchFilter.search,
-							pricesRange: { end: 2000000, ...searchFilter.search.pricesRange, start: value * 1 },
-						},
-					})}`,
-					`/product?input=${JSON.stringify({
-						...searchFilter,
-						search: {
-							...searchFilter.search,
-							pricesRange: { end: 2000000, ...searchFilter.search.pricesRange, start: value * 1 },
-						},
-					})}`,
-					{ scroll: false },
-				);
-			} else {
-				await router.push(
-					`/product?input=${JSON.stringify({
-						...searchFilter,
-						search: {
-							...searchFilter.search,
-							pricesRange: { start: 0, ...searchFilter.search.pricesRange, end: value * 1 },
-						},
-					})}`,
-					`/product?input=${JSON.stringify({
-						...searchFilter,
-						search: {
-							...searchFilter.search,
-							pricesRange: { start: 0, ...searchFilter.search.pricesRange, end: value * 1 },
-						},
-					})}`,
-					{ scroll: false },
-				);
-			}
+		async (value: string, type: 'start' | 'end') => {
+			const inputObj = setProductPriceBound(searchFilter, type, value);
+			if (inputObj === searchFilter) return;
+			setSearchFilter(inputObj);
+			if (!updateUrl) return;
+			await router.push({ pathname: '/product', query: { ...router.query, input: JSON.stringify(inputObj) } }, undefined, {
+				scroll: false,
+			});
 		},
-		[searchFilter],
+		[searchFilter, setSearchFilter, updateUrl, router],
 	);
 
 	const refreshHandler = async () => {
@@ -230,7 +188,7 @@ const Filter = (props: FilterType) => {
 					<input
 						type="number"
 						placeholder={t("₩ max")}
-						value={searchFilter?.search?.pricesRange?.end ?? 2000000}
+						value={maximumPriceInput(searchFilter)}
 						onChange={(e: any) => {
 							if (e.target.value >= 0) {
 								productPriceHandler(e.target.value, 'end');

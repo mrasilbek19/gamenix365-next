@@ -5,6 +5,7 @@ import { ProductsInquiry } from '../types/product/product';
 import { PRODUCT_GROUPS, ProductCategorySelection, categorySelectionFromTypes, categorySelectionTypes, normalizeCatalogInput } from '../productCategories';
 import { ProductType } from '../enums/product.enum';
 import { Direction } from '../enums/common.enum';
+import { MAX_PRODUCT_FILTER_PRICE, productPriceRange } from '../productPrices';
 
 const CATEGORY_NAMES: Record<string, string> = { pc: 'PC', mobile: 'MOBILE', console: 'CONSOLE', components: 'PC_COMPONENTS', furniture: 'FURNITURE' };
 const FILTER_KEYS = ['input', 'category', 'subcategory', 'q', 'minPrice', 'maxPrice', 'sort', 'direction', 'page', 'limit', 'shop', 'from', 'to'];
@@ -49,16 +50,18 @@ export function readProductUrl(query: ParsedUrlQuery, initial: ProductsInquiry) 
     const numberValue = (key: string, fallback: number) => {
         const raw = valueOf(query[key]);
         const number = Number(raw);
-        return raw && Number.isFinite(number) && number >= 0 ? number : fallback;
+        return raw && Number.isInteger(number) && number >= 0 && number <= MAX_PRODUCT_FILTER_PRICE ? number : fallback;
     };
     const pricesRange = { start: numberValue('minPrice', initial.search.pricesRange?.start ?? 0),
-        end: numberValue('maxPrice', initial.search.pricesRange?.end ?? 2000000) };
+        end: numberValue('maxPrice', initial.search.pricesRange?.end ?? MAX_PRODUCT_FILTER_PRICE) };
+    const selectedPrices = pricesRange.start <= pricesRange.end
+        ? productPriceRange(pricesRange.start, pricesRange.end) : initial.search.pricesRange;
     const shop = valueOf(query.shop);
     const from = valueOf(query.from);
     const to = valueOf(query.to);
     return { selection, input: { page: positiveNumber(valueOf(query.page), 1), limit: positiveNumber(valueOf(query.limit), initial.limit),
         sort, direction, search: { typeList: categorySelectionTypes(selection), text: valueOf(query.q) ?? '',
-            pricesRange: pricesRange.start <= pricesRange.end ? pricesRange : initial.search.pricesRange,
+            ...(selectedPrices ? { pricesRange: selectedPrices } : {}),
             ...(shop ? { memberId: shop } : {}), ...(from && to ? { periodsRange: { start: from, end: to } } : {}) } } as ProductsInquiry };
 }
 
@@ -75,7 +78,7 @@ export function productUrlQuery(query: ParsedUrlQuery, input: ProductsInquiry, s
     if (input.sort !== 'productPrice' && input.direction === Direction.ASC) result.direction = Direction.ASC;
     if (input.search.pricesRange) {
         if (input.search.pricesRange.start !== (initial.search.pricesRange?.start ?? 0)) result.minPrice = String(input.search.pricesRange.start);
-        if (input.search.pricesRange.end !== (initial.search.pricesRange?.end ?? 2000000)) result.maxPrice = String(input.search.pricesRange.end);
+        if (input.search.pricesRange.end !== (initial.search.pricesRange?.end ?? MAX_PRODUCT_FILTER_PRICE)) result.maxPrice = String(input.search.pricesRange.end);
     }
     if (input.search.memberId) result.shop = input.search.memberId;
     if (input.search.periodsRange) {

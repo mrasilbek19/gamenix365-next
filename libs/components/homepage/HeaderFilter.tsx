@@ -7,6 +7,7 @@ import { PRODUCT_GROUPS, PRODUCT_TYPE_LABELS, getProductGroup, selectProductType
 import { ProductsInquiry } from '../../types/product/product';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
+import { maximumPriceInput, setProductPriceBound } from '../../productPrices';
 
 const style = {
 	position: 'absolute' as const,
@@ -86,9 +87,9 @@ const HeaderFilter = (props: HeaderFilterProps) => {
 									<span>{t("Price range")}</span>
 									<div className={'inside'}>
 										<input type="number" min={0} step={1} aria-label={t("Minimum price")} value={searchFilter.search.pricesRange?.start ?? 0}
-											onChange={e => setSearchFilter({ ...searchFilter, search: { ...searchFilter.search, pricesRange: { start: Number(e.target.value), end: searchFilter.search.pricesRange?.end ?? 2000000 } } })} />
-										<input type="number" min={searchFilter.search.pricesRange?.start ?? 0} step={1} aria-label={t("Maximum price")} value={searchFilter.search.pricesRange?.end ?? 2000000}
-											onChange={e => setSearchFilter({ ...searchFilter, search: { ...searchFilter.search, pricesRange: { start: searchFilter.search.pricesRange?.start ?? 0, end: Number(e.target.value) } } })} />
+											onChange={e => setSearchFilter(setProductPriceBound(searchFilter, 'start', e.target.value))} />
+										<input type="number" min={searchFilter.search.pricesRange?.start ?? 0} step={1} placeholder={t("₩ max")} aria-label={t("Maximum price")} value={maximumPriceInput(searchFilter)}
+											onChange={e => setSearchFilter(setProductPriceBound(searchFilter, 'end', e.target.value))} />
 									</div>
 								</div>
 							</div>
