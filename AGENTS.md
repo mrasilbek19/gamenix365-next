@@ -11,12 +11,22 @@ This client project is being migrated from nestar-next to gamenix365-next
 - Do not rewrite the whole app
 - Improve UI incrementally
 
+## Nestar style
+
+- Work directly on `modification`. Create another branch only with the user's permission.
+- Follow Nestar's naming and match adjacent code. Keep imports, properties, declarations and methods in their existing order.
+- Use single quotes in JavaScript and TypeScript, semicolons, trailing commas where supported and a 120-column formatting target.
+- Keep comments for domain rules, security and tooling. Avoid comments that restate code and unnecessary abstractions.
+- Keep formatting changes separate from behavior changes. Preserve rendered JSX text, literal values, GraphQL selections and stylesheet order. Format only the files relevant to a feature.
+- Use tabs displayed at two columns for frontend source, GraphQL documents and SCSS. JSX uses double quotes on literal attributes and normal JavaScript quotes in expressions. Keep SCSS selectors nested in their existing order.
+- Use the repo's Yarn Prettier command or its workspace formatter on save. Keep locale JSON in two-space indentation and avoid editing translation strings during formatting.
+
 ## Backend Context
 
 Before making any changes, read:
 
 - docs/ai/BACKEND_MIGRATION.md
-- docs/ai/DECIONS.md
+- docs/ai/DECISIONS.md
 - docs/ai/FRONTEND_MIGRATION.md
   and etc inside of gamenix/docs/ai
 
