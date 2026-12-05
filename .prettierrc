@@ -1,10 +1,16 @@
 {
-  "extends": "eslint:recommended",
-  "tabWidth": 2,
-  "useTabs": true,
-  "singleQuote": true,
-  "trailingComma": "all",
-  "semi": true,
-  "printWidth": 120,
-  "endOfLine": "auto"
+  'tabWidth': 2,
+  'useTabs': true,
+  'singleQuote': true,
+  'trailingComma': 'all',
+  'semi': true,
+  'printWidth': 120,
+  'endOfLine': 'auto',
+  'embeddedLanguageFormatting': 'off',
+  'overrides':
+    [
+      { 'files': ['apollo/**/*.ts'], 'options': { 'embeddedLanguageFormatting': 'auto' } },
+      { 'files': ['**/*.json'], 'excludeFiles': ['package.json'], 'options': { 'useTabs': false, 'tabWidth': 2 } },
+      { 'files': 'scss/reset.scss', 'options': { 'singleQuote': false } },
+    ],
 }

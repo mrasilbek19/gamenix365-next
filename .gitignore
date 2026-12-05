@@ -35,7 +35,9 @@ yarn-error.log*
 next-env.d.ts
 
 # nestar specifiv
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 /build
 /.idea
 # yarn.lock
