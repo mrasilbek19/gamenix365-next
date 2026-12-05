@@ -94,7 +94,10 @@ export function Notifications({ preview = false, onSelect }: { preview?: boolean
 				: user.memberType === 'SHOP'
 				? '/events/manage'
 				: '/events/registrations';
-		if (item.orderId && user.memberType === 'USER') return '/orders';
+		if (item.orderId) {
+			if (user.memberType === 'ADMIN') return '/_admin/orders/' + item.orderId;
+			return '/orders/' + item.orderId + (user.memberType === 'SHOP' ? '?manage=1' : '');
+		}
 		if (item.notificationGroup === NotificationGroup.SHOP || item.notificationGroup === NotificationGroup.ACCOUNT)
 			return '/mypage';
 		return '';
@@ -176,7 +179,9 @@ export function Notifications({ preview = false, onSelect }: { preview?: boolean
 						className={`notification-item ${item.notificationStatus === NotificationStatus.WAIT ? 'unread' : ''}`}
 					>
 						<Stack direction="row" gap={1} alignItems="center">
-							<Typography fontWeight={600}>{item.notificationTitle}</Typography>
+							<Typography fontWeight={600}>
+								{item.orderId ? t(item.notificationTitle) : item.notificationTitle}
+							</Typography>
 							{item.notificationStatus === NotificationStatus.WAIT && (
 								<Chip label={t('New')} size="small" color="primary" />
 							)}

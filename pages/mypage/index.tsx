@@ -15,6 +15,7 @@ import MyProfile from '../../libs/components/mypage/MyProfile';
 import MyArticles from '../../libs/components/mypage/MyArticles';
 import { useMutation, useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
+import ManagedOrders from '../../libs/components/order/ManagedOrders';
 import MyMenu from '../../libs/components/mypage/MyMenu';
 import WriteArticle from '../../libs/components/mypage/WriteArticle';
 import MemberFollowers from '../../libs/components/member/MemberFollowers';
@@ -145,6 +146,9 @@ const MyPage: NextPage = () => {
 								)}
 								{category === 'addProduct' && user.memberStatus === 'ACTIVE' && <AddProduct />}
 								{category === 'myProducts' && user.memberStatus === 'ACTIVE' && <MyProducts />}
+								{category === 'shopOrders' && user.memberType === 'SHOP' && user.memberStatus === 'ACTIVE' && (
+									<ManagedOrders />
+								)}
 								{category === 'myFavorites' && <MyFavorites />}
 								{category === 'recentlyVisited' && <RecentlyVisited />}
 								{category === 'myArticles' && <MyArticles />}

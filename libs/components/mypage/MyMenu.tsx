@@ -99,6 +99,18 @@ const MyMenu = () => {
 									<Typography>{t('My Products')}</Typography>
 								</Link>
 							</ListItem>
+							{user.memberStatus === 'ACTIVE' && (
+								<ListItem className={pathname === 'shopOrders' ? 'focus' : ''}>
+									<Link
+										href={{ pathname: '/mypage', query: { category: 'shopOrders' } }}
+										scroll={false}
+										aria-current={pathname === 'shopOrders' ? 'page' : undefined}
+									>
+										<Inventory2OutlinedIcon />
+										<Typography>{t('Shop Orders')}</Typography>
+									</Link>
+								</ListItem>
+							)}
 							<ListItem className={pathname === 'createEvent' ? 'focus' : ''}>
 								<Link
 									href={{
@@ -328,6 +340,18 @@ const MyMenu = () => {
 										</div>
 									</Link>
 								</ListItem>
+								{user.memberStatus === 'ACTIVE' && (
+									<ListItem className={pathname === 'shopOrders' ? 'focus' : ''}>
+										<Link
+											href={{ pathname: '/mypage', query: { category: 'shopOrders' } }}
+											scroll={false}
+											aria-current={pathname === 'shopOrders' ? 'page' : undefined}
+										>
+											<Inventory2OutlinedIcon />
+											<Typography>{t('Shop Orders')}</Typography>
+										</Link>
+									</ListItem>
+								)}
 							</>
 						)}
 						<ListItem className={pathname === 'myFavorites' ? 'focus' : ''}>

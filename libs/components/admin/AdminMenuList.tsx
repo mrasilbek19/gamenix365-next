@@ -35,6 +35,9 @@ const AdminMenuList = (props: any) => {
 			case 'products':
 				setClickMenu(['Products']);
 				break;
+			case 'orders':
+				setClickMenu(['Orders']);
+				break;
 			case 'events':
 				setClickMenu(['Events']);
 				break;
@@ -94,6 +97,11 @@ const AdminMenuList = (props: any) => {
 			on_click: () => subMenuChangeHandler('Products'),
 		},
 		{
+			title: 'Orders',
+			icon: <UserCircleGear size={20} color="#bdbdbd" weight="fill" />,
+			on_click: () => subMenuChangeHandler('Orders'),
+		},
+		{
 			title: 'Events',
 			icon: <CalendarBlank size={20} color="#bdbdbd" weight="fill" />,
 			on_click: () => subMenuChangeHandler('Events'),
@@ -113,6 +121,7 @@ const AdminMenuList = (props: any) => {
 	const sub_menu_set: any = {
 		Users: [{ title: 'List', url: '/_admin/users' }],
 		Products: [{ title: 'List', url: '/_admin/products' }],
+		Orders: [{ title: 'List', url: '/_admin/orders' }],
 		Events: [{ title: 'List', url: '/_admin/events' }],
 		Community: [{ title: 'List', url: '/_admin/community' }],
 		Cs: [
