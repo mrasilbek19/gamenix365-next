@@ -41,7 +41,7 @@ const Orders: NextPage = () => {
 
 	/** APOLLO REQUESTS **/
 	const [updateOrder, { loading: updating }] = useMutation(UPDATE_ORDER);
-	const { data, loading, error, refetch } = useQuery(GET_MY_ORDERS, {
+	const { data, loading, error } = useQuery(GET_MY_ORDERS, {
 		variables: { input: { page, limit: 10, orderStatus: status } },
 		skip: !user._id,
 		fetchPolicy: 'network-only',
@@ -55,19 +55,43 @@ const Orders: NextPage = () => {
 		setMessage('');
 	};
 
+	const waitingForPayment = (order: Order) =>
+		order.orderStatus === OrderStatus.PAUSE && order.currency === 'KRW' &&
+		order.orderTotal !== 0 && order.canConfirmOrder !== true;
+
 	const updateOrderHandler = async (order: Order) => {
+		if (waitingForPayment(order)) return;
+		const memberId = user._id;
+		const nextStatus = order.orderStatus === OrderStatus.PAUSE ? OrderStatus.PROCESS : OrderStatus.FINISHED;
 		try {
-			const nextStatus = order.orderStatus === OrderStatus.PAUSE ? OrderStatus.PROCESS : OrderStatus.FINISHED;
 			if (!(await sweetConfirmAlert(nextStatus === OrderStatus.PROCESS ? 'Confirm this order?' : 'Mark this order as received?'))) return;
+			if (userVar()._id !== memberId) return;
 			setMessage('');
 			await updateOrder({ variables: { input: { _id: order._id, orderStatus: nextStatus } } });
-			await refetch({ input: { page: 1, limit: 10, orderStatus: nextStatus } });
-			setStatus(nextStatus);
-			setPage(1);
-			const profile = await client.query({ query: GET_MEMBER, variables: { input: user._id }, fetchPolicy: 'network-only' });
-			userVar({ ...userVar(), ...profile.data.getMember });
 		} catch (err: any) {
-			setMessage(err.message);
+			if (userVar()._id === memberId) setMessage(err.message);
+			return;
+		}
+
+		if (userVar()._id !== memberId) return;
+		setStatus(nextStatus);
+		setPage(1);
+		if (nextStatus !== OrderStatus.PROCESS) return;
+
+		try {
+			const { data } = await client.query({
+				query: GET_MEMBER,
+				variables: { input: memberId },
+				fetchPolicy: 'no-cache',
+				context: { handleErrorsLocally: true },
+			});
+			const member = data?.getMember;
+			const current = userVar();
+			if (current._id === memberId && member?._id === memberId && typeof member.memberPoints === 'number') {
+				userVar({ ...current, memberPoints: member.memberPoints });
+			}
+		} catch {
+			// Session refresh can update points later if this request fails.
 		}
 	};
 
@@ -124,10 +148,11 @@ const Orders: NextPage = () => {
 								<div><span>{t("Delivery")}</span><strong>{order.orderDelivery ? formatMoney(order.orderDelivery, order.currency, i18n.language) : t("FREE")}</strong></div>
 								<div className={'order-total'}><span>{t("Total")}</span><strong>{formatMoney(order.orderTotal, order.currency, i18n.language)}</strong></div>
 							</div>
-							{order.currency === 'KRW' && order.orderStatus === OrderStatus.PAUSE && (
+							{order.currency === 'KRW' && order.orderTotal !== 0 && order.orderStatus === OrderStatus.PAUSE && (
 								<Link href={{ pathname: '/orders/process', query: { orderId: order._id } }}>{t('View payment / Pay with KakaoPay')}</Link>
 							)}
-							{order.orderStatus !== OrderStatus.FINISHED && (
+							{waitingForPayment(order) && <Typography variant="body2">{t('Verify your KakaoPay payment before confirming this order.')}</Typography>}
+							{order.orderStatus !== OrderStatus.FINISHED && !waitingForPayment(order) && (
 								<div className={'order-actions'}><Button variant="contained" disabled={updating || user.memberStatus !== 'ACTIVE'} onClick={() => updateOrderHandler(order)}>{updating ? t("Updating...") : order.orderStatus === OrderStatus.PAUSE ? t("Confirm order") : t("Mark as received")}</Button></div>
 							)}
 						</div>

@@ -6,22 +6,10 @@ export const GET_SHIPPING_POLICY = gql`
 	}
 `;
 
-export const GET_KAKAOPAY_TEST_AVAILABILITY = gql`
-	query GetKakaoPayTestAvailability {
-		getKakaoPayTestAvailability {
-			enabled
-			provider
-			currency
-			requiredCurrency
-			blockers
-		}
-	}
-`;
-
-export const GET_KAKAOPAY_PAYMENT_STATUS = gql`
-	query GetKakaoPayPaymentStatus($orderId: String!) {
-		getKakaoPayPaymentStatus(orderId: $orderId) {
-			orderId provider paymentId status verifiedSuccess paidAt paymentMethod cancellationPending preparationRetryable preparationError
+export const GET_ORDER_PAYMENT = gql`
+	query GetOrderPayment($orderId: String!) {
+		getOrderPayment(orderId: $orderId) {
+			status verifiedSuccess cancellationPending checkoutAvailable
 			order {
 				_id memberId shopId orderStatus orderTotal orderSubtotal currency
 				orderDelivery orderDeliveryType orderAddress createdAt
@@ -611,6 +599,7 @@ export const GET_MY_ORDERS = gql`
 			orderDeliveryType
 			orderAddress
 			orderStatus
+			canConfirmOrder
 			memberId
 			shopId
 			createdAt

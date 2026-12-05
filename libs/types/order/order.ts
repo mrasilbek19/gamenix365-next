@@ -13,6 +13,7 @@ export interface Order {
 	orderDeliveryType: OrderDeliveryType;
 	orderAddress?: string;
 	orderStatus: OrderStatus;
+	canConfirmOrder?: boolean | null;
 	memberId: string;
 	shopId: string;
 	createdAt: string;

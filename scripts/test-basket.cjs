@@ -241,7 +241,7 @@ Module._load = function (request, parent, ...args) {
 					onDeleteAll: cart.clearCart,
 				}),
 			};
-		if (request.includes('payment/KakaoPayCheckout')) return { __esModule: true, default: 'KakaoPayCheckout' };
+		if (request.includes('payment/PortOneCheckout')) return { __esModule: true, default: 'PortOneCheckout' };
 		if (request.includes('uploads')) return { imageUrl: (image) => image };
 		if (request.includes('sweetAlert')) return { sweetConfirmAlert: async () => true };
 		if (request.includes('components/Session')) return { __esModule: true, default: () => null };
@@ -475,7 +475,7 @@ function select(tree, label, value) {
 	reset();
 	assert(text(render(OrderProcess)).includes('₩40,050'));
 	assert(text(render(OrderProcess)).includes('KakaoPay test payment'));
-	assert(text(render(OrderProcess)).includes('Continue to KakaoPay after your order is created.'));
+	assert(text(render(OrderProcess)).includes('Payment must be verified before you can confirm it.'));
 	assert(!nodes(render(OrderProcess)).some((node) => node.props?.type === 'password'));
 	cart.saveCart([{ product: { ...product, productType: 'CHAIR' }, itemQuantity: 2 }]);
 	assert(text(render(OrderProcess)).includes('₩40,070'));
@@ -493,7 +493,7 @@ function select(tree, label, value) {
 	});
 	assert.equal(saved(), null);
 	assert.deepEqual(routes, []);
-	assert.equal(render(OrderProcess).type, 'KakaoPayCheckout');
+	assert.equal(render(OrderProcess).type, 'PortOneCheckout');
 
 	reset();
 	select(render(OrderProcess), 'Delivery address', '   Seoul delivery address   ');
@@ -506,7 +506,7 @@ function select(tree, label, value) {
 	assert.deepEqual(cart.cartVar(), []);
 	assert.equal(saved(), null);
 	assert.deepEqual(routes, []);
-	assert.equal(render(OrderProcess).type, 'KakaoPayCheckout');
+	assert.equal(render(OrderProcess).type, 'PortOneCheckout');
 	assert.deepEqual(evictions, [{ id: 'ROOT_QUERY', fieldName: 'getMyOrders' }]);
 	assert.equal(collections, 1);
 	reset();
