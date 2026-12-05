@@ -48,6 +48,9 @@ const withLayoutBasic = (Component: any) => {
 					desc = 'Review and manage your orders';
 					bgImage = '/img/banner/header1.svg';
 					break;
+				case '/orders/[orderId]':
+					title = 'Order details';
+					break;
 				case '/orders/process':
 					title = 'Order Processing';
 					desc = 'Review your products and choose delivery or pickup';

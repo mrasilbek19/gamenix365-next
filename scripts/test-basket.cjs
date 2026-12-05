@@ -57,6 +57,7 @@ global.window = {
 global.localStorage = window.localStorage;
 window.sessionStorage = window.localStorage;
 window.crypto = require('node:crypto').webcrypto;
+global.crypto = window.crypto;
 window.location.assign = (url) => hostedRedirects.push(url);
 const key = cart.basketStorageKey;
 const product = {
@@ -142,7 +143,8 @@ failWrite = false;
 data.clear();
 console.log('PASS SSR-safe storage, restoration, add/quantity/remove/clear, malformed records and single-shop rules');
 
-let states,
+let componentState,
+	states,
 	refs,
 	cursor,
 	refCursor,
@@ -166,11 +168,12 @@ const hooks = {
 	},
 	useState(initial) {
 		const i = cursor++;
-		if (!(i in states)) states[i] = typeof initial === 'function' ? initial() : initial;
+		const localStates = states;
+		if (!(i in localStates)) localStates[i] = typeof initial === 'function' ? initial() : initial;
 		return [
-			states[i],
+			localStates[i],
 			(value) => {
-				states[i] = typeof value === 'function' ? value(states[i]) : value;
+				localStates[i] = typeof value === 'function' ? value(localStates[i]) : value;
 			},
 		];
 	},
@@ -202,6 +205,7 @@ Module._load = function (request, parent, ...args) {
 			'libs/components/basket/Basket.tsx',
 			'libs/components/basket/AddToBasket.tsx',
 			'pages/orders/index.tsx',
+			'libs/components/order/OrderActions.tsx',
 			'pages/orders/process.tsx',
 			'pages/_app.tsx',
 		].some((name) => filename === path.join(root, name))
@@ -268,22 +272,37 @@ Module._load = function (request, parent, ...args) {
 				ApolloProvider: 'ApolloProvider',
 				useReactiveVar: (variable) => variable(),
 				useApolloClient: () => ({ query: readProfile }),
-				useQuery: () => ({
-					data: {
-						getMyOrders: listedOrders,
-						getShippingPolicy: {
-							currency: 'KRW',
-							freeDeliveryThreshold: 50000,
-							standardDeliveryFee: 50,
-							furnitureDeliveryFee: 70,
+				useQuery: (_document, { variables } = {}) => {
+					const input = variables?.input;
+					const subtotal = cart
+						.cartVar()
+						.reduce((total, line) => total + line.itemQuantity * line.product.productPrice, 0);
+					const orderDelivery =
+						input?.orderDeliveryType === 'PICKUP' || subtotal >= 50000
+							? 0
+							: cart.cartVar().some((line) => ['CHAIR', 'DESK'].includes(line.product.productType))
+							? 50000
+							: 30000;
+					return {
+						data: {
+							getOrderCenter: { list: listedOrders, total: listedOrders.length },
+							getShippingPolicy: {
+								currency: 'KRW',
+								freeDeliveryThreshold: 50000,
+								standardDeliveryFee: 30000,
+								furnitureDeliveryFee: 50000,
+								quote: input?.orderItems
+									? { orderSubtotal: subtotal, orderDelivery, orderTotal: subtotal + orderDelivery }
+									: null,
+							},
 						},
-					},
-					loading: false,
-					refetch: async () => {
-						refetches++;
-						if (failRefetch) throw Error('Order refresh failed');
-					},
-				}),
+						loading: false,
+						refetch: async () => {
+							refetches++;
+							if (failRefetch) throw Error('Order refresh failed');
+						},
+					};
+				},
 				useMutation: () => [
 					async (options) => {
 						requests.push(options.variables);
@@ -299,8 +318,8 @@ Module._load = function (request, parent, ...args) {
 									_id: '507f1f77bcf86cd799439018',
 									memberId: 'buyer',
 									currency: 'KRW',
-									orderTotal: 40050,
-									orderDelivery: 50,
+									orderTotal: 70000,
+									orderDelivery: 30000,
 								},
 							},
 						};
@@ -325,13 +344,13 @@ function token(id) {
 	);
 }
 function reset(user = { _id: 'buyer', memberStatus: 'ACTIVE', memberAddress: 'Seoul' }) {
-	states = [];
-	refs = [];
+	componentState = new Map();
 	effects = [];
 	requests = [];
 	routes = [];
 	fail = false;
 	waitForOrder = false;
+	resolveOrder = undefined;
 	refetches = 0;
 	failRefetch = false;
 	evictions = [];
@@ -343,6 +362,8 @@ function reset(user = { _id: 'buyer', memberStatus: 'ACTIVE', memberAddress: 'Se
 	cart.saveCart([{ product, itemQuantity: 2 }]);
 }
 function render(Component = Basket) {
+	if (!componentState.has(Component)) componentState.set(Component, { states: [], refs: [] });
+	({ states, refs } = componentState.get(Component));
 	cursor = 0;
 	refCursor = 0;
 	effects = [];
@@ -507,12 +528,12 @@ function select(tree, label, value) {
 	);
 
 	reset();
-	assert(text(render(OrderProcess)).includes('₩40,050'));
+	assert(text(render(OrderProcess)).includes('₩70,000'));
 	assert(text(render(OrderProcess)).includes('KakaoPay test payment'));
-	assert(text(render(OrderProcess)).includes('Payment must be verified before you can confirm it.'));
+	assert(text(render(OrderProcess)).includes('Verified payment confirms the order.'));
 	assert(!nodes(render(OrderProcess)).some((node) => node.props?.type === 'password'));
 	cart.saveCart([{ product: { ...product, productType: 'CHAIR' }, itemQuantity: 2 }]);
-	assert(text(render(OrderProcess)).includes('₩40,070'));
+	assert(text(render(OrderProcess)).includes('₩90,000'));
 	cart.saveCart([{ product, itemQuantity: 4 }]);
 	assert(text(render(OrderProcess)).includes('₩0'));
 	assert(text(render(OrderProcess)).includes('₩80,000'));
@@ -521,10 +542,15 @@ function select(tree, label, value) {
 	assert(!nodes(render(OrderProcess)).some((node) => node.props?.label === 'Delivery address'));
 	assert(text(render(OrderProcess)).includes('₩40,000'));
 	await order(render(OrderProcess), OrderProcess)();
-	assert.deepEqual(requests[0].input, {
-		orderDeliveryType: 'PICKUP',
-		orderItems: [{ productId: product._id, itemQuantity: 2 }],
-	});
+	assert.match(requests[0].input.checkoutKey, /^[0-9a-f-]{36}$/);
+	assert.deepEqual(
+		{ ...requests[0].input, checkoutKey: undefined },
+		{
+			checkoutKey: undefined,
+			orderDeliveryType: 'PICKUP',
+			orderItems: [{ productId: product._id, itemQuantity: 2 }],
+		},
+	);
 	assert.equal(saved(), null);
 	assert.deepEqual(routes, []);
 	assert.equal(render(OrderProcess).type, 'PortOneCheckout');
@@ -532,16 +558,24 @@ function select(tree, label, value) {
 	reset();
 	select(render(OrderProcess), 'Delivery address', '   Seoul delivery address   ');
 	await order(render(OrderProcess), OrderProcess)();
-	assert.deepEqual(requests[0].input, {
-		orderDeliveryType: 'DELIVERY',
-		orderAddress: 'Seoul delivery address',
-		orderItems: [{ productId: product._id, itemQuantity: 2 }],
-	});
+	assert.match(requests[0].input.checkoutKey, /^[0-9a-f-]{36}$/);
+	assert.deepEqual(
+		{ ...requests[0].input, checkoutKey: undefined },
+		{
+			checkoutKey: undefined,
+			orderDeliveryType: 'DELIVERY',
+			orderAddress: 'Seoul delivery address',
+			orderItems: [{ productId: product._id, itemQuantity: 2 }],
+		},
+	);
 	assert.deepEqual(cart.cartVar(), []);
 	assert.equal(saved(), null);
 	assert.deepEqual(routes, []);
 	assert.equal(render(OrderProcess).type, 'PortOneCheckout');
-	assert.deepEqual(evictions, [{ id: 'ROOT_QUERY', fieldName: 'getMyOrders' }]);
+	assert.deepEqual(evictions, [
+		{ id: 'ROOT_QUERY', fieldName: 'getMyOrders' },
+		{ id: 'ROOT_QUERY', fieldName: 'getOrderCenter' },
+	]);
 	assert.equal(collections, 1);
 	reset();
 	select(render(OrderProcess), 'Delivery address', '   ');
@@ -568,12 +602,14 @@ function select(tree, label, value) {
 	cart.restoreCart();
 	fail = false;
 	await order(render(OrderProcess), OrderProcess)();
+	assert.equal(requests[1].input.checkoutKey, requests[0].input.checkoutKey);
 	assert.equal(saved(), null);
 	reset();
 	waitForOrder = true;
 	tree = render(OrderProcess);
 	const pending = order(tree, OrderProcess)();
 	await order(tree, OrderProcess)();
+	while (!resolveOrder) await new Promise((resolve) => setImmediate(resolve));
 	assert.equal(requests.length, 1);
 	cart.addToCart(product);
 	cart.addToCart({ ...product, _id: 'new-product', productName: 'New mouse', productType: 'MOUSE' });
@@ -591,6 +627,7 @@ function select(tree, label, value) {
 	reset();
 	waitForOrder = true;
 	const oldRequest = order(render(OrderProcess), OrderProcess)();
+	while (!resolveOrder) await new Promise((resolve) => setImmediate(resolve));
 	auth.updateUserInfo(token('another-buyer'));
 	cart.addToCart(product);
 	resolveOrder();
@@ -603,58 +640,61 @@ function select(tree, label, value) {
 	);
 
 	reset({ _id: 'buyer', memberStatus: 'ACTIVE', memberPoints: 1 });
-	const pendingOrder = {
+	const OrderActions = require('../libs/components/order/OrderActions.tsx').default;
+	const { refreshOrderPoints } = require('../libs/order.ts');
+	const placedOrder = {
 		_id: 'pending-order',
-		orderStatus: 'PAUSE',
+		orderStatus: 'PLACED',
+		paymentStatus: 'UNPAID',
+		fulfillmentStatus: 'UNFULFILLED',
 		currency: 'KRW',
-		canConfirmOrder: true,
-		orderTotal: 40050,
-		orderDelivery: 50,
+		orderTotal: 70000,
+		orderDelivery: 30000,
+		canPay: true,
+		canCancel: true,
 	};
-	listedOrders = [{ ...pendingOrder, canConfirmOrder: false }];
-	assert(text(render(Orders)).includes('Verify your KakaoPay payment before confirming this order.'));
-	assert(!nodes(render(Orders)).some((node) => node.type === 'Button' && text(node) === 'Confirm order'));
+	const renderActions = (order) => render(() => OrderActions({ order, refresh: async () => {} }));
+	listedOrders = [placedOrder];
+	assert(text(render(Orders)).includes('Awaiting Payment'));
+	let actions = renderActions(placedOrder);
+	assert(nodes(actions).some((node) => node.props?.href === '/orders/process?orderId=pending-order'));
+	assert(!nodes(actions).some((node) => node.type === 'Button' && text(node) === 'Confirm order'));
 	assert.equal(requests.length, 0);
-
-	listedOrders = [{ ...pendingOrder, currency: 'USD', canConfirmOrder: undefined }];
-	assert(nodes(render(Orders)).some((node) => node.type === 'Button' && text(node) === 'Confirm order'));
-	listedOrders = [{ ...pendingOrder, orderTotal: 0, canConfirmOrder: undefined }];
-	assert(nodes(render(Orders)).some((node) => node.type === 'Button' && text(node) === 'Confirm order'));
-
-	const confirmSavedOrder = () => {
-		listedOrders = [pendingOrder];
-		return nodes(render(Orders))
-			.find((node) => node.type === 'Button' && text(node) === 'Confirm order')
-			.props.onClick();
-	};
-	readProfile = async (options) => {
-		assert.equal(options.variables.input, 'buyer');
-		assert.equal(options.fetchPolicy, 'no-cache');
+	reset({ _id: 'buyer', memberStatus: 'ACTIVE', memberPoints: 1 });
+	readProfile = async ({ variables, fetchPolicy }) => {
+		assert.equal(variables.input, 'buyer');
+		assert.equal(fetchPolicy, 'no-cache');
 		return { data: { getMember: { _id: 'buyer', memberPoints: 2, memberEmail: 'private@example.test' } } };
 	};
-	await confirmSavedOrder();
+	let confirm = nodes(
+		renderActions({ ...placedOrder, orderStatus: 'PAUSE', currency: 'USD', canPay: false, canConfirmOrder: true }),
+	).find((node) => node.type === 'Button' && text(node) === 'Confirm order');
+	confirm.props.onClick();
+	await new Promise((resolve) => setImmediate(resolve));
 	assert.equal(userVar().memberPoints, 2);
 	assert.equal(userVar().memberEmail, undefined);
-	assert.equal(refetches, 0);
-	assert(nodes(render(Orders)).some((node) => node.props?.['aria-selected'] && text(node) === 'In Progress'));
-
-	reset({ _id: 'buyer', memberStatus: 'ACTIVE', memberPoints: 1 });
-	readProfile = async () => {
-		throw Error('Profile refresh failed');
-	};
-	await confirmSavedOrder();
-	assert(!text(render(Orders)).includes('Profile refresh failed'));
-	assert(nodes(render(Orders)).some((node) => node.props?.['aria-selected'] && text(node) === 'In Progress'));
-
-	reset({ _id: 'buyer', memberStatus: 'ACTIVE', memberPoints: 1 });
-	readProfile = async () => {
-		userVar({ ...userVar(), _id: 'another-buyer', memberPoints: 10 });
-		return { data: { getMember: { _id: 'buyer', memberPoints: 2 } } };
-	};
-	await confirmSavedOrder();
+	await refreshOrderPoints(
+		{
+			query: async () => {
+				throw Error('Profile refresh failed');
+			},
+		},
+		'buyer',
+	);
+	await refreshOrderPoints(
+		{
+			query: async () => {
+				userVar({ ...userVar(), _id: 'another-buyer', memberPoints: 10 });
+				return { data: { getMember: { _id: 'buyer', memberPoints: 4 } } };
+			},
+		},
+		'buyer',
+	);
 	assert.equal(userVar()._id, 'another-buyer');
 	assert.equal(userVar().memberPoints, 10);
-	console.log('PASS saved order confirmation, private profile isolation, refresh failure and account switching');
+	console.log(
+		'PASS order filters, eligible payment actions, legacy order confirmation and private points refresh isolation',
+	);
 
 	reset();
 	nodes(render(AddToBasket))

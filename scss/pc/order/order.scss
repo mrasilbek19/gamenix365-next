@@ -455,3 +455,69 @@
 		font-weight: 600;
 	}
 }
+
+.order-detail-page,
+.managed-orders {
+	.order-form-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+		gap: 12px;
+	}
+}
+
+#orders-page {
+	.order-tabs,
+	.order-actions {
+		flex-wrap: wrap;
+	}
+	.order-summary,
+	.order-detail-side,
+	.order-history {
+		overflow-wrap: anywhere;
+	}
+	.order-detail-side {
+		min-width: 0;
+	}
+	.order-timeline,
+	.order-history {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		li {
+			display: flex;
+			align-items: flex-start;
+			gap: 12px;
+			padding: 10px 0;
+		}
+	}
+	.order-timeline {
+		li {
+			color: #64748b;
+			&.reached {
+				color: #334155;
+			}
+			&[aria-current='step'] {
+				font-weight: 700;
+				color: #1d4ed8;
+			}
+		}
+	}
+	.order-history {
+		li {
+			justify-content: space-between;
+			flex-wrap: wrap;
+		}
+	}
+}
+
+#orders-page.order-detail-page {
+	.orders-heading,
+	.order-card {
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	#tracking {
+		scroll-margin-top: 90px;
+	}
+}

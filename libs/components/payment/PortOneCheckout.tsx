@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
+import { useApolloClient, useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'next-i18next';
 import { CANCEL_ORDER_PAYMENT, PREPARE_ORDER_PAYMENT, VERIFY_ORDER_PAYMENT } from '../../../apollo/user/mutation';
@@ -10,6 +10,8 @@ import { userVar } from '../../../apollo/store';
 import { formatMoney } from '../../money';
 import { asPhoneNumber, portoneConfigured, requestKakaoPayment } from '../../payment/portone';
 import { sweetConfirmAlert } from '../../sweetAlert';
+import { translateMessage } from '../../i18n';
+import { refreshOrderPoints } from '../../order';
 import { Order } from '../../types/order/order';
 
 interface OrderPayment {
@@ -30,6 +32,7 @@ const PortOneCheckout = ({
 	paymentReturn?: boolean;
 }) => {
 	const { t, i18n } = useTranslation('common');
+	const client = useApolloClient();
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
 	const [updated, setUpdated] = useState<OrderPayment>();
@@ -55,6 +58,8 @@ const PortOneCheckout = ({
 	const accept = (result: OrderPayment | undefined) => {
 		if (stillOwner() && result?.order._id === order._id && result.order.memberId === order.memberId) {
 			setUpdated(result);
+			if (result.order.orderStatus === 'CONFIRMED' || result.order.orderStatus === 'CANCELLED')
+				void refreshOrderPoints(client, order.memberId);
 			return result;
 		}
 	};
@@ -81,7 +86,10 @@ const PortOneCheckout = ({
 		if (
 			freeOrder ||
 			handledReturn.current ||
-			(!paymentReturn && initialPayment?.status !== 'READY' && initialPayment?.status !== 'PENDING')
+			(!paymentReturn &&
+				initialPayment?.status !== 'READY' &&
+				initialPayment?.status !== 'PENDING' &&
+				!(initialPayment?.verifiedSuccess && ['PLACED', 'PAUSE'].includes(initialPayment.order.orderStatus)))
 		)
 			return;
 		handledReturn.current = true;
@@ -112,21 +120,27 @@ const PortOneCheckout = ({
 		});
 
 	if (user._id !== order.memberId) return null;
-	const statusMessage = freeOrder
-		? 'No payment is required for this order.'
-		: payment?.cancellationPending
-		? 'Payment cancellation pending'
-		: payment?.verifiedSuccess
-		? 'Payment confirmed by the payment provider.'
-		: payment?.status === 'CANCELLED'
-		? 'Payment cancelled.'
-		: payment?.status === 'REVIEW_REQUIRED'
-		? 'This saved payment requires assistance. Contact support before paying again.'
-		: payment?.status === 'PENDING'
-		? 'Payment is still pending. Use Check payment status to check again.'
-		: !payment?.checkoutAvailable || !portoneConfigured
-		? 'Payment is temporarily unavailable.'
-		: 'Your order is saved. Payment has not been confirmed.';
+	const saved = payment?.order ?? order;
+	const statusMessage =
+		saved.orderStatus === 'CANCELLED'
+			? 'Order cancelled'
+			: freeOrder
+			? 'No payment is required for this order.'
+			: payment?.cancellationPending
+			? 'Payment cancellation pending'
+			: payment?.verifiedSuccess
+			? 'Payment confirmed by the payment provider.'
+			: payment?.status === 'CANCELLED'
+			? 'Payment cancelled.'
+			: payment?.status === 'REVIEW_REQUIRED'
+			? 'This saved payment requires assistance. Contact support before paying again.'
+			: payment?.status === 'PENDING'
+			? 'Payment is still pending. Use Check payment status to check again.'
+			: payment?.status === 'FAILED'
+			? 'Payment failed'
+			: !payment?.checkoutAvailable || !portoneConfigured
+			? 'Payment is temporarily unavailable.'
+			: 'Your order is saved. Payment has not been confirmed.';
 
 	return (
 		<div id="order-process-page">
@@ -137,9 +151,9 @@ const PortOneCheckout = ({
 				<Alert severity={payment?.verifiedSuccess && !payment.cancellationPending ? 'success' : 'info'}>
 					{t(loading ? 'Checking payment status...' : statusMessage)}
 				</Alert>
-				{message && <Alert severity="warning">{t(message)}</Alert>}
+				{message && <Alert severity="warning">{translateMessage(message)}</Alert>}
 				<Typography>
-					{t('Order number')}: {order._id}
+					{t('Order number')}: {saved.orderNumber ?? 'GX-' + saved._id.toUpperCase()}
 				</Typography>
 				<Typography>
 					{t('Fulfillment')}: {t(order.orderDeliveryType === 'PICKUP' ? 'Pickup' : 'Delivery')}
@@ -171,7 +185,7 @@ const PortOneCheckout = ({
 				{!freeOrder &&
 					payment?.verifiedSuccess &&
 					!payment.cancellationPending &&
-					payment.order.orderStatus === 'PAUSE' && (
+					['PLACED', 'PAUSE'].includes(payment.order.orderStatus) && (
 						<Button
 							disabled={busy}
 							onClick={() => {
@@ -191,6 +205,7 @@ const PortOneCheckout = ({
 						{t('Check payment status')}
 					</Button>
 				)}
+				<Link href={`/orders/${order._id}`}>{t('View Order')}</Link>
 				<Link href="/orders">{t('View My Orders')}</Link>
 			</Stack>
 		</div>

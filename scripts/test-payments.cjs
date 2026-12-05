@@ -76,6 +76,7 @@ Module._load = function (request, parent, ...args) {
 		if (request.includes('sweetAlert')) return { sweetConfirmAlert: async () => true };
 		if (request === '@apollo/client')
 			return {
+				useApolloClient: () => ({ query: async () => ({}) }),
 				useReactiveVar: (variable) => variable(),
 				useQuery: () => ({ data: { getOrderPayment: ready }, loading: false }),
 				useMutation: (document) => [

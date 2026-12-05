@@ -34,6 +34,10 @@ const OrderProcess: NextPage = () => {
 		typeof router.query.orderId === 'string' && /^[a-f\d]{24}$/i.test(router.query.orderId) ? router.query.orderId : '';
 	const [delivery, setDelivery] = useState(OrderDeliveryType.DELIVERY);
 	const [address, setAddress] = useState(user.memberAddress ?? '');
+	const [recipientName, setRecipientName] = useState('');
+	const [recipientPhone, setRecipientPhone] = useState('');
+	const [deliveryInstructions, setDeliveryInstructions] = useState('');
+	const checkoutAttempt = useRef<{ fingerprint: string; key: string }>();
 	const [message, setMessage] = useState('');
 	const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
 	const ordering = useRef(false);
@@ -41,26 +45,24 @@ const OrderProcess: NextPage = () => {
 	const capturedReturn = useRef<string>();
 	if (paymentReturn) capturedReturn.current = resumeOrderId;
 
-	const subtotal = cart.reduce((total, item) => total + item.product.productPrice * item.itemQuantity, 0);
+	const orderItems = cart.map((item) => ({ productId: item.product._id, itemQuantity: item.itemQuantity }));
 	const {
 		data: shippingData,
 		loading: shippingLoading,
 		error: shippingError,
 	} = useQuery(GET_SHIPPING_POLICY, {
-		fetchPolicy: 'network-only',
+		variables:
+			cart.length && !resumeRequested && cart.every((item) => item.product.currency === 'KRW')
+				? { input: { orderDeliveryType: delivery, orderItems } }
+				: {},
+		fetchPolicy: 'no-cache',
 		context: { handleErrorsLocally: true },
 	});
 	const policy = shippingData?.getShippingPolicy;
-	const fee =
-		delivery === OrderDeliveryType.PICKUP
-			? 0
-			: policy?.currency === 'KRW'
-			? subtotal >= policy.freeDeliveryThreshold
-				? 0
-				: cart.some((item) => ['CHAIR', 'DESK'].includes(item.product.productType))
-				? policy.furnitureDeliveryFee
-				: policy.standardDeliveryFee
-			: undefined;
+	const quote = !shippingLoading && !shippingError ? policy?.quote : undefined;
+	const subtotal = quote?.orderSubtotal;
+	const fee = quote?.orderDelivery;
+	const estimatedTotal = quote?.orderTotal;
 
 	/** APOLLO REQUESTS **/
 	const [createOrder, { loading }] = useMutation(CREATE_ORDER);
@@ -89,6 +91,9 @@ const OrderProcess: NextPage = () => {
 	}, [user._id, user.memberAddress]);
 	useEffect(() => {
 		setCreatedOrder(null);
+		setRecipientName('');
+		setRecipientPhone('');
+		setDeliveryInstructions('');
 	}, [user._id]);
 
 	/** HANDLERS **/
@@ -122,21 +127,48 @@ const OrderProcess: NextPage = () => {
 		const memberId = user._id;
 		let orderCreated = false;
 		try {
+			const input = {
+				orderDeliveryType: delivery,
+				...(recipientName.trim() ? { recipientName: recipientName.trim() } : {}),
+				...(recipientPhone.trim() ? { recipientPhone: recipientPhone.trim() } : {}),
+				...(delivery === OrderDeliveryType.DELIVERY
+					? {
+							orderAddress: address.trim(),
+							...(deliveryInstructions.trim() ? { deliveryInstructions: deliveryInstructions.trim() } : {}),
+					  }
+					: {}),
+				orderItems,
+			};
+			const bytes = new TextEncoder().encode(JSON.stringify(input));
+			const digest = await crypto.subtle.digest('SHA-256', bytes);
+			const fingerprint = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+			const storageKey = `gamenix-checkout:${memberId}:${fingerprint}`;
+			let key = checkoutAttempt.current?.fingerprint === storageKey ? checkoutAttempt.current.key : undefined;
+			try {
+				key ??= localStorage.getItem(storageKey) ?? undefined;
+			} catch {}
+			key ??= crypto.randomUUID();
+			checkoutAttempt.current = { fingerprint: storageKey, key };
+			try {
+				localStorage.setItem(storageKey, key);
+			} catch {}
+			if (userVar()._id !== memberId) return;
 			const { data } = await createOrder({
 				variables: {
-					input: {
-						orderDeliveryType: delivery,
-						...(delivery === OrderDeliveryType.DELIVERY ? { orderAddress: address.trim() } : {}),
-						orderItems: orderedItems.map((item) => ({ productId: item.product._id, itemQuantity: item.itemQuantity })),
-					},
+					input: { ...input, checkoutKey: key },
 				},
 				update(cache) {
 					cache.evict({ id: 'ROOT_QUERY', fieldName: 'getMyOrders' });
+					cache.evict({ id: 'ROOT_QUERY', fieldName: 'getOrderCenter' });
 					cache.gc();
 				},
 			});
 			orderCreated = true;
 			clearPurchasedCart(orderedItems, memberId);
+			try {
+				localStorage.removeItem(storageKey);
+			} catch {}
+			checkoutAttempt.current = undefined;
 			if (userVar()._id !== memberId) return;
 			if (!data?.createOrder || data.createOrder.memberId !== memberId) {
 				await router.push('/orders');
@@ -297,6 +329,33 @@ const OrderProcess: NextPage = () => {
 								onChange={(event) => setAddress(event.target.value)}
 							/>
 						)}
+						<TextField
+							label={t('Recipient name')}
+							autoComplete="name"
+							value={recipientName}
+							disabled={loading}
+							onChange={(event) => setRecipientName(event.target.value)}
+							inputProps={{ maxLength: 100 }}
+						/>
+						<TextField
+							label={t('Recipient phone')}
+							autoComplete="tel"
+							type="tel"
+							value={recipientPhone}
+							disabled={loading}
+							onChange={(event) => setRecipientPhone(event.target.value)}
+							inputProps={{ maxLength: 40 }}
+						/>
+						{delivery === OrderDeliveryType.DELIVERY && (
+							<TextField
+								multiline
+								label={t('Delivery instructions')}
+								value={deliveryInstructions}
+								disabled={loading}
+								onChange={(event) => setDeliveryInstructions(event.target.value)}
+								inputProps={{ maxLength: 500 }}
+							/>
+						)}
 						{delivery === OrderDeliveryType.PICKUP && (
 							<Typography className={'checkout-note'}>
 								{t('Pickup at the shop. No delivery address is needed.')}
@@ -309,15 +368,11 @@ const OrderProcess: NextPage = () => {
 						</Typography>
 						<div className={'checkout-payment'}>
 							<Typography>
-								{t(
-									fee !== undefined && subtotal + fee === 0
-										? 'No payment is required for this order.'
-										: 'KakaoPay test payment',
-								)}
+								{t(estimatedTotal === 0 ? 'No payment is required for this order.' : 'KakaoPay test payment')}
 							</Typography>
-							{!(fee !== undefined && subtotal + fee === 0) && (
+							{!(estimatedTotal === 0) && (
 								<Typography className={'checkout-note'}>
-									{t('Pay with KakaoPay after saving your order. Payment must be verified before you can confirm it.')}
+									{t('Pay with KakaoPay after saving your order. Verified payment confirms the order.')}
 								</Typography>
 							)}
 						</div>
@@ -339,7 +394,7 @@ const OrderProcess: NextPage = () => {
 					)}
 					<div className={'checkout-total-row'}>
 						<span>{t('Subtotal')}</span>
-						<strong>{formatKrw(subtotal, i18n.language)}</strong>
+						<strong>{subtotal === undefined ? '—' : formatKrw(subtotal, i18n.language)}</strong>
 					</div>
 					<div className={'checkout-total-row'}>
 						<span>{delivery === OrderDeliveryType.PICKUP ? t('Pickup') : t('Delivery fee')}</span>
@@ -347,16 +402,14 @@ const OrderProcess: NextPage = () => {
 					</div>
 					<div className={'checkout-total-row checkout-total'}>
 						<span>{t('Estimated total')}</span>
-						<strong>{fee === undefined ? '—' : formatKrw(subtotal + fee, i18n.language)}</strong>
+						<strong>{estimatedTotal === undefined ? '—' : formatKrw(estimatedTotal, i18n.language)}</strong>
 					</div>
 					<Typography className={'checkout-note'}>
-						{t(
-							'Final prices are confirmed when your order is created. It will appear in My Orders under Awaiting confirmation.',
-						)}{' '}
+						{t('Final prices are confirmed when your order is created. Find it in My Orders.')}{' '}
 					</Typography>
 					{(shippingLoading || shippingError) && (
 						<Alert severity="info">
-							{t(shippingLoading ? 'Loading shipping fees...' : 'Shipping fee unavailable')}
+							{shippingError ? translateMessage(shippingError.message) : t('Loading shipping fees...')}
 						</Alert>
 					)}
 					{translateMessage(message) && <Alert severity="error">{translateMessage(message)}</Alert>}

@@ -1,12 +1,17 @@
 import { gql } from '@apollo/client';
 
 export const GET_SHIPPING_POLICY = gql`
-	query GetShippingPolicy {
-		getShippingPolicy {
+	query GetShippingPolicy($input: OrderQuoteInput) {
+		getShippingPolicy(input: $input) {
 			currency
 			freeDeliveryThreshold
 			standardDeliveryFee
 			furnitureDeliveryFee
+			quote {
+				orderSubtotal
+				orderDelivery
+				orderTotal
+			}
 		}
 	}
 `;

@@ -333,12 +333,14 @@ const ProductDetail: NextPage = () => {
 								</Stack>
 							</Stack>
 
-							<Reviews
-								key={productId}
-								targetId={productId ?? ''}
-								group={ReviewGroup.PRODUCT}
-								ownerId={product?.memberId}
-							/>
+							<div id="product-reviews">
+								<Reviews
+									key={productId}
+									targetId={productId ?? ''}
+									group={ReviewGroup.PRODUCT}
+									ownerId={product?.memberId}
+								/>
+							</div>
 							<Comments key={`comments-${productId}`} targetId={productId ?? ''} group="PRODUCT" />
 						</Stack>
 						<Stack className={'right-config'}>
