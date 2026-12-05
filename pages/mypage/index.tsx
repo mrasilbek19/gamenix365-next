@@ -1,5 +1,5 @@
 import { useTranslation } from 'next-i18next';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { NextPage } from 'next';
 import { getJwtToken } from '../../libs/auth';
@@ -36,6 +36,7 @@ const MyPage: NextPage = () => {
 	const user = useReactiveVar(userVar);
 	const router = useRouter();
 	const category: any = router.query?.category ?? 'myProfile';
+	const [isReady, setIsReady] = useState(false);
 
 	/** APOLLO REQUESTS **/
 	const [subscribe] = useMutation(SUBSCRIBE);
@@ -43,6 +44,11 @@ const MyPage: NextPage = () => {
 	const [likeTargetMember] = useMutation(LIKE_TARGET_MEMBER);
 
 	/** LIFECYCLES **/
+	useEffect(() => {
+		const frame = requestAnimationFrame(() => setIsReady(true));
+		return () => cancelAnimationFrame(frame);
+	}, []);
+
 	useEffect(() => {
 		if (!user._id && !getJwtToken()) router.push('/account/join?referrer=/mypage').then();
 	}, [user._id, router]);
@@ -119,6 +125,7 @@ const MyPage: NextPage = () => {
 		<div
 			id="my-page"
 			className={user.memberType === 'SHOP' ? 'shop-account' : undefined}
+			aria-busy={!isReady || !user._id || !router.isReady}
 			style={{ position: 'relative' }}
 		>
 			<div className="container">
@@ -130,7 +137,11 @@ const MyPage: NextPage = () => {
 						<Stack className="main-config" mb={'76px'}>
 							<Stack className={'list-config'}>
 								{user.memberType === 'SHOP' && user.memberStatus === 'PENDING' && (
-									<Alert severity="info">{t("Your shop is awaiting administrator approval. Product and event management unlock after approval.")}{' '}</Alert>
+									<Alert severity="info">
+										{t(
+											'Your shop is awaiting administrator approval. Product and event management unlock after approval.',
+										)}{' '}
+									</Alert>
 								)}
 								{category === 'addProduct' && user.memberStatus === 'ACTIVE' && <AddProduct />}
 								{category === 'myProducts' && user.memberStatus === 'ACTIVE' && <MyProducts />}

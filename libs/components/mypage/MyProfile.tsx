@@ -49,14 +49,12 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 			memberDesc: user.memberDesc,
 			memberPhone: user.memberPhone,
 			memberAddress: user.memberAddress,
-			memberImage: user.memberImage,
 		}));
 	}, [
 		user._id,
 		user.memberNick,
 		user.memberPhone,
 		user.memberAddress,
-		user.memberImage,
 		user.memberFullName,
 		user.memberDesc,
 		user.shopName,
@@ -64,14 +62,23 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 	]);
 
 	useEffect(() => {
+		setUpdateData((prev) => ({ ...prev, memberImage: user.memberImage }));
+	}, [user._id, user.memberImage]);
+
+	useEffect(() => {
 		const member = memberData?.getMember;
 		if (!member || member._id !== user._id) return;
 		setEmail(member.memberEmail ?? '');
-		setUpdateData((prev) => ({ ...prev, shopName: member.shopName ?? '' }));
 		if (user.shopName !== (member.shopName ?? '')) {
 			userVar({ ...userVar(), shopName: member.shopName ?? '' });
 		}
-	}, [memberData, user._id, user.shopName]);
+	}, [
+		memberData?.getMember?._id,
+		memberData?.getMember?.memberEmail,
+		memberData?.getMember?.shopName,
+		user._id,
+		user.shopName,
+	]);
 
 	/** HANDLERS **/
 	const uploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -84,9 +91,20 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 			if (!user._id) throw new Error(Messages.error2);
 			const ownerId = user._id;
 			const [memberImage] = await uploadImages([image], 'member');
-			if (userVar()._id === ownerId) setUpdateData((current) => ({ ...current, memberImage }));
+			if (userVar()._id !== ownerId) return;
+			const result = await updateMember({
+				variables: {
+					input: { _id: ownerId, memberImage },
+				},
+			});
+			if (userVar()._id !== ownerId) return;
+			const jwtToken = result.data?.updateMember?.accessToken;
+			if (!jwtToken) throw new Error('Profile photo could not be saved. Please retry.');
+			updateStorage({ jwtToken });
+			updateUserInfo(jwtToken);
+			setUpdateData((current) => ({ ...current, memberImage }));
 		} catch (err) {
-			void sweetErrorHandling(err);
+			sweetErrorHandling(err).then();
 		} finally {
 			uploadBusyRef.current = false;
 			setUploading(false);
@@ -142,7 +160,19 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 		} catch (err: any) {
 			sweetErrorHandling(err).then();
 		}
-	}, [updateData, user._id, isShop, email, password, memberData, refetch, updateMember, user.shopName, uploading, updating]);
+	}, [
+		updateData,
+		user._id,
+		isShop,
+		email,
+		password,
+		memberData,
+		refetch,
+		updateMember,
+		user.shopName,
+		uploading,
+		updating,
+	]);
 
 	const doDisabledCheck = () =>
 		loading ||
@@ -160,17 +190,19 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 		<div id="my-profile-page">
 			<Stack className="main-title-box">
 				<Stack className="right-box">
-					<Typography className="main-title">{t("My Profile")}</Typography>
-					<Typography className="sub-title">{t("We are glad to see you again!")}</Typography>
+					<Typography className="main-title">{t('My Profile')}</Typography>
+					<Typography className="sub-title">{t('We are glad to see you again!')}</Typography>
 				</Stack>
 			</Stack>
 			{error && <Alert severity="error">{translateMessage(error.message)}</Alert>}
 			<Stack className="top-box">
 				{isShop && (
-					<Typography className="shop-info-title" variant="h6">{t("Shop Information")}{' '}</Typography>
+					<Typography className="shop-info-title" variant="h6">
+						{t('Shop Information')}{' '}
+					</Typography>
 				)}
 				<Stack className="photo-box">
-					<Typography className="title">{t("Photo")}</Typography>
+					<Typography className="title">{t('Photo')}</Typography>
 					<Stack className="image-big-box">
 						<Stack className="image-box">
 							<img src={imageUrl(updateData.memberImage)} alt="" />
@@ -185,19 +217,19 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 								accept="image/jpg, image/jpeg, image/png"
 							/>
 							<label htmlFor="hidden-input" className="labeler">
-								<Typography>{t(uploading ? "Uploading..." : "Upload Profile Image")}</Typography>
+								<Typography>{t(uploading ? 'Uploading...' : 'Upload Profile Image')}</Typography>
 							</label>
-							<Typography className="upload-text">{t("A photo must be in JPG, JPEG or PNG format!")}</Typography>
+							<Typography className="upload-text">{t('A photo must be in JPG, JPEG or PNG format!')}</Typography>
 						</Stack>
 					</Stack>
 				</Stack>
 				<Stack className="small-input-box">
 					<Stack className="input-box">
-						<Typography className="title">{t("Username")}</Typography>
+						<Typography className="title">{t('Username')}</Typography>
 						<input
 							type="text"
-							placeholder={t("Your username")}
-							aria-label={t("Username")}
+							placeholder={t('Your username')}
+							aria-label={t('Username')}
 							readOnly={isShop}
 							value={updateData.memberNick}
 							onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberNick: value })}
@@ -206,25 +238,27 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 					{isShop && (
 						<>
 							<Stack className="input-box">
-								<Typography className="title">{t("Shop Name")}</Typography>
+								<Typography className="title">{t('Shop Name')}</Typography>
 								<input
 									type="text"
-									aria-label={t("Shop Name")}
-									placeholder={t("Your public shop name")}
+									aria-label={t('Shop Name')}
+									placeholder={t('Your public shop name')}
 									value={updateData.shopName ?? ''}
 									maxLength={100}
 									required
 									onChange={({ target: { value } }) => setUpdateData({ ...updateData, shopName: value })}
 								/>
-								<Typography className="shop-name-help">{t("Public business name. Your login username stays the same.")}{' '}</Typography>
+								<Typography className="shop-name-help">
+									{t('Public business name. Your login username stays the same.')}{' '}
+								</Typography>
 							</Stack>
 						</>
 					)}
 					<Stack className="input-box">
-						<Typography className="title">{t("Phone")}</Typography>
+						<Typography className="title">{t('Phone')}</Typography>
 						<input
 							type="text"
-							placeholder={t("Your Phone")}
+							placeholder={t('Your Phone')}
 							value={updateData.memberPhone}
 							onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberPhone: value })}
 						/>
@@ -232,10 +266,10 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 				</Stack>
 				<Stack className="small-input-box">
 					<Stack className="input-box">
-						<Typography className="title">{t("Private email (password recovery)")}</Typography>
+						<Typography className="title">{t('Private email (password recovery)')}</Typography>
 						<input
 							type="email"
-							aria-label={t("Private email")}
+							aria-label={t('Private email')}
 							value={email}
 							maxLength={254}
 							onChange={(e) => setEmail(e.target.value)}
@@ -243,20 +277,20 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 						/>
 					</Stack>
 					<Stack className="input-box">
-						<Typography className="title">{t("Full name")}</Typography>
+						<Typography className="title">{t('Full name')}</Typography>
 						<input
-							aria-label={t("Full name")}
+							aria-label={t('Full name')}
 							value={updateData.memberFullName ?? ''}
 							onChange={(e) => setUpdateData({ ...updateData, memberFullName: e.target.value })}
 						/>
 					</Stack>
 					<Stack className="input-box">
-						<Typography className="title">{t("New password (optional)")}</Typography>
+						<Typography className="title">{t('New password (optional)')}</Typography>
 						<input
 							type="password"
-							aria-label={t("New password")}
+							aria-label={t('New password')}
 							autoComplete="new-password"
-							placeholder={t("Leave blank to keep current password")}
+							placeholder={t('Leave blank to keep current password')}
 							value={password}
 							maxLength={12}
 							onChange={(e) => setPassword(e.target.value)}
@@ -264,25 +298,25 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 					</Stack>
 				</Stack>
 				<Stack className="address-box">
-					<Typography className="title">{t("About me / shop")}</Typography>
+					<Typography className="title">{t('About me / shop')}</Typography>
 					<input
-						aria-label={t("About me")}
+						aria-label={t('About me')}
 						value={updateData.memberDesc ?? ''}
 						onChange={(e) => setUpdateData({ ...updateData, memberDesc: e.target.value })}
 					/>
 				</Stack>
 				<Stack className="address-box">
-					<Typography className="title">{t("Address")}</Typography>
+					<Typography className="title">{t('Address')}</Typography>
 					<input
 						type="text"
-						placeholder={t("Your address")}
+						placeholder={t('Your address')}
 						value={updateData.memberAddress}
 						onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberAddress: value })}
 					/>
 				</Stack>
 				<Stack className="about-me-box">
 					<Button className="update-button" onClick={updateProductHandler} disabled={doDisabledCheck()}>
-						<Typography>{t("Update Profile")}</Typography>
+						<Typography>{t('Update Profile')}</Typography>
 						<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 13 13" fill="none">
 							<g clipPath="url(#clip0_7065_6985)">
 								<path
