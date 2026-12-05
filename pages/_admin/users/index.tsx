@@ -163,7 +163,9 @@ const AdminUsers: NextPage = ({ initialInquiry, ...props }: any) => {
 
 	return (
 		<Box component={'div'} className={'content admin-users-page'}>
-			<Typography variant={'h2'} className={'tit'} sx={{ mb: '24px' }}>{t("Member List")}{' '}</Typography>
+			<Typography variant={'h2'} className={'tit'} sx={{ mb: '24px' }}>
+				{t('Member List')}{' '}
+			</Typography>
 			<Box component={'div'} className={'table-wrap'}>
 				<Box component={'div'} sx={{ width: '100%', typography: 'body1' }}>
 					<TabContext value={value}>
@@ -172,27 +174,37 @@ const AdminUsers: NextPage = ({ initialInquiry, ...props }: any) => {
 								<ListItem
 									onClick={(e) => tabChangeHandler(e, 'PENDING')}
 									className={value === 'PENDING' ? 'li on' : 'li'}
-								>{t("Pending shops")}{' '}</ListItem>
+								>
+									{t('Pending shops')}{' '}
+								</ListItem>
 								<ListItem
 									onClick={(e: any) => tabChangeHandler(e, 'ALL')}
 									value="ALL"
 									className={value === 'ALL' ? 'li on' : 'li'}
-								>{t("All")}{' '}</ListItem>
+								>
+									{t('All')}{' '}
+								</ListItem>
 								<ListItem
 									onClick={(e: any) => tabChangeHandler(e, 'ACTIVE')}
 									value="ACTIVE"
 									className={value === 'ACTIVE' ? 'li on' : 'li'}
-								>{t("Active")}{' '}</ListItem>
+								>
+									{t('Active')}{' '}
+								</ListItem>
 								<ListItem
 									onClick={(e: any) => tabChangeHandler(e, 'BLOCK')}
 									value="BLOCK"
 									className={value === 'BLOCK' ? 'li on' : 'li'}
-								>{t("Blocked")}{' '}</ListItem>
+								>
+									{t('Blocked')}{' '}
+								</ListItem>
 								<ListItem
 									onClick={(e: any) => tabChangeHandler(e, 'DELETE')}
 									value="DELETE"
 									className={value === 'DELETE' ? 'li on' : 'li'}
-								>{t("Deleted")}{' '}</ListItem>
+								>
+									{t('Deleted')}{' '}
+								</ListItem>
 							</List>
 							<Divider />
 							<Stack className={'search-area'} sx={{ m: '24px' }}>
@@ -201,7 +213,7 @@ const AdminUsers: NextPage = ({ initialInquiry, ...props }: any) => {
 									onChange={(e: any) => textHandler(e.target.value)}
 									sx={{ width: '100%' }}
 									className={'search'}
-									placeholder={t("Search user name")}
+									placeholder={t('Search user name')}
 									onKeyDown={(event) => {
 										if (event.key == 'Enter') searchTextHandler();
 									}}
@@ -224,22 +236,32 @@ const AdminUsers: NextPage = ({ initialInquiry, ...props }: any) => {
 												/>
 											)}
 											<InputAdornment position="end" onClick={() => searchTextHandler()}>
-												<img src="/img/icons/search_icon.png" alt={t("searchIcon")} />
+												<img src="/img/icons/search_icon.png" alt={t('searchIcon')} />
 											</InputAdornment>
 										</>
 									}
 								/>
 								<Select sx={{ width: '160px', ml: '20px' }} value={searchType} disabled={value === 'PENDING'}>
-									<MenuItem value={'ALL'} onClick={() => searchTypeHandler('ALL')}>{t("All")}{' '}</MenuItem>
-									<MenuItem value={'USER'} onClick={() => searchTypeHandler('USER')}>{t("User")}{' '}</MenuItem>
-									<MenuItem value={'SHOP'} onClick={() => searchTypeHandler('SHOP')}>{t("Shop")}{' '}</MenuItem>
-									<MenuItem value={'ADMIN'} onClick={() => searchTypeHandler('ADMIN')}>{t("Admin")}{' '}</MenuItem>
+									<MenuItem value={'ALL'} onClick={() => searchTypeHandler('ALL')}>
+										{t('All')}{' '}
+									</MenuItem>
+									<MenuItem value={'USER'} onClick={() => searchTypeHandler('USER')}>
+										{t('User')}{' '}
+									</MenuItem>
+									<MenuItem value={'SHOP'} onClick={() => searchTypeHandler('SHOP')}>
+										{t('Shop')}{' '}
+									</MenuItem>
+									<MenuItem value={'ADMIN'} onClick={() => searchTypeHandler('ADMIN')}>
+										{t('Admin')}{' '}
+									</MenuItem>
 								</Select>
 							</Stack>
 							<Divider />
 						</Box>
-						{getAllMembersByAdminError && <Alert severity="error">{translateMessage(getAllMembersByAdminError.message)}</Alert>}
-						{getAllMembersByAdminLoading && <Typography role="status">{t("Loading members...")}</Typography>}
+						{getAllMembersByAdminError && (
+							<Alert severity="error">{translateMessage(getAllMembersByAdminError.message)}</Alert>
+						)}
+						{getAllMembersByAdminLoading && <Typography role="status">{t('Loading members...')}</Typography>}
 						<MemberPanelList
 							members={members}
 							anchorEl={anchorEl}

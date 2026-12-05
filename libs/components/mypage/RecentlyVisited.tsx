@@ -44,13 +44,13 @@ const RecentlyVisited: NextPage = () => {
 		<div id="my-favorites-page">
 			<Stack className="main-title-box">
 				<Stack className="right-box">
-					<Typography className="main-title">{t("Recently Visited")}</Typography>
-					<Typography className="sub-title">{t("We are glad to see you again!")}</Typography>
+					<Typography className="main-title">{t('Recently Visited')}</Typography>
+					<Typography className="sub-title">{t('We are glad to see you again!')}</Typography>
 				</Stack>
 			</Stack>
 			<Stack className="favorites-list-box">
 				{getVisitedLoading ? (
-					<Typography role="status">{t("Loading products...")}</Typography>
+					<Typography role="status">{t('Loading products...')}</Typography>
 				) : getVisitedError ? (
 					<Alert severity="error">{translateMessage(getVisitedError.message)}</Alert>
 				) : recentlyVisited?.length ? (
@@ -59,9 +59,9 @@ const RecentlyVisited: NextPage = () => {
 					})
 				) : (
 					<EmptyState
-						title={t("No recently viewed products.")}
-						description={t("Products you open will appear here.")}
-						actionLabel={t("Browse products")}
+						title={t('No recently viewed products.')}
+						description={t('Products you open will appear here.')}
+						actionLabel={t('Browse products')}
 						href="/product"
 					/>
 				)}
@@ -78,8 +78,7 @@ const RecentlyVisited: NextPage = () => {
 						/>
 					</Stack>
 					<Stack className="total-result">
-						<Typography>{t('Recently viewed products: {{count}}', { count: total })}
-						</Typography>
+						<Typography>{t('Recently viewed products: {{count}}', { count: total })}</Typography>
 					</Stack>
 				</Stack>
 			) : null}

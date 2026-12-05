@@ -113,7 +113,7 @@ const ShopDetail: NextPage = ({ initialInput, ...props }: any) => {
 	};
 
 	if (getMemberError) return <Alert severity="error">{translateMessage(getMemberError.message)}</Alert>;
-	if (shop && shop.memberType !== 'SHOP') return <Typography>{t("Shop unavailable.")}</Typography>;
+	if (shop && shop.memberType !== 'SHOP') return <Typography>{t('Shop unavailable.')}</Typography>;
 
 	return (
 		<Stack className={'shop-detail-page'}>
@@ -126,7 +126,9 @@ const ShopDetail: NextPage = ({ initialInput, ...props }: any) => {
 					<Box component={'div'} className={'info'}>
 						<strong>{shop?.shopName || shop?.memberFullName || shop?.memberNick}</strong>
 						<Typography sx={{ whiteSpace: 'pre-wrap', maxWidth: 750 }}>{shop?.memberDesc}</Typography>
-						<Typography>{shop?.memberProducts ?? 0}{' '}{t("products")}</Typography>
+						<Typography>
+							{shop?.memberProducts ?? 0} {t('products')}
+						</Typography>
 					</Box>
 				</Stack>
 				<Stack className={'shop-home-list'}>
@@ -136,15 +138,15 @@ const ShopDetail: NextPage = ({ initialInput, ...props }: any) => {
 					/>
 					<Stack className={'card-wrap'}>
 						{getProductsLoading ? (
-							<Typography role="status">{t("Loading products...")}</Typography>
+							<Typography role="status">{t('Loading products...')}</Typography>
 						) : getProductsError ? (
 							<Alert severity="error">{translateMessage(getProductsError.message)}</Alert>
 						) : (
 							!shopProducts.length && (
 								<EmptyState
-									title={t("No shop products found.")}
-									description={t("Try another category or explore other shops.")}
-									actionLabel={t("Browse shops")}
+									title={t('No shop products found.')}
+									description={t('Try another category or explore other shops.')}
+									actionLabel={t('Browse shops')}
 									href="/shop"
 								/>
 							)
@@ -176,7 +178,7 @@ const ShopDetail: NextPage = ({ initialInput, ...props }: any) => {
 						) : (
 							<div className={'no-data'}>
 								<img src="/img/icons/icoAlert.svg" alt="" />
-								<p>{t("No products found!")}</p>
+								<p>{t('No products found!')}</p>
 							</div>
 						)}
 					</Stack>

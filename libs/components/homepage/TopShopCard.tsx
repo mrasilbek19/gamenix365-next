@@ -25,7 +25,9 @@ const TopShopCard = (props: TopShopProps) => {
 				<img src={shopImage} alt="" />
 
 				<strong>{shop?.shopName || shop?.memberNick}</strong>
-				<span>{t("Shop ·")}{' '}{shop?.memberFollowers ?? 0}{' '}{t("followers")}</span>
+				<span>
+					{t('Shop ·')} {shop?.memberFollowers ?? 0} {t('followers')}
+				</span>
 			</Stack>
 		);
 	} else {
@@ -34,7 +36,9 @@ const TopShopCard = (props: TopShopProps) => {
 				<img src={shopImage} alt="" />
 
 				<strong>{shop?.shopName || shop?.memberNick}</strong>
-				<span>{t("Shop ·")}{' '}{shop?.memberFollowers ?? 0}{' '}{t("followers")}</span>
+				<span>
+					{t('Shop ·')} {shop?.memberFollowers ?? 0} {t('followers')}
+				</span>
 			</Stack>
 		);
 	}

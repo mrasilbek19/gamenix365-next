@@ -79,7 +79,10 @@ const AdminProducts: NextPage = ({ initialInquiry, ...props }: any) => {
 	const tabChangeHandler = async (event: any, newValue: string) => {
 		setValue(newValue);
 
-		setProductsInquiry({ ...productsInquiry, page: 1, sort: 'createdAt',
+		setProductsInquiry({
+			...productsInquiry,
+			page: 1,
+			sort: 'createdAt',
 			search: newValue === 'ALL' ? {} : { productStatus: newValue as ProductStatus },
 		});
 	};
@@ -120,7 +123,9 @@ const AdminProducts: NextPage = ({ initialInquiry, ...props }: any) => {
 
 	return (
 		<Box component={'div'} className={'content admin-products-page'}>
-			<Typography variant={'h2'} className={'tit'} sx={{ mb: '24px' }}>{t("Product List")}{' '}</Typography>
+			<Typography variant={'h2'} className={'tit'} sx={{ mb: '24px' }}>
+				{t('Product List')}{' '}
+			</Typography>
 			<Box component={'div'} className={'table-wrap'}>
 				<Box component={'div'} sx={{ width: '100%', typography: 'body1' }}>
 					<TabContext value={value}>
@@ -130,22 +135,30 @@ const AdminProducts: NextPage = ({ initialInquiry, ...props }: any) => {
 									onClick={(e: any) => tabChangeHandler(e, 'ALL')}
 									value="ALL"
 									className={value === 'ALL' ? 'li on' : 'li'}
-								>{t("All")}{' '}</ListItem>
+								>
+									{t('All')}{' '}
+								</ListItem>
 								<ListItem
 									onClick={(e: any) => tabChangeHandler(e, 'PROCESS')}
 									value="PROCESS"
 									className={value === 'PROCESS' ? 'li on' : 'li'}
-								>{t("Active")}{' '}</ListItem>
+								>
+									{t('Active')}{' '}
+								</ListItem>
 								<ListItem
 									onClick={(e: any) => tabChangeHandler(e, 'FINISHED')}
 									value="FINISHED"
 									className={value === 'FINISHED' ? 'li on' : 'li'}
-								>{t("Sold")}{' '}</ListItem>
+								>
+									{t('Sold')}{' '}
+								</ListItem>
 								<ListItem
 									onClick={(e: any) => tabChangeHandler(e, 'PAUSE')}
 									value="PAUSE"
 									className={value === 'PAUSE' ? 'li on' : 'li'}
-								>{t("Paused")}{' '}</ListItem>
+								>
+									{t('Paused')}{' '}
+								</ListItem>
 							</List>
 							<Divider />
 

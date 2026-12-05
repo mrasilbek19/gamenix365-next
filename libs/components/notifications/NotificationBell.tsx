@@ -102,7 +102,7 @@ export function Notifications({ preview = false, onSelect }: { preview?: boolean
 	return (
 		<Stack className="notification-panel" spacing={2} sx={{ width: '100%', p: preview ? 2 : 0 }}>
 			<Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
-				<Typography variant={preview ? 'h6' : 'h5'}>{t("Notifications")}</Typography>
+				<Typography variant={preview ? 'h6' : 'h5'}>{t('Notifications')}</Typography>
 				<Button
 					size="small"
 					startIcon={<DoneAllIcon />}
@@ -116,12 +116,14 @@ export function Notifications({ preview = false, onSelect }: { preview?: boolean
 							setMessage(err.message);
 						}
 					}}
-				>{t("Read all")}{' '}</Button>
+				>
+					{t('Read all')}{' '}
+				</Button>
 			</Stack>
 			{!preview && (
 				<Stack direction={{ xs: 'column', sm: 'row' }} gap={2} alignItems="center">
 					<FormControlLabel
-						label={t("Unread only")}
+						label={t('Unread only')}
 						control={
 							<Switch
 								checked={unread}
@@ -135,7 +137,7 @@ export function Notifications({ preview = false, onSelect }: { preview?: boolean
 					<TextField
 						size="small"
 						select
-						label={t("Category")}
+						label={t('Category')}
 						value={group}
 						onChange={(e) => {
 							setGroup(e.target.value);
@@ -143,7 +145,7 @@ export function Notifications({ preview = false, onSelect }: { preview?: boolean
 						}}
 						sx={{ minWidth: 180 }}
 					>
-						<MenuItem value="">{t("All notifications")}</MenuItem>
+						<MenuItem value="">{t('All notifications')}</MenuItem>
 						{Object.values(NotificationGroup).map((value) => (
 							<MenuItem key={value} value={value}>
 								{t('enum.NotificationGroup.' + value)}
@@ -153,7 +155,7 @@ export function Notifications({ preview = false, onSelect }: { preview?: boolean
 				</Stack>
 			)}
 			{(translateMessage(message) || error) && (
-				<Alert severity="error" action={<Button onClick={() => void refetch().catch(() => {})}>{t("Retry")}</Button>}>
+				<Alert severity="error" action={<Button onClick={() => void refetch().catch(() => {})}>{t('Retry')}</Button>}>
 					{translateMessage(message || error?.message)}
 				</Alert>
 			)}
@@ -175,7 +177,9 @@ export function Notifications({ preview = false, onSelect }: { preview?: boolean
 					>
 						<Stack direction="row" gap={1} alignItems="center">
 							<Typography fontWeight={600}>{item.notificationTitle}</Typography>
-							{item.notificationStatus === NotificationStatus.WAIT && <Chip label={t("New")} size="small" color="primary" />}
+							{item.notificationStatus === NotificationStatus.WAIT && (
+								<Chip label={t('New')} size="small" color="primary" />
+							)}
 						</Stack>
 						{item.notificationDesc && (
 							<Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
@@ -193,17 +197,23 @@ export function Notifications({ preview = false, onSelect }: { preview?: boolean
 										void markRead(item);
 										onSelect?.();
 									}}
-								>{t("View details")}{' '}</Link>
+								>
+									{t('View details')}{' '}
+								</Link>
 							)}
 							{item.notificationStatus === NotificationStatus.WAIT && (
-								<Button size="small" disabled={!!pending} onClick={() => void markRead(item)}>{t("Mark read")}{' '}</Button>
+								<Button size="small" disabled={!!pending} onClick={() => void markRead(item)}>
+									{t('Mark read')}{' '}
+								</Button>
 							)}
 						</Stack>
 					</div>
 				))
 			)}
 			{preview ? (
-				<Link href="/mypage?category=notifications" onClick={onSelect}>{t("See all notifications")}{' '}</Link>
+				<Link href="/mypage?category=notifications" onClick={onSelect}>
+					{t('See all notifications')}{' '}
+				</Link>
 			) : (
 				<Pagination
 					page={page}

@@ -28,8 +28,14 @@ const App = ({ Component, pageProps }: AppProps) => {
 	const router = useRouter();
 	const { t, i18n } = useTranslation('common');
 	const mode = useReactiveVar(themeVar);
-	const theme = useMemo(() => createTheme((mode === 'dark' ? dark : light) as ThemeOptions,
-		router.locale === 'kr' ? muiKr : router.locale === 'ru' ? muiRu : muiEn), [mode, router.locale]);
+	const theme = useMemo(
+		() =>
+			createTheme(
+				(mode === 'dark' ? dark : light) as ThemeOptions,
+				router.locale === 'kr' ? muiKr : router.locale === 'ru' ? muiRu : muiEn,
+			),
+		[mode, router.locale],
+	);
 	const client = useApollo(pageProps.initialApolloState);
 	const languageRestored = React.useRef(false);
 
@@ -41,7 +47,9 @@ const App = ({ Component, pageProps }: AppProps) => {
 			// Explicit localized links take precedence over an earlier saved choice.
 			const explicit = /^\/(en|kr|ru)(\/|$)/.test(window.location.pathname);
 			let saved: unknown;
-			try { saved = localStorage.getItem('locale'); } catch {}
+			try {
+				saved = localStorage.getItem('locale');
+			} catch {}
 			if (!explicit && isLanguage(saved) && saved !== language) {
 				void changeLanguage(router, saved);
 				return;
@@ -56,19 +64,38 @@ const App = ({ Component, pageProps }: AppProps) => {
 	useEffect(() => {
 		const localizeValidation = (event: Event) => {
 			const input = event.target;
-			if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement || input instanceof HTMLSelectElement)) return;
+			if (
+				!(
+					input instanceof HTMLInputElement ||
+					input instanceof HTMLTextAreaElement ||
+					input instanceof HTMLSelectElement
+				)
+			)
+				return;
 			input.setCustomValidity('');
 			if (!input.validity.valid) {
 				input.dataset.localizedValidation = 'true';
-				input.setCustomValidity(t(input.validity.valueMissing ? 'Required field' :
-					input instanceof HTMLInputElement && input.type === 'email' && input.validity.typeMismatch ? 'Enter a valid email address.' : 'Enter a valid value'));
+				input.setCustomValidity(
+					t(
+						input.validity.valueMissing
+							? 'Required field'
+							: input instanceof HTMLInputElement && input.type === 'email' && input.validity.typeMismatch
+							? 'Enter a valid email address.'
+							: 'Enter a valid value',
+					),
+				);
 			}
 		};
 		const clearValidation = (event: Event) => {
 			const input = event.target as HTMLInputElement;
-			if (input?.dataset?.localizedValidation) { input.setCustomValidity(''); delete input.dataset.localizedValidation; }
+			if (input?.dataset?.localizedValidation) {
+				input.setCustomValidity('');
+				delete input.dataset.localizedValidation;
+			}
 		};
-		document.querySelectorAll('[data-localized-validation]').forEach(input => localizeValidation({ target: input } as unknown as Event));
+		document
+			.querySelectorAll('[data-localized-validation]')
+			.forEach((input) => localizeValidation({ target: input } as unknown as Event));
 		document.addEventListener('invalid', localizeValidation, true);
 		document.addEventListener('input', clearValidation, true);
 		return () => {
@@ -121,6 +148,11 @@ const App = ({ Component, pageProps }: AppProps) => {
 
 // Include resources for every route, including admin and Next's error pages,
 // which do not all export serverSideTranslations.
-export default appWithTranslation(App, { ...i18nConfig, resources: {
-	en: { common: en }, kr: { common: kr }, ru: { common: ru },
-} });
+export default appWithTranslation(App, {
+	...i18nConfig,
+	resources: {
+		en: { common: en },
+		kr: { common: kr },
+		ru: { common: ru },
+	},
+});

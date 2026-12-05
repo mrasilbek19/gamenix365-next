@@ -31,7 +31,8 @@ const questions = [
 	{
 		category: 'Orders',
 		question: 'Does confirming an order take an online payment?',
-		answer: 'Saving an order does not collect payment. For KakaoPay orders, complete the test payment before confirming the order in My Orders.',
+		answer:
+			'Saving an order does not collect payment. For KakaoPay orders, complete the test payment before confirming the order in My Orders.',
 	},
 	{
 		category: 'Orders',
@@ -131,7 +132,7 @@ const Faq = () => {
 					</Accordion>
 				))}
 				{!visible.length && (
-					<EmptyState title={t("No matching questions.")} description={t("Try another keyword or category.")} />
+					<EmptyState title={t('No matching questions.')} description={t('Try another keyword or category.')} />
 				)}
 			</Stack>
 		</Stack>

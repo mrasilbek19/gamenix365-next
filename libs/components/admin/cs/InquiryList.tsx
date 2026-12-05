@@ -141,8 +141,8 @@ export const InquiryList = (props: InquiryPanelListType) => {
 
 							return (
 								<TableRow hover key={'member._id'} sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
-									<TableCell align="left">{t("mb id")}</TableCell>
-									<TableCell align="left">{t("member.mb_full_name")}</TableCell>
+									<TableCell align="left">{t('mb id')}</TableCell>
+									<TableCell align="left">{t('member.mb_full_name')}</TableCell>
 									<TableCell align="left" className={'name'}>
 										<Stack direction={'row'}>
 											<Link href={`/_admin/users/detail?mb_id=$'{member._id'}`}>
@@ -151,13 +151,15 @@ export const InquiryList = (props: InquiryPanelListType) => {
 												</div>
 											</Link>
 											<Link href={`/_admin/users/detail?mb_id=${'member._id'}`}>
-												<div>{t("member.mb_nick")}</div>
+												<div>{t('member.mb_nick')}</div>
 											</Link>
 										</Stack>
 									</TableCell>
-									<TableCell align="left">{t("member.mb_phone")}</TableCell>
+									<TableCell align="left">{t('member.mb_phone')}</TableCell>
 									<TableCell align="center">
-										<Button onClick={(e: any) => handleMenuIconClick(e, index)} className={'badge success'}>{t("member.mb_type")}{' '}</Button>
+										<Button onClick={(e: any) => handleMenuIconClick(e, index)} className={'badge success'}>
+											{t('member.mb_type')}{' '}
+										</Button>
 
 										<Menu
 											className={'menu-modal'}
@@ -171,10 +173,14 @@ export const InquiryList = (props: InquiryPanelListType) => {
 											sx={{ p: 1 }}
 										>
 											<MenuItem onClick={(e) => generateMentorTypeHandle('member._id', 'mentor', 'originate')}>
-												<Typography variant={'subtitle1'} component={'span'}>{t("MENTOR")}{' '}</Typography>
+												<Typography variant={'subtitle1'} component={'span'}>
+													{t('MENTOR')}{' '}
+												</Typography>
 											</MenuItem>
 											<MenuItem onClick={(e) => generateMentorTypeHandle('member._id', 'user', 'remove')}>
-												<Typography variant={'subtitle1'} component={'span'}>{t("USER")}{' '}</Typography>
+												<Typography variant={'subtitle1'} component={'span'}>
+													{t('USER')}{' '}
+												</Typography>
 											</MenuItem>
 										</Menu>
 									</TableCell>

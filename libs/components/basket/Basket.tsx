@@ -41,7 +41,7 @@ export default function Basket({ light = false }: { light?: boolean }) {
 	return (
 		<div className="basket-menu" style={{ display: 'flex', alignItems: 'center', color: light ? '#fff' : undefined }}>
 			<IconButton
-				aria-label={t("Open shopping basket")}
+				aria-label={t('Open shopping basket')}
 				aria-haspopup="dialog"
 				aria-expanded={Boolean(anchor)}
 				onClick={(event: any) => {
@@ -65,19 +65,26 @@ export default function Basket({ light = false }: { light?: boolean }) {
 				PaperProps={{ sx: { width: 400, maxWidth: 'calc(100vw - 24px)', mt: 1 } }}
 				MenuListProps={{ role: 'presentation', className: 'basket-content' }}
 			>
-				<Stack role="dialog" aria-label={t("Shopping basket")} spacing={2} sx={{ p: 2 }}>
+				<Stack role="dialog" aria-label={t('Shopping basket')} spacing={2} sx={{ p: 2 }}>
 					<Stack direction="row" alignItems="center" justifyContent="space-between">
-						<Typography variant="h6">{t("Your basket")}</Typography>
+						<Typography variant="h6">{t('Your basket')}</Typography>
 						{!!cartItems.length && (
-							<IconButton aria-label={t("Clear basket")} onClick={onDeleteAll}>
+							<IconButton aria-label={t('Clear basket')} onClick={onDeleteAll}>
 								<DeleteOutlineIcon />
 							</IconButton>
 						)}
 					</Stack>
 					{translateMessage(message) && <Alert severity="error">{translateMessage(message)}</Alert>}
-					{legacyPrices && <Alert severity="warning">{t('Legacy products require approved KRW repricing before checkout.')}</Alert>}
+					{legacyPrices && (
+						<Alert severity="warning">{t('Legacy products require approved KRW repricing before checkout.')}</Alert>
+					)}
 					{!cartItems.length ? (
-						<EmptyState title={t("Your basket is empty.")} actionLabel={t("Browse products")} href="/product" onAction={() => setAnchor(null)} />
+						<EmptyState
+							title={t('Your basket is empty.')}
+							actionLabel={t('Browse products')}
+							href="/product"
+							onAction={() => setAnchor(null)}
+						/>
 					) : (
 						<>
 							<Stack spacing={2} sx={{ maxHeight: 300, overflowY: 'auto' }}>
@@ -134,10 +141,12 @@ export default function Basket({ light = false }: { light?: boolean }) {
 							</Stack>
 							<Divider />
 							<Stack direction="row" justifyContent="space-between">
-								<Typography>{t("Subtotal")}</Typography>
+								<Typography>{t('Subtotal')}</Typography>
 								<Typography>{legacyPrices ? '—' : formatKrw(subtotal, i18n.language)}</Typography>
 							</Stack>
-							<Button variant="contained" disabled={legacyPrices} onClick={handleOrder}>{t("Place order")}{' '}</Button>
+							<Button variant="contained" disabled={legacyPrices} onClick={handleOrder}>
+								{t('Place order')}{' '}
+							</Button>
 						</>
 					)}
 				</Stack>

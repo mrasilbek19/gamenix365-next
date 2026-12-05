@@ -35,11 +35,13 @@ const ShopByCategory = () => {
 			<Stack className={'container'}>
 				<Stack className={'info-box'}>
 					<Box component={'div'} className={'left'}>
-						<span className={'section-label'}>{t("FIND YOUR NEXT UPGRADE")}</span>
-						<h2>{t("Shop by Category")}</h2>
-						<p>{t("Start with the equipment that matters to your setup.")}</p>
+						<span className={'section-label'}>{t('FIND YOUR NEXT UPGRADE')}</span>
+						<h2>{t('Shop by Category')}</h2>
+						<p>{t('Start with the equipment that matters to your setup.')}</p>
 					</Box>
-					<Link href={'/product'} className={'view-all'}>{t("All Categories →")}{' '}</Link>
+					<Link href={'/product'} className={'view-all'}>
+						{t('All Categories →')}{' '}
+					</Link>
 				</Stack>
 				<Stack className={'category-grid'}>
 					{categories.map((category) => {

@@ -3,7 +3,12 @@ import { gql } from '@apollo/client';
 export const PREPARE_ORDER_PAYMENT = gql`
 	mutation PrepareOrderPayment($orderId: String!) {
 		prepareOrderPayment(orderId: $orderId) {
-			paymentId orderName totalAmount storeId channelKey checkoutToken
+			paymentId
+			orderName
+			totalAmount
+			storeId
+			channelKey
+			checkoutToken
 		}
 	}
 `;
@@ -11,8 +16,15 @@ export const PREPARE_ORDER_PAYMENT = gql`
 export const VERIFY_ORDER_PAYMENT = gql`
 	mutation VerifyOrderPayment($orderId: String!) {
 		verifyOrderPayment(orderId: $orderId) {
-			status verifiedSuccess cancellationPending checkoutAvailable
-			order { _id memberId orderStatus }
+			status
+			verifiedSuccess
+			cancellationPending
+			checkoutAvailable
+			order {
+				_id
+				memberId
+				orderStatus
+			}
 		}
 	}
 `;
@@ -20,8 +32,15 @@ export const VERIFY_ORDER_PAYMENT = gql`
 export const CANCEL_ORDER_PAYMENT = gql`
 	mutation CancelOrderPayment($orderId: String!) {
 		cancelOrderPayment(orderId: $orderId) {
-			status verifiedSuccess cancellationPending checkoutAvailable
-			order { _id memberId orderStatus }
+			status
+			verifiedSuccess
+			cancellationPending
+			checkoutAvailable
+			order {
+				_id
+				memberId
+				orderStatus
+			}
 		}
 	}
 `;

@@ -85,8 +85,12 @@ export const restoreCart = (memberId = userVar()._id, keepGuest = false) => {
 export const addToCart = (product: Product, quantity = 1) => {
 	const cart = cartVar();
 
-	if (product.currency !== 'KRW' || !Number.isSafeInteger(product.productPrice) || product.productPrice < 0 ||
-		cart.some((item) => item.product.currency !== 'KRW')) {
+	if (
+		product.currency !== 'KRW' ||
+		!Number.isSafeInteger(product.productPrice) ||
+		product.productPrice < 0 ||
+		cart.some((item) => item.product.currency !== 'KRW')
+	) {
 		throw new Error('Legacy products require approved KRW repricing before checkout.');
 	}
 

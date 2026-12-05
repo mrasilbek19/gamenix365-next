@@ -127,14 +127,8 @@ interface ProductPanelListType {
 
 export const ProductPanelList = (props: ProductPanelListType) => {
 	const { t, i18n } = useTranslation('common');
-	const {
-		products,
-		anchorEl,
-		menuIconClickHandler,
-		menuIconCloseHandler,
-		updateProductHandler,
-		removeProductHandler,
-	} = props;
+	const { products, anchorEl, menuIconClickHandler, menuIconCloseHandler, updateProductHandler, removeProductHandler } =
+		props;
 
 	return (
 		<Stack>
@@ -146,7 +140,7 @@ export const ProductPanelList = (props: ProductPanelListType) => {
 						{products.length === 0 && (
 							<TableRow>
 								<TableCell align="center" colSpan={8}>
-									<span className={'no-data'}>{t("data not found!")}</span>
+									<span className={'no-data'}>{t('data not found!')}</span>
 								</TableCell>
 							</TableRow>
 						)}
@@ -179,7 +173,9 @@ export const ProductPanelList = (props: ProductPanelListType) => {
 												</Stack>
 											)}
 										</TableCell>
-										<TableCell align="center">{formatProductPrice(product, i18n.language, t('KRW repricing required'))}</TableCell>
+										<TableCell align="center">
+											{formatProductPrice(product, i18n.language, t('KRW repricing required'))}
+										</TableCell>
 										<TableCell align="center">{product.memberData?.memberNick}</TableCell>
 										<TableCell align="center">{product.productLeftCount}</TableCell>
 										<TableCell align="center">{t('enum.ProductType.' + product.productType)}</TableCell>
@@ -195,7 +191,9 @@ export const ProductPanelList = (props: ProductPanelListType) => {
 											)}
 
 											{product.productStatus === ProductStatus.FINISHED && (
-												<Button className={'badge warning'}>{product.deletedAt ? t("Deleted") : t('enum.ProductStatus.' + product.productStatus)}</Button>
+												<Button className={'badge warning'}>
+													{product.deletedAt ? t('Deleted') : t('enum.ProductStatus.' + product.productStatus)}
+												</Button>
 											)}
 
 											{!product.deletedAt && product.productStatus !== ProductStatus.FINISHED && (
@@ -227,7 +225,13 @@ export const ProductPanelList = (props: ProductPanelListType) => {
 																	</Typography>
 																</MenuItem>
 															))}
-														<MenuItem onClick={() => updateProductHandler({ _id: product._id, deletedAt: new Date().toISOString() })}>{t("Delete")}</MenuItem>
+														<MenuItem
+															onClick={() =>
+																updateProductHandler({ _id: product._id, deletedAt: new Date().toISOString() })
+															}
+														>
+															{t('Delete')}
+														</MenuItem>
 													</Menu>
 												</>
 											)}

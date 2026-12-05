@@ -121,14 +121,14 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 							<Stack className={'image-info'}>
 								<span className={'community-mark'}>G365</span>
 								<Stack className={'community-name'}>
-									<Typography className={'name'}>{t("Gamenix Community")}</Typography>
+									<Typography className={'name'}>{t('Gamenix Community')}</Typography>
 								</Stack>
 							</Stack>
 
 							<Stack>
 								<TabList
 									orientation="vertical"
-									aria-label={t("lab API tabs example")}
+									aria-label={t('lab API tabs example')}
 									TabIndicatorProps={{
 										style: { display: 'none' },
 									}}
@@ -136,34 +136,40 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 								>
 									<Tab
 										value={'FREE'}
-										label={t("Free Board")}
+										label={t('Free Board')}
 										className={`tab-button ${searchCommunity.search.articleCategory == 'FREE' ? 'active' : ''}`}
 									/>
 									<Tab
 										value={'RECOMMEND'}
-										label={t("Recommendation")}
+										label={t('Recommendation')}
 										className={`tab-button ${searchCommunity.search.articleCategory == 'RECOMMEND' ? 'active' : ''}`}
 									/>
 									<Tab
 										value={'NEWS'}
-										label={t("News")}
+										label={t('News')}
 										className={`tab-button ${searchCommunity.search.articleCategory == 'NEWS' ? 'active' : ''}`}
 									/>
 									<Tab
 										value={'HUMOR'}
-										label={t("Humor")}
+										label={t('Humor')}
 										className={`tab-button ${searchCommunity.search.articleCategory == 'HUMOR' ? 'active' : ''}`}
 									/>
 								</TabList>
-								<Button className={'tab-button'} onClick={() => setChatOpen(true)} aria-haspopup={'dialog'}>{t("Open Chatting")}{' '}</Button>
+								<Button className={'tab-button'} onClick={() => setChatOpen(true)} aria-haspopup={'dialog'}>
+									{t('Open Chatting')}{' '}
+								</Button>
 							</Stack>
 						</Stack>
 						<Stack className="right-config">
 							<Stack className="panel-config">
 								<Stack className="title-box">
 									<Stack className="left">
-										<Typography className="title">{t('enum.BoardArticleCategory.' + searchCommunity.search.articleCategory)}{' '}{t("BOARD")}</Typography>
-										<Typography className="sub-title">{t("Express your opinions freely here without content restrictions")}{' '}</Typography>
+										<Typography className="title">
+											{t('enum.BoardArticleCategory.' + searchCommunity.search.articleCategory)} {t('BOARD')}
+										</Typography>
+										<Typography className="sub-title">
+											{t('Express your opinions freely here without content restrictions')}{' '}
+										</Typography>
 									</Stack>
 									<Button
 										onClick={() =>
@@ -175,7 +181,9 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 											})
 										}
 										className="right"
-									>{t("Write")}{' '}</Button>
+									>
+										{t('Write')}{' '}
+									</Button>
 								</Stack>
 
 								<TabPanel value="FREE">
@@ -191,15 +199,19 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 												);
 											})
 										) : boardArticlesLoading ? (
-											<Typography role="status">{t("Loading posts...")}</Typography>
+											<Typography role="status">{t('Loading posts...')}</Typography>
 										) : getBoardArticlesError ? (
 											<Alert severity="error">{translateMessage(getBoardArticlesError.message)}</Alert>
 										) : (
 											<EmptyState
-												title={t("No posts yet.")}
-												description={t("Share your gaming setup or join a conversation.")}
-												actionLabel={t("Write a post")}
-												href={user._id ? "/mypage?category=writeArticle" : "/account/join?referrer=%2Fmypage%3Fcategory%3DwriteArticle"}
+												title={t('No posts yet.')}
+												description={t('Share your gaming setup or join a conversation.')}
+												actionLabel={t('Write a post')}
+												href={
+													user._id
+														? '/mypage?category=writeArticle'
+														: '/account/join?referrer=%2Fmypage%3Fcategory%3DwriteArticle'
+												}
 											/>
 										)}
 									</Stack>
@@ -217,15 +229,19 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 												);
 											})
 										) : boardArticlesLoading ? (
-											<Typography role="status">{t("Loading posts...")}</Typography>
+											<Typography role="status">{t('Loading posts...')}</Typography>
 										) : getBoardArticlesError ? (
 											<Alert severity="error">{translateMessage(getBoardArticlesError.message)}</Alert>
 										) : (
 											<EmptyState
-												title={t("No posts yet.")}
-												description={t("Share your gaming setup or join a conversation.")}
-												actionLabel={t("Write a post")}
-												href={user._id ? "/mypage?category=writeArticle" : "/account/join?referrer=%2Fmypage%3Fcategory%3DwriteArticle"}
+												title={t('No posts yet.')}
+												description={t('Share your gaming setup or join a conversation.')}
+												actionLabel={t('Write a post')}
+												href={
+													user._id
+														? '/mypage?category=writeArticle'
+														: '/account/join?referrer=%2Fmypage%3Fcategory%3DwriteArticle'
+												}
 											/>
 										)}
 									</Stack>
@@ -243,15 +259,19 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 												);
 											})
 										) : boardArticlesLoading ? (
-											<Typography role="status">{t("Loading posts...")}</Typography>
+											<Typography role="status">{t('Loading posts...')}</Typography>
 										) : getBoardArticlesError ? (
 											<Alert severity="error">{translateMessage(getBoardArticlesError.message)}</Alert>
 										) : (
 											<EmptyState
-												title={t("No posts yet.")}
-												description={t("Share your gaming setup or join a conversation.")}
-												actionLabel={t("Write a post")}
-												href={user._id ? "/mypage?category=writeArticle" : "/account/join?referrer=%2Fmypage%3Fcategory%3DwriteArticle"}
+												title={t('No posts yet.')}
+												description={t('Share your gaming setup or join a conversation.')}
+												actionLabel={t('Write a post')}
+												href={
+													user._id
+														? '/mypage?category=writeArticle'
+														: '/account/join?referrer=%2Fmypage%3Fcategory%3DwriteArticle'
+												}
 											/>
 										)}
 									</Stack>
@@ -269,15 +289,19 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 												);
 											})
 										) : boardArticlesLoading ? (
-											<Typography role="status">{t("Loading posts...")}</Typography>
+											<Typography role="status">{t('Loading posts...')}</Typography>
 										) : getBoardArticlesError ? (
 											<Alert severity="error">{translateMessage(getBoardArticlesError.message)}</Alert>
 										) : (
 											<EmptyState
-												title={t("No posts yet.")}
-												description={t("Share your gaming setup or join a conversation.")}
-												actionLabel={t("Write a post")}
-												href={user._id ? "/mypage?category=writeArticle" : "/account/join?referrer=%2Fmypage%3Fcategory%3DwriteArticle"}
+												title={t('No posts yet.')}
+												description={t('Share your gaming setup or join a conversation.')}
+												actionLabel={t('Write a post')}
+												href={
+													user._id
+														? '/mypage?category=writeArticle'
+														: '/account/join?referrer=%2Fmypage%3Fcategory%3DwriteArticle'
+												}
 											/>
 										)}
 									</Stack>

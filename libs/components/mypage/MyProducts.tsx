@@ -97,8 +97,8 @@ const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 		<div id="my-product-page">
 			<Stack className="main-title-box">
 				<Stack className="right-box">
-					<Typography className="main-title">{t("My Products")}</Typography>
-					<Typography className="sub-title">{t("We are glad to see you again!")}</Typography>
+					<Typography className="main-title">{t('My Products')}</Typography>
+					<Typography className="sub-title">{t('We are glad to see you again!')}</Typography>
 				</Stack>
 			</Stack>
 			<Stack className="product-list-box">
@@ -106,34 +106,42 @@ const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 					<Typography
 						onClick={() => changeStatusHandler(ProductStatus.PAUSE)}
 						className={searchFilter.search.productStatus === 'PAUSE' ? 'active-tab-name' : 'tab-name'}
-					>{t("Paused")}{' '}</Typography>
+					>
+						{t('Paused')}{' '}
+					</Typography>
 					<Typography
 						onClick={() => changeStatusHandler(ProductStatus.PROCESS)}
 						className={searchFilter.search.productStatus === 'PROCESS' ? 'active-tab-name' : 'tab-name'}
-					>{t("On Sale")}{' '}</Typography>
+					>
+						{t('On Sale')}{' '}
+					</Typography>
 					<Typography
 						onClick={() => changeStatusHandler(ProductStatus.FINISHED)}
 						className={searchFilter.search.productStatus === 'FINISHED' ? 'active-tab-name' : 'tab-name'}
-					>{t("On Sold")}{' '}</Typography>
+					>
+						{t('On Sold')}{' '}
+					</Typography>
 				</Stack>
 				<Stack className="list-box">
 					<Stack className="listing-title-box">
-						<Typography className="title-text">{t("Listing title")}</Typography>
-						<Typography className="title-text">{t("Date Published")}</Typography>
-						<Typography className="title-text">{t("Status")}</Typography>
-						<Typography className="title-text">{t("View")}</Typography>
-						{searchFilter.search.productStatus !== 'FINISHED' && <Typography className="title-text">{t("Action")}</Typography>}
+						<Typography className="title-text">{t('Listing title')}</Typography>
+						<Typography className="title-text">{t('Date Published')}</Typography>
+						<Typography className="title-text">{t('Status')}</Typography>
+						<Typography className="title-text">{t('View')}</Typography>
+						{searchFilter.search.productStatus !== 'FINISHED' && (
+							<Typography className="title-text">{t('Action')}</Typography>
+						)}
 					</Stack>
 
 					{getShopProductsLoading ? (
-						<Typography role="status">{t("Loading products...")}</Typography>
+						<Typography role="status">{t('Loading products...')}</Typography>
 					) : getShopProductsError ? (
 						<Alert severity="error">{translateMessage(getShopProductsError.message)}</Alert>
 					) : shopProducts?.length === 0 ? (
 						<EmptyState
-							title={t("No shop products found.")}
-							description={t("Add a product or choose another status.")}
-							actionLabel={t("Add product")}
+							title={t('No shop products found.')}
+							description={t('Add a product or choose another status.')}
+							actionLabel={t('Add product')}
 							href="/mypage?category=addProduct"
 						/>
 					) : (

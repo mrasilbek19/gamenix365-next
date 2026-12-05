@@ -63,8 +63,7 @@ const ShopList: NextPage = ({ initialInput, ...props }: any) => {
 		if (router.query.input) {
 			const input_obj = JSON.parse(router?.query?.input as string);
 			setSearchFilter(input_obj);
-		} else
-			router.replace(`/shop?input=${JSON.stringify(searchFilter)}`, `/shop?input=${JSON.stringify(searchFilter)}`);
+		} else router.replace(`/shop?input=${JSON.stringify(searchFilter)}`, `/shop?input=${JSON.stringify(searchFilter)}`);
 
 		setCurrentPage(searchFilter.page === undefined ? 1 : searchFilter.page);
 	}, [router]);
@@ -139,8 +138,8 @@ const ShopList: NextPage = ({ initialInput, ...props }: any) => {
 						<SearchRoundedIcon />
 						<input
 							type="text"
-							placeholder={t("Search shops...")}
-							aria-label={t("Search shops")}
+							placeholder={t('Search shops...')}
+							aria-label={t('Search shops')}
 							value={searchText}
 							onChange={(e: any) => setSearchText(e.target.value)}
 							onKeyDown={(event: any) => {
@@ -156,16 +155,24 @@ const ShopList: NextPage = ({ initialInput, ...props }: any) => {
 						/>
 					</Box>
 					<Box component={'div'} className={'right'}>
-						<span>{t("Sort by")}</span>
+						<span>{t('Sort by')}</span>
 						<div>
 							<Button onClick={sortingClickHandler} endIcon={<KeyboardArrowDownRoundedIcon />}>
 								{t(filterSortName)}
 							</Button>
 							<Menu anchorEl={anchorEl} open={sortingOpen} onClose={sortingCloseHandler} sx={{ paddingTop: '5px' }}>
-								<MenuItem onClick={sortingHandler} id={'recent'} disableRipple>{t("Recent")}{' '}</MenuItem>
-								<MenuItem onClick={sortingHandler} id={'old'} disableRipple>{t("Oldest")}{' '}</MenuItem>
-								<MenuItem onClick={sortingHandler} id={'likes'} disableRipple>{t("Likes")}{' '}</MenuItem>
-								<MenuItem onClick={sortingHandler} id={'views'} disableRipple>{t("Views")}{' '}</MenuItem>
+								<MenuItem onClick={sortingHandler} id={'recent'} disableRipple>
+									{t('Recent')}{' '}
+								</MenuItem>
+								<MenuItem onClick={sortingHandler} id={'old'} disableRipple>
+									{t('Oldest')}{' '}
+								</MenuItem>
+								<MenuItem onClick={sortingHandler} id={'likes'} disableRipple>
+									{t('Likes')}{' '}
+								</MenuItem>
+								<MenuItem onClick={sortingHandler} id={'views'} disableRipple>
+									{t('Views')}{' '}
+								</MenuItem>
 							</Menu>
 						</div>
 					</Box>
@@ -173,12 +180,14 @@ const ShopList: NextPage = ({ initialInput, ...props }: any) => {
 				{getShopsError && <Alert severity={'error'}>{translateMessage(getShopsError.message)}</Alert>}
 				<Stack className={'card-wrap'} aria-busy={getShopsLoading}>
 					{getShopsLoading && !shops.length ? (
-						<Typography className={'shop-list-message'} role={'status'}>{t("Loading shops...")}{' '}</Typography>
+						<Typography className={'shop-list-message'} role={'status'}>
+							{t('Loading shops...')}{' '}
+						</Typography>
 					) : !getShopsError && shops?.length === 0 ? (
 						<div className={'no-data'}>
 							<img src="/img/icons/icoAlert.svg" alt="" />
-							<Typography component={'h2'}>{t("No shops found")}</Typography>
-							<Typography>{t("Try another search to find a gaming shop.")}</Typography>
+							<Typography component={'h2'}>{t('No shops found')}</Typography>
+							<Typography>{t('Try another search to find a gaming shop.')}</Typography>
 						</div>
 					) : (
 						shops.map((shop: Member) => {
@@ -201,9 +210,7 @@ const ShopList: NextPage = ({ initialInput, ...props }: any) => {
 						)}
 					</Stack>
 
-					{shops.length !== 0 && (
-						<span>{t('Shops: {{count}}', { count: total })}</span>
-					)}
+					{shops.length !== 0 && <span>{t('Shops: {{count}}', { count: total })}</span>}
 				</Stack>
 			</Stack>
 		</Stack>

@@ -221,9 +221,7 @@ const ProductDetail: NextPage = () => {
 										<Typography>{product?.productLikes}</Typography>
 									</Stack>
 								</Stack>
-								<Typography>
-									{formatProductPrice(product, i18n.language, t('KRW repricing required'))}
-								</Typography>
+								<Typography>{formatProductPrice(product, i18n.language, t('KRW repricing required'))}</Typography>
 							</Stack>
 						</Stack>
 						<Stack className={'images'}>
@@ -246,7 +244,7 @@ const ProductDetail: NextPage = () => {
 									const imagePath: string = imageUrl(subImg);
 									return (
 										<Stack className={'sub-img-box'} onClick={() => changeImageHandler(subImg)} key={subImg}>
-											<img src={imagePath} alt={t("sub-image")} />
+											<img src={imagePath} alt={t('sub-image')} />
 										</Stack>
 									);
 								})}
@@ -298,22 +296,22 @@ const ProductDetail: NextPage = () => {
 							<Stack className={'options-config'}>
 								<Stack className={'option'}>
 									<Stack className={'option-includes'}>
-										<Typography className={'title'}>{t("Category")}</Typography>
+										<Typography className={'title'}>{t('Category')}</Typography>
 										<Typography className={'option-data'}>{t('enum.ProductType.' + product?.productType)}</Typography>
 									</Stack>
 								</Stack>
 							</Stack>
 							<Stack className={'prop-desc-config'}>
 								<Stack className={'top'}>
-									<Typography className={'title'}>{t("Product Description")}</Typography>
-									<Typography className={'desc'}>{product?.productDesc ?? t("No Description!")}</Typography>
+									<Typography className={'title'}>{t('Product Description')}</Typography>
+									<Typography className={'desc'}>{product?.productDesc ?? t('No Description!')}</Typography>
 								</Stack>
 								<Stack className={'bottom'}>
-									<Typography className={'title'}>{t("Product Details")}</Typography>
+									<Typography className={'title'}>{t('Product Details')}</Typography>
 									<Stack className={'info-box'}>
 										<Stack className={'left'}>
 											<Box component={'div'} className={'info'}>
-												<Typography className={'title'}>{t("Price")}</Typography>
+												<Typography className={'title'}>{t('Price')}</Typography>
 												<Typography className={'data'}>
 													{formatProductPrice(product, i18n.language, t('KRW repricing required'))}
 												</Typography>
@@ -321,13 +319,13 @@ const ProductDetail: NextPage = () => {
 										</Stack>
 										<Stack className={'right'}>
 											<Box component={'div'} className={'info'}>
-												<Typography className={'title'}>{t("Listed")}</Typography>
+												<Typography className={'title'}>{t('Listed')}</Typography>
 												<Typography className={'data'}>
 													{formatDate(product?.createdAt, router.locale, { year: 'numeric' })}
 												</Typography>
 											</Box>
 											<Box component={'div'} className={'info'}>
-												<Typography className={'title'}>{t("Product Type")}</Typography>
+												<Typography className={'title'}>{t('Product Type')}</Typography>
 												<Typography className={'data'}>{t('enum.ProductType.' + product?.productType)}</Typography>
 											</Box>
 										</Stack>
@@ -345,7 +343,7 @@ const ProductDetail: NextPage = () => {
 						</Stack>
 						<Stack className={'right-config'}>
 							<Stack className={'info-box'}>
-								<Typography className={'main-title'}>{t("Get More Information")}</Typography>
+								<Typography className={'main-title'}>{t('Get More Information')}</Typography>
 								<Stack className={'image-info'}>
 									<img
 										className={'member-image'}
@@ -379,13 +377,21 @@ const ProductDetail: NextPage = () => {
 											</svg>
 											<Typography className={'number'}>{product?.memberData?.memberPhone}</Typography>
 										</Stack>
-										<Link href={`/shop/detail?shopId=${product?.memberId}`} className="listings">{t("View Listings")}{' '}</Link>
+										<Link href={`/shop/detail?shopId=${product?.memberId}`} className="listings">
+											{t('View Listings')}{' '}
+										</Link>
 									</Stack>
 								</Stack>
 							</Stack>
 							<Stack className={'info-box'} spacing={2}>
-								<Typography variant="body2">{t("Private messaging is coming soon. Visit the shop to browse its products and contact information.")}{' '}</Typography>
-								<Button component={Link} href={`/shop/detail?shopId=${product?.memberId}`} variant="outlined">{t("Visit shop")}{' '}</Button>
+								<Typography variant="body2">
+									{t(
+										'Private messaging is coming soon. Visit the shop to browse its products and contact information.',
+									)}{' '}
+								</Typography>
+								<Button component={Link} href={`/shop/detail?shopId=${product?.memberId}`} variant="outlined">
+									{t('Visit shop')}{' '}
+								</Button>
 							</Stack>
 						</Stack>
 					</Stack>
@@ -393,7 +399,7 @@ const ProductDetail: NextPage = () => {
 						<Stack className={'similar-products-config'}>
 							<Stack className={'title-pagination-box'}>
 								<Stack className={'title-box'}>
-									<Typography className={'main-title'}>{t("Related Products")}</Typography>
+									<Typography className={'main-title'}>{t('Related Products')}</Typography>
 									<Typography className={'sub-title'}>{t('More equipment from our marketplace.')}</Typography>
 								</Stack>
 								<Stack className={'pagination-box'}>

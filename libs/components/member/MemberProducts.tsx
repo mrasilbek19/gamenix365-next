@@ -19,7 +19,10 @@ const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const { memberId } = router.query;
-	const [searchFilter, setSearchFilter] = useProductBrowse(initialInput, typeof memberId === 'string' ? memberId : undefined);
+	const [searchFilter, setSearchFilter] = useProductBrowse(
+		initialInput,
+		typeof memberId === 'string' ? memberId : undefined,
+	);
 	const [shopProducts, setShopProducts] = useState<Product[]>([]);
 	const [total, setTotal] = useState<number>(0);
 
@@ -45,7 +48,6 @@ const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 		getProductsRefetch().then();
 	}, [searchFilter]);
 
-
 	/** HANDLERS **/
 	const paginationHandler = (e: T, value: number) => {
 		setSearchFilter({ ...searchFilter, page: value });
@@ -55,24 +57,27 @@ const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 		<div id="member-products-page">
 			<Stack className="main-title-box">
 				<Stack className="right-box">
-					<Typography className="main-title">{t("Products")}</Typography>
+					<Typography className="main-title">{t('Products')}</Typography>
 				</Stack>
 			</Stack>
 			<Stack className="products-list-box">
-				<ProductCategories types={searchFilter.search.typeList} onChange={types => setSearchFilter(selectProductTypes(searchFilter, types))} />
+				<ProductCategories
+					types={searchFilter.search.typeList}
+					onChange={(types) => setSearchFilter(selectProductTypes(searchFilter, types))}
+				/>
 				<Stack className="list-box">
 					{shopProducts?.length > 0 && (
 						<Stack className="listing-title-box">
-							<Typography className="title-text">{t("Listing title")}</Typography>
-							<Typography className="title-text">{t("Date Published")}</Typography>
-							<Typography className="title-text">{t("Status")}</Typography>
-							<Typography className="title-text">{t("View")}</Typography>
+							<Typography className="title-text">{t('Listing title')}</Typography>
+							<Typography className="title-text">{t('Date Published')}</Typography>
+							<Typography className="title-text">{t('Status')}</Typography>
+							<Typography className="title-text">{t('View')}</Typography>
 						</Stack>
 					)}
 					{shopProducts?.length === 0 && (
 						<div className={'no-data'}>
 							<img src="/img/icons/icoAlert.svg" alt="" />
-							<p>{t("No Product found!")}</p>
+							<p>{t('No Product found!')}</p>
 						</div>
 					)}
 					{shopProducts?.map((product: Product) => {

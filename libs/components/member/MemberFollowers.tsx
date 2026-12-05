@@ -71,19 +71,19 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 		<div id="member-follows-page">
 			<Stack className="main-title-box">
 				<Stack className="right-box">
-					<Typography className="main-title">{category === 'followers' ? t("Followers") : t("Followings")}</Typography>
+					<Typography className="main-title">{category === 'followers' ? t('Followers') : t('Followings')}</Typography>
 				</Stack>
 			</Stack>
 			<Stack className="follows-list-box">
 				<Stack className="listing-title-box">
-					<Typography className="title-text">{t("Name")}</Typography>
-					<Typography className="title-text">{t("Details")}</Typography>
-					<Typography className="title-text">{t("Subscription")}</Typography>
+					<Typography className="title-text">{t('Name')}</Typography>
+					<Typography className="title-text">{t('Details')}</Typography>
+					<Typography className="title-text">{t('Subscription')}</Typography>
 				</Stack>
 				{memberFollowers?.length === 0 && (
 					<div className={'no-data'}>
 						<img src="/img/icons/icoAlert.svg" alt="" />
-						<p>{t("No Followers yet!")}</p>
+						<p>{t('No Followers yet!')}</p>
 					</div>
 				)}
 				{memberFollowers.map((follower: Follower) => {
@@ -106,22 +106,29 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 							</Stack>
 							<Stack className={'details-box'}>
 								<Box className={'info-box'} component={'div'}>
-									<p>{t("Followers")}</p>
+									<p>{t('Followers')}</p>
 									<span>({follower?.followerData?.memberFollowers})</span>
 								</Box>
 								{follower?.followerData?.memberType !== 'SHOP' && (
 									<Box className={'info-box'} component={'div'}>
-										<p>{t("Followings")}</p>
+										<p>{t('Followings')}</p>
 										<span>({follower?.followerData?.memberFollowings})</span>
 									</Box>
 								)}
 								<Box className={'info-box'} component={'div'}>
 									{follower?.meLiked && follower?.meLiked[0]?.myFavorite ? (
-										<FavoriteIcon color="primary"
-											onClick={() => likeMemberHandler(follower?.followerData?._id, getMemberFollowersRefetch, followInquiry)} />
+										<FavoriteIcon
+											color="primary"
+											onClick={() =>
+												likeMemberHandler(follower?.followerData?._id, getMemberFollowersRefetch, followInquiry)
+											}
+										/>
 									) : (
 										<FavoriteBorderIcon
-											onClick={() => likeMemberHandler(follower?.followerData?._id, getMemberFollowersRefetch, followInquiry)} />
+											onClick={() =>
+												likeMemberHandler(follower?.followerData?._id, getMemberFollowersRefetch, followInquiry)
+											}
+										/>
 									)}
 									<span>({follower?.followerData?.memberLikes})</span>
 								</Box>
@@ -130,19 +137,27 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 								<Stack className="action-box">
 									{follower.meFollowed && follower.meFollowed[0]?.myFollowing ? (
 										<>
-											<Typography>{t("Following")}</Typography>
+											<Typography>{t('Following')}</Typography>
 											<Button
 												variant="outlined"
 												sx={{ background: '#ed5858', ':hover': { background: '#ee7171' } }}
-												onClick={() => unsubscribeHandler(follower?.followerData?._id, getMemberFollowersRefetch, followInquiry)}
-											>{t("Unfollow")}{' '}</Button>
+												onClick={() =>
+													unsubscribeHandler(follower?.followerData?._id, getMemberFollowersRefetch, followInquiry)
+												}
+											>
+												{t('Unfollow')}{' '}
+											</Button>
 										</>
 									) : (
 										<Button
 											variant="contained"
 											sx={{ background: '#60eb60d4', ':hover': { background: '#60eb60d4' } }}
-											onClick={() => subscribeHandler(follower?.followerData?._id, getMemberFollowersRefetch, followInquiry)}
-										>{t("Follow")}{' '}</Button>
+											onClick={() =>
+												subscribeHandler(follower?.followerData?._id, getMemberFollowersRefetch, followInquiry)
+											}
+										>
+											{t('Follow')}{' '}
+										</Button>
 									)}
 								</Stack>
 							)}

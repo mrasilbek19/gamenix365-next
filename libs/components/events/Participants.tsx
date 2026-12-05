@@ -57,17 +57,17 @@ const Participants = ({ event }: { event: GamingEvent }) => {
 	if (!allowed) return null;
 	return (
 		<Stack className={'event-participants'} spacing={2}>
-			<Typography variant="h5">{t("Participants")}</Typography>
+			<Typography variant="h5">{t('Participants')}</Typography>
 			<TextField
 				select
-				label={t("Application status")}
+				label={t('Application status')}
 				value={status}
 				onChange={(e) => {
 					setStatus(e.target.value);
 					setPage(1);
 				}}
 			>
-				<MenuItem value="">{t("All statuses")}</MenuItem>
+				<MenuItem value="">{t('All statuses')}</MenuItem>
 				{Object.values(ParticipantStatus).map((value) => (
 					<MenuItem key={value} value={value}>
 						{t('enum.ParticipantStatus.' + value)}
@@ -77,15 +77,15 @@ const Participants = ({ event }: { event: GamingEvent }) => {
 			{translateMessage(message) && <Alert severity="error">{translateMessage(message)}</Alert>}
 			{error && <Alert severity="error">{translateMessage(error.message)}</Alert>}
 			{loading ? (
-				<Typography>{t("Loading participants...")}</Typography>
+				<Typography>{t('Loading participants...')}</Typography>
 			) : (
 				<div style={{ overflowX: 'auto' }}>
 					<Table>
 						<TableHead>
 							<TableRow>
-								<TableCell>{t("Member")}</TableCell>
-								<TableCell>{t("Status")}</TableCell>
-								<TableCell>{t("Review")}</TableCell>
+								<TableCell>{t('Member')}</TableCell>
+								<TableCell>{t('Status')}</TableCell>
+								<TableCell>{t('Review')}</TableCell>
 							</TableRow>
 						</TableHead>
 						<TableBody>
@@ -99,11 +99,15 @@ const Participants = ({ event }: { event: GamingEvent }) => {
 												<Button
 													disabled={updating || closed}
 													onClick={() => reviewHandler(participant._id, ParticipantStatus.REGISTERED)}
-												>{t("Approve")}{' '}</Button>
+												>
+													{t('Approve')}{' '}
+												</Button>
 												<Button
 													disabled={updating || closed}
 													onClick={() => reviewHandler(participant._id, ParticipantStatus.REJECTED)}
-												>{t("Reject")}{' '}</Button>
+												>
+													{t('Reject')}{' '}
+												</Button>
 											</>
 										)}
 									</TableCell>
@@ -113,7 +117,7 @@ const Participants = ({ event }: { event: GamingEvent }) => {
 					</Table>
 				</div>
 			)}
-			{!loading && !error && !participants.length && <Typography>{t("No participants found.")}</Typography>}
+			{!loading && !error && !participants.length && <Typography>{t('No participants found.')}</Typography>}
 			<Pagination
 				page={page}
 				count={Math.max(1, Math.ceil((data?.getEventParticipants?.metaCounter?.[0]?.total ?? 0) / 10))}

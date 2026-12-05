@@ -147,7 +147,7 @@ const CommunityArticleList = (props: CommunityArticleListProps) => {
 						{articles.length === 0 && (
 							<TableRow>
 								<TableCell align="center" colSpan={8}>
-									<span className={'no-data'}>{t("data not found!")}</span>
+									<span className={'no-data'}>{t('data not found!')}</span>
 								</TableCell>
 							</TableRow>
 						)}
@@ -165,7 +165,7 @@ const CommunityArticleList = (props: CommunityArticleListProps) => {
 													className={'img_box'}
 												>
 													<IconButton className="btn_window">
-														<Tooltip title={t("Open window")}>
+														<Tooltip title={t('Open window')}>
 															<OpenInBrowserRoundedIcon />
 														</Tooltip>
 													</IconButton>

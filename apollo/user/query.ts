@@ -2,17 +2,34 @@ import { gql } from '@apollo/client';
 
 export const GET_SHIPPING_POLICY = gql`
 	query GetShippingPolicy {
-		getShippingPolicy { currency freeDeliveryThreshold standardDeliveryFee furnitureDeliveryFee }
+		getShippingPolicy {
+			currency
+			freeDeliveryThreshold
+			standardDeliveryFee
+			furnitureDeliveryFee
+		}
 	}
 `;
 
 export const GET_ORDER_PAYMENT = gql`
 	query GetOrderPayment($orderId: String!) {
 		getOrderPayment(orderId: $orderId) {
-			status verifiedSuccess cancellationPending checkoutAvailable
+			status
+			verifiedSuccess
+			cancellationPending
+			checkoutAvailable
 			order {
-				_id memberId shopId orderStatus orderTotal orderSubtotal currency
-				orderDelivery orderDeliveryType orderAddress createdAt
+				_id
+				memberId
+				shopId
+				orderStatus
+				orderTotal
+				orderSubtotal
+				currency
+				orderDelivery
+				orderDeliveryType
+				orderAddress
+				createdAt
 			}
 		}
 	}

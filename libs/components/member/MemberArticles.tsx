@@ -76,18 +76,25 @@ const MemberArticles: NextPage = ({ initialInput, ...props }: any) => {
 		<div id="member-articles-page">
 			<Stack className="main-title-box">
 				<Stack className="right-box">
-					<Typography className="main-title">{t("Articles")}</Typography>
+					<Typography className="main-title">{t('Articles')}</Typography>
 				</Stack>
 			</Stack>
 			<Stack className="articles-list-box">
 				{memberBoArticles?.length === 0 && (
 					<div className={'no-data'}>
 						<img src="/img/icons/icoAlert.svg" alt="" />
-						<p>{t("No Articles found!")}</p>
+						<p>{t('No Articles found!')}</p>
 					</div>
 				)}
 				{memberBoArticles?.map((boardArticle: BoardArticle) => {
-					return <CommunityCard boardArticle={boardArticle} likeArticleHandler={likeArticleHandler} key={boardArticle?._id} size={'small'} />;
+					return (
+						<CommunityCard
+							boardArticle={boardArticle}
+							likeArticleHandler={likeArticleHandler}
+							key={boardArticle?._id}
+							size={'small'}
+						/>
+					);
 				})}
 			</Stack>
 			{memberBoArticles?.length !== 0 && (

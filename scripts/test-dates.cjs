@@ -30,4 +30,6 @@ for (const input of [null, undefined, '', 'invalid']) {
 	assert.equal(formatRelativeDate(input, 'en', now), '');
 }
 assert.equal(value.toISOString(), original);
-console.log('PASS English/Korean/Russian dates, relative past/future/minutes, missing/invalid values and unchanged timestamps');
+console.log(
+	'PASS English/Korean/Russian dates, relative past/future/minutes, missing/invalid values and unchanged timestamps',
+);

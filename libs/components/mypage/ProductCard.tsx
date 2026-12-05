@@ -33,7 +33,13 @@ export const ProductCard = (props: ProductCardProps) => {
 		console.log('+pushEditProduct: ', id);
 		await router.push({
 			pathname: '/mypage',
-			query: { category: 'addProduct', productId: id, page: inquiry?.page ?? 1, limit: inquiry?.limit ?? 5, status: inquiry?.search.productStatus ?? ProductStatus.PROCESS },
+			query: {
+				category: 'addProduct',
+				productId: id,
+				page: inquiry?.page ?? 1,
+				limit: inquiry?.limit ?? 5,
+				status: inquiry?.search.productStatus ?? ProductStatus.PROCESS,
+			},
 		});
 	};
 
@@ -99,16 +105,26 @@ export const ProductCard = (props: ProductCardProps) => {
 						},
 					}}
 				>
-							<MenuItem
-								disableRipple
-								onClick={() => {
-									handleClose();
-									updateProductHandler(product.productStatus === ProductStatus.PROCESS ? ProductStatus.PAUSE : ProductStatus.PROCESS, product?._id);
-								}}
-							>
-								{product.productStatus === ProductStatus.PROCESS ? t("Pause") : t("Activate")}
-							</MenuItem>
-							<MenuItem onClick={() => { handleClose(); updateProductHandler(ProductStatus.FINISHED, product._id); }}>{t("Finished")}</MenuItem>
+					<MenuItem
+						disableRipple
+						onClick={() => {
+							handleClose();
+							updateProductHandler(
+								product.productStatus === ProductStatus.PROCESS ? ProductStatus.PAUSE : ProductStatus.PROCESS,
+								product?._id,
+							);
+						}}
+					>
+						{product.productStatus === ProductStatus.PROCESS ? t('Pause') : t('Activate')}
+					</MenuItem>
+					<MenuItem
+						onClick={() => {
+							handleClose();
+							updateProductHandler(ProductStatus.FINISHED, product._id);
+						}}
+					>
+						{t('Finished')}
+					</MenuItem>
 				</Menu>
 			)}
 

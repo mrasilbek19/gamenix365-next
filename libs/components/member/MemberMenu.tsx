@@ -72,21 +72,27 @@ const MemberMenu = (props: MemberMenuProps) => {
 								variant="outlined"
 								sx={{ background: '#b9b9b9' }}
 								onClick={() => unsubscribeHandler(member?._id, getMemberRefetch, memberId)}
-							>{t("Unfollow")}{' '}</Button>
-							<Typography>{t("Following")}</Typography>
+							>
+								{t('Unfollow')}{' '}
+							</Button>
+							<Typography>{t('Following')}</Typography>
 						</>
 					) : (
 						<Button
 							variant="contained"
 							sx={{ background: '#ff5d18', ':hover': { background: '#ff5d18' } }}
 							onClick={() => subscribeHandler(member?._id, getMemberRefetch, memberId)}
-						>{t("Follow")}{' '}</Button>
+						>
+							{t('Follow')}{' '}
+						</Button>
 					)}
 				</Stack>
 			)}
 			<Stack className={'sections'}>
 				<Stack className={'section'}>
-					<Typography className="title" variant={'h5'}>{t("Details")}{' '}</Typography>
+					<Typography className="title" variant={'h5'}>
+						{t('Details')}{' '}
+					</Typography>
 					<List className={'sub-section'}>
 						{member?.memberType === 'SHOP' && (
 							<ListItem className={category === 'products' ? 'focus' : ''}>
@@ -104,7 +110,9 @@ const MemberMenu = (props: MemberMenuProps) => {
 										) : (
 											<img className={'com-icon'} src={'/img/icons/home.svg'} alt="" />
 										)}
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("Products")}{' '}</Typography>
+										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
+											{t('Products')}{' '}
+										</Typography>
 										<Typography className="count-title" variant="subtitle1">
 											{member?.memberProducts}
 										</Typography>
@@ -154,7 +162,9 @@ const MemberMenu = (props: MemberMenuProps) => {
 											/>
 										</g>
 									</svg>
-									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("Followers")}{' '}</Typography>
+									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
+										{t('Followers')}{' '}
+									</Typography>
 									<Typography className="count-title" variant="subtitle1">
 										{member?.memberFollowers}
 									</Typography>
@@ -204,7 +214,9 @@ const MemberMenu = (props: MemberMenuProps) => {
 												/>
 											</g>
 										</svg>
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("Followings")}{' '}</Typography>
+										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
+											{t('Followings')}{' '}
+										</Typography>
 										<Typography className="count-title" variant="subtitle1">
 											{member?.memberFollowings}
 										</Typography>
@@ -216,7 +228,9 @@ const MemberMenu = (props: MemberMenuProps) => {
 				</Stack>
 				<Stack className={'section'} sx={{ marginTop: '10px' }}>
 					<div>
-						<Typography className="title" variant={'h5'}>{t("Community")}{' '}</Typography>
+						<Typography className="title" variant={'h5'}>
+							{t('Community')}{' '}
+						</Typography>
 						<List className={'sub-section'}>
 							<ListItem className={category === 'articles' ? 'focus' : ''}>
 								<Link
@@ -234,7 +248,9 @@ const MemberMenu = (props: MemberMenuProps) => {
 											<img className={'com-icon'} src={'/img/icons/discovery.svg'} alt="" />
 										)}
 
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>{t("Articles")}{' '}</Typography>
+										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
+											{t('Articles')}{' '}
+										</Typography>
 										<Typography className="count-title" variant="subtitle1">
 											{member?.memberArticles}
 										</Typography>

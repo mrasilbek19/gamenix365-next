@@ -31,7 +31,7 @@ const TopShops = (props: TopShopsProps) => {
 		error: getShopsError,
 		refetch: getShopsRefetch,
 	} = useQuery(GET_SHOPS, {
-		fetchPolicy: "cache-and-network",
+		fetchPolicy: 'cache-and-network',
 		variables: { input: initialInput },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
@@ -45,7 +45,7 @@ const TopShops = (props: TopShopsProps) => {
 			<Stack className={'top-shops'}>
 				<Stack className={'container'}>
 					<Stack className={'info-box'}>
-						<span>{t("Top Shops")}</span>
+						<span>{t('Top Shops')}</span>
 					</Stack>
 					<Stack className={'wrapper'}>
 						<Swiper
@@ -73,12 +73,12 @@ const TopShops = (props: TopShopsProps) => {
 				<Stack className={'container'}>
 					<Stack className={'info-box'}>
 						<Box component={'div'} className={'left'}>
-							<span>{t("Top Shops")}</span>
-							<p>{t("Our Top Shops always ready to serve you")}</p>
+							<span>{t('Top Shops')}</span>
+							<p>{t('Our Top Shops always ready to serve you')}</p>
 						</Box>
 						<Box component={'div'} className={'right'}>
 							<div className={'more-box'} onClick={() => router.push('/shop')}>
-								<span>{t("See All Shops")}</span>
+								<span>{t('See All Shops')}</span>
 								<img src="/img/icons/rightup.svg" alt="" />
 							</div>
 						</Box>

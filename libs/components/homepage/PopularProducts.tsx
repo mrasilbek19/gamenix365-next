@@ -61,18 +61,20 @@ const PopularProducts = (props: PopularProductsProps) => {
 				<Stack className={'info-box'}>
 					<Box component={'div'} className={'left'}>
 						<span className={'section-label'}>{t("THE COMMUNITY'S MOST EXPLORED")}</span>
-						<h2>{t("Popular Products")}</h2>
-						<p>{t("Gaming essentials, ranked by real product views.")}</p>
+						<h2>{t('Popular Products')}</h2>
+						<p>{t('Gaming essentials, ranked by real product views.')}</p>
 					</Box>
-					<Link href={'/product'} className={'view-all'}>{t("View All Products →")}{' '}</Link>
+					<Link href={'/product'} className={'view-all'}>
+						{t('View All Products →')}{' '}
+					</Link>
 				</Stack>
 				<Stack className={'popular-grid'}>
 					{getProductsLoading && popularProducts.length === 0 ? (
-						<Typography role={'status'}>{t("Loading products...")}</Typography>
+						<Typography role={'status'}>{t('Loading products...')}</Typography>
 					) : getProductsError ? (
 						<Alert severity={'error'}>{translateMessage(getProductsError.message)}</Alert>
 					) : popularProducts.length === 0 ? (
-						<Typography>{t("No products available yet.")}</Typography>
+						<Typography>{t('No products available yet.')}</Typography>
 					) : (
 						popularProducts.map((product: Product) => {
 							return (

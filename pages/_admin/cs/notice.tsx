@@ -27,14 +27,16 @@ const AdminNotice: NextPage = (props: any) => {
 		// @ts-ignore
 		<Box component={'div'} className={'content admin-notice-page'}>
 			<Box component={'div'} className={'title flex_space'}>
-				<Typography variant={'h2'}>{t("Notice Management")}</Typography>
+				<Typography variant={'h2'}>{t('Notice Management')}</Typography>
 				<Button
 					className="btn_add"
 					variant={'contained'}
 					size={'medium'}
 					// onClick={() => router.push(`/_admin/cs/faq_create`)}
 				>
-					<AddRoundedIcon sx={{ mr: '8px' }} />{t("ADD")}{' '}</Button>
+					<AddRoundedIcon sx={{ mr: '8px' }} />
+					{t('ADD')}{' '}
+				</Button>
 			</Box>
 			<Box component={'div'} className={'table-wrap'}>
 				<Box component={'div'} sx={{ width: '100%', typography: 'body1' }}>
@@ -45,28 +47,36 @@ const AdminNotice: NextPage = (props: any) => {
 									// onClick={(e) => handleTabChange(e, 'all')}
 									value="all"
 									className={'all' === 'all' ? 'li on' : 'li'}
-								>{t("All (0)")}{' '}</ListItem>
+								>
+									{t('All (0)')}{' '}
+								</ListItem>
 								<ListItem
 									// onClick={(e) => handleTabChange(e, 'active')}
 									value="active"
 									className={'all' === 'all' ? 'li on' : 'li'}
-								>{t("Active (0)")}{' '}</ListItem>
+								>
+									{t('Active (0)')}{' '}
+								</ListItem>
 								<ListItem
 									// onClick={(e) => handleTabChange(e, 'blocked')}
 									value="blocked"
 									className={'all' === 'all' ? 'li on' : 'li'}
-								>{t("Blocked (0)")}{' '}</ListItem>
+								>
+									{t('Blocked (0)')}{' '}
+								</ListItem>
 								<ListItem
 									// onClick={(e) => handleTabChange(e, 'deleted')}
 									value="deleted"
 									className={'all' === 'all' ? 'li on' : 'li'}
-								>{t("Deleted (0)")}{' '}</ListItem>
+								>
+									{t('Deleted (0)')}{' '}
+								</ListItem>
 							</List>
 							<Divider />
 							<Stack className={'search-area'} sx={{ m: '24px' }}>
 								<Select sx={{ width: '160px', mr: '20px' }} value={'searchCategory'}>
-									<MenuItem value={'mb_nick'}>{t("mb_nick")}</MenuItem>
-									<MenuItem value={'mb_id'}>{t("mb_id")}</MenuItem>
+									<MenuItem value={'mb_nick'}>{t('mb_nick')}</MenuItem>
+									<MenuItem value={'mb_id'}>{t('mb_id')}</MenuItem>
 								</Select>
 
 								<OutlinedInput
@@ -74,7 +84,7 @@ const AdminNotice: NextPage = (props: any) => {
 									// onChange={(e) => handleInput(e.target.value)}
 									sx={{ width: '100%' }}
 									className={'search'}
-									placeholder={t("Search user name")}
+									placeholder={t('Search user name')}
 									onKeyDown={(event) => {
 										// if (event.key == 'Enter') searchTargetHandler().then();
 									}}
@@ -82,7 +92,7 @@ const AdminNotice: NextPage = (props: any) => {
 										<>
 											{true && <CancelRoundedIcon onClick={() => {}} />}
 											<InputAdornment position="end" onClick={() => {}}>
-												<img src="/img/icons/search_icon.png" alt={t("searchIcon")} />
+												<img src="/img/icons/search_icon.png" alt={t('searchIcon')} />
 											</InputAdornment>
 										</>
 									}
@@ -92,7 +102,6 @@ const AdminNotice: NextPage = (props: any) => {
 						</Box>
 						<NoticeList
 							// dense={dense}
-							// membersData={membersData}
 							// searchMembers={searchMembers}
 							anchorEl={anchorEl}
 							// handleMenuIconClick={handleMenuIconClick}

@@ -2,9 +2,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const ts = require('typescript');
 for (const ext of ['.ts', '.tsx']) {
-	require.extensions[ext] = (module, file) => module._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), {
-		compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true },
-	}).outputText, file);
+	require.extensions[ext] = (module, file) =>
+		module._compile(
+			ts.transpileModule(fs.readFileSync(file, 'utf8'), {
+				compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true },
+			}).outputText,
+			file,
+		);
 }
 const { formatKrw, formatMoney, formatProductPrice } = require('../libs/money.ts');
 for (const language of ['en', 'kr', 'ru']) {
@@ -25,11 +29,25 @@ assert.equal(formatKrw(1.5, 'en'), '—');
 assert.equal(formatKrw(Number.MAX_SAFE_INTEGER + 1, 'en'), '—');
 assert.equal(formatKrw(-1, 'en'), '—');
 const cart = require('../libs/cart.ts');
-const product = { _id: 'product', memberId: 'shop', productName: 'Keyboard', productType: 'KEYBOARD',
-	productStatus: 'PROCESS', productPrice: 25000, productLeftCount: 10, productImages: [], currency: 'KRW' };
-const legacySnapshot = JSON.stringify({ memberId: '', items: [{ product: { ...product, currency: undefined }, itemQuantity: 1 }] });
+const product = {
+	_id: 'product',
+	memberId: 'shop',
+	productName: 'Keyboard',
+	productType: 'KEYBOARD',
+	productStatus: 'PROCESS',
+	productPrice: 25000,
+	productLeftCount: 10,
+	productImages: [],
+	currency: 'KRW',
+};
+const legacySnapshot = JSON.stringify({
+	memberId: '',
+	items: [{ product: { ...product, currency: undefined }, itemQuantity: 1 }],
+});
 let storageWrites = 0;
-global.window = { localStorage: { getItem: () => legacySnapshot, setItem: () => storageWrites++, removeItem: () => storageWrites++ } };
+global.window = {
+	localStorage: { getItem: () => legacySnapshot, setItem: () => storageWrites++, removeItem: () => storageWrites++ },
+};
 cart.restoreCart();
 assert.deepEqual(cart.cartVar(), []);
 assert.equal(storageWrites, 0);
@@ -44,4 +62,6 @@ cart.addToCart(product, 2);
 assert.equal(cart.cartVar()[0].itemQuantity, 2);
 assert.equal(cart.cartVar()[0].product.currency, 'KRW');
 cart.clearCart();
-console.log('PASS KRW formatting across en/kr/ru, integer safeguards, legacy USD display/repricing protection, and native-KRW basket quantities.');
+console.log(
+	'PASS KRW formatting across en/kr/ru, integer safeguards, legacy USD display/repricing protection, and native-KRW basket quantities.',
+);

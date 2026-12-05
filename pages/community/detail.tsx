@@ -264,13 +264,13 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 						<Stack className={'image-info'}>
 							<span className={'community-mark'}>G365</span>
 							<Stack className={'community-name'}>
-								<Typography className={'name'}>{t("Community Board Article")}</Typography>
+								<Typography className={'name'}>{t('Community Board Article')}</Typography>
 							</Stack>
 						</Stack>
 						<Stack>
 							<Tabs
 								orientation="vertical"
-								aria-label={t("lab API tabs example")}
+								aria-label={t('lab API tabs example')}
 								TabIndicatorProps={{
 									style: { display: 'none' },
 								}}
@@ -279,33 +279,39 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 							>
 								<Tab
 									value={'FREE'}
-									label={t("Free Board")}
+									label={t('Free Board')}
 									className={`tab-button ${articleCategory === 'FREE' ? 'active' : ''}`}
 								/>
 								<Tab
 									value={'RECOMMEND'}
-									label={t("Recommendation")}
+									label={t('Recommendation')}
 									className={`tab-button ${articleCategory === 'RECOMMEND' ? 'active' : ''}`}
 								/>
 								<Tab
 									value={'NEWS'}
-									label={t("News")}
+									label={t('News')}
 									className={`tab-button ${articleCategory === 'NEWS' ? 'active' : ''}`}
 								/>
 								<Tab
 									value={'HUMOR'}
-									label={t("Humor")}
+									label={t('Humor')}
 									className={`tab-button ${articleCategory === 'HUMOR' ? 'active' : ''}`}
 								/>
 							</Tabs>
-							<Button className={'tab-button'} onClick={() => setChatOpen(true)} aria-haspopup={'dialog'}>{t("Open Chatting")}{' '}</Button>
+							<Button className={'tab-button'} onClick={() => setChatOpen(true)} aria-haspopup={'dialog'}>
+								{t('Open Chatting')}{' '}
+							</Button>
 						</Stack>
 					</Stack>
 					<div className="community-detail-config">
 						<Stack className="title-box">
 							<Stack className="left">
-								<Typography className="title">{t(articleCategory)}{' '}{t("BOARD")}</Typography>
-								<Typography className="sub-title">{t("Express your opinions freely here without content restrictions")}{' '}</Typography>
+								<Typography className="title">
+									{t(articleCategory)} {t('BOARD')}
+								</Typography>
+								<Typography className="sub-title">
+									{t('Express your opinions freely here without content restrictions')}{' '}
+								</Typography>
 							</Stack>
 							<Button
 								onClick={() =>
@@ -317,7 +323,9 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 									})
 								}
 								className="right"
-							>{t("Write")}{' '}</Button>
+							>
+								{t('Write')}{' '}
+							</Button>
 						</Stack>
 						<div className="config">
 							<Stack className="first-box-config">
@@ -386,7 +394,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 								<Stack className="leave-comment">
 									<input
 										type="text"
-										placeholder={t("Leave a comment")}
+										placeholder={t('Leave a comment')}
 										value={comment}
 										onChange={(e) => {
 											if (e.target.value.length > 100) return;
@@ -396,13 +404,13 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 									/>
 									<Stack className="button-box">
 										<Typography>{wordsCnt}/100</Typography>
-										<Button onClick={creteCommentHandler}>{t("comment")}</Button>
+										<Button onClick={creteCommentHandler}>{t('comment')}</Button>
 									</Stack>
 								</Stack>
 							</Stack>
 							{total > 0 && (
 								<Stack className="comments">
-									<Typography className="comments-title">{t("Comments")}</Typography>
+									<Typography className="comments-title">{t('Comments')}</Typography>
 								</Stack>
 							)}
 							{comments?.map((commentData, index) => {
@@ -441,7 +449,9 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 																await sweetMixinErrorAlert(err.message);
 															}
 														}}
-													>{t("Remove")}{' '}</Button>
+													>
+														{t('Remove')}{' '}
+													</Button>
 												)}
 												{commentData?.memberId === user?._id && (
 													<Stack className="buttons">
@@ -488,7 +498,9 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 																	boxShadow: 'rgba(99, 99, 99, 0.2) 0px 2px 8px 0px',
 																}}
 															>
-																<Typography variant="h4" color={'var(--color-muted, #62666b)'}>{t("Update comment")}{' '}</Typography>
+																<Typography variant="h4" color={'var(--color-muted, #62666b)'}>
+																	{t('Update comment')}{' '}
+																</Typography>
 																<Stack gap={'20px'}>
 																	<input
 																		autoFocus
@@ -508,12 +520,16 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 																			{updatedCommentWordsCnt}/100
 																		</Typography>
 																		<Stack sx={{ flexDirection: 'row', alignSelf: 'flex-end', gap: '10px' }}>
-																			<Button variant="outlined" color="inherit" onClick={() => cancelButtonHandler()}>{t("Cancel")}{' '}</Button>
+																			<Button variant="outlined" color="inherit" onClick={() => cancelButtonHandler()}>
+																				{t('Cancel')}{' '}
+																			</Button>
 																			<Button
 																				variant="contained"
 																				color="inherit"
 																				onClick={() => updateButtonHandler(updatedCommentId, undefined)}
-																			>{t("Update")}{' '}</Button>
+																			>
+																				{t('Update')}{' '}
+																			</Button>
 																		</Stack>
 																	</Stack>
 																</Stack>

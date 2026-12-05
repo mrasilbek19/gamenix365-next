@@ -12,14 +12,18 @@ const SetupEditorial = () => {
 				<Box component={'div'} className={'setup-image'}>
 					<img
 						src={'/img/homepage/setup.jpg'}
-						alt={t("Gaming setup with a monitor and controllers in purple lighting")}
+						alt={t('Gaming setup with a monitor and controllers in purple lighting')}
 						loading={'lazy'}
 					/>
 					<Stack className={'setup-copy'}>
-						<span className={'section-label'}>{t("BUILD YOUR SPACE")}</span>
-						<h2>{t("LEVEL UP")}{' '}<br />{t("YOUR SETUP.")}{' '}</h2>
-						<p>{t("Find the equipment that makes every session yours.")}</p>
-						<Link href={'/product'}>{t("Explore Equipment")}{' '}<ArrowForwardIcon />
+						<span className={'section-label'}>{t('BUILD YOUR SPACE')}</span>
+						<h2>
+							{t('LEVEL UP')} <br />
+							{t('YOUR SETUP.')}{' '}
+						</h2>
+						<p>{t('Find the equipment that makes every session yours.')}</p>
+						<Link href={'/product'}>
+							{t('Explore Equipment')} <ArrowForwardIcon />
 						</Link>
 					</Stack>
 				</Box>

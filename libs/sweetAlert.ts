@@ -5,24 +5,29 @@ import 'animate.css';
 import { Messages } from './config';
 
 const openAlerts = new Set<() => void>();
-export const refreshLocalizedAlerts = () => openAlerts.forEach(refresh => refresh());
+export const refreshLocalizedAlerts = () => openAlerts.forEach((refresh) => refresh());
 
 // Keep an open confirmation/error in sync with the existing language instance.
 async function localizedAlert(options: SweetAlertOptions) {
- const translated = (): SweetAlertOptions => ({
-  ...options,
-  ...(typeof options.title === 'string' ? { title: translateMessage(options.title) } : {}),
-  ...(typeof options.text === 'string' ? { text: translateMessage(options.text) } : {}),
-  confirmButtonText: i18n?.t(options.confirmButtonText ?? 'Confirm') ?? 'Confirm',
-  cancelButtonText: i18n?.t('Cancel') ?? 'Cancel',
- });
- const refresh = () => { if (Swal.isVisible()) Swal.update(translated()); };
- i18n?.on('languageChanged', refresh);
- openAlerts.add(refresh);
- try { return await Swal.fire(translated()); }
- finally { i18n?.off('languageChanged', refresh); openAlerts.delete(refresh); }
+	const translated = (): SweetAlertOptions => ({
+		...options,
+		...(typeof options.title === 'string' ? { title: translateMessage(options.title) } : {}),
+		...(typeof options.text === 'string' ? { text: translateMessage(options.text) } : {}),
+		confirmButtonText: i18n?.t(options.confirmButtonText ?? 'Confirm') ?? 'Confirm',
+		cancelButtonText: i18n?.t('Cancel') ?? 'Cancel',
+	});
+	const refresh = () => {
+		if (Swal.isVisible()) Swal.update(translated());
+	};
+	i18n?.on('languageChanged', refresh);
+	openAlerts.add(refresh);
+	try {
+		return await Swal.fire(translated());
+	} finally {
+		i18n?.off('languageChanged', refresh);
+		openAlerts.delete(refresh);
+	}
 }
-
 
 export const sweetErrorHandling = async (err: any) => {
 	await localizedAlert({

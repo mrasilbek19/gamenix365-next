@@ -24,7 +24,9 @@ const InquiryArticles: NextPage = (props: any) => {
 
 	return (
 		<Box component={'div'} className={'content admin-inquiry-page'}>
-			<Typography variant={'h2'} className={'tit'} sx={{ mb: '24px' }}>{t("1:1 Inquiry Management")}{' '}</Typography>
+			<Typography variant={'h2'} className={'tit'} sx={{ mb: '24px' }}>
+				{t('1:1 Inquiry Management')}{' '}
+			</Typography>
 			<Box component={'div'} className={'table-wrap'}>
 				<Box component={'div'} sx={{ width: '100%', typography: 'body1' }}>
 					<TabContext value={'value'}>
@@ -34,28 +36,36 @@ const InquiryArticles: NextPage = (props: any) => {
 									// onClick={(e) => handleTabChange(e, 'all')}
 									value="all"
 									className={'all' === 'all' ? 'li on' : 'li'}
-								>{t("All (0)")}{' '}</ListItem>
+								>
+									{t('All (0)')}{' '}
+								</ListItem>
 								<ListItem
 									// onClick={(e) => handleTabChange(e, 'active')}
 									value="active"
 									className={'all' === 'all' ? 'li on' : 'li'}
-								>{t("Active (0)")}{' '}</ListItem>
+								>
+									{t('Active (0)')}{' '}
+								</ListItem>
 								<ListItem
 									// onClick={(e) => handleTabChange(e, 'blocked')}
 									value="blocked"
 									className={'all' === 'all' ? 'li on' : 'li'}
-								>{t("Blocked (0)")}{' '}</ListItem>
+								>
+									{t('Blocked (0)')}{' '}
+								</ListItem>
 								<ListItem
 									// onClick={(e) => handleTabChange(e, 'deleted')}
 									value="deleted"
 									className={'all' === 'all' ? 'li on' : 'li'}
-								>{t("Deleted (0)")}{' '}</ListItem>
+								>
+									{t('Deleted (0)')}{' '}
+								</ListItem>
 							</List>
 							<Divider />
 							<Stack className={'search-area'} sx={{ m: '24px' }}>
 								<Select sx={{ width: '160px', mr: '20px' }} value={'searchCategory'}>
-									<MenuItem value={'mb_nick'}>{t("mb_nick")}</MenuItem>
-									<MenuItem value={'mb_id'}>{t("mb_id")}</MenuItem>
+									<MenuItem value={'mb_nick'}>{t('mb_nick')}</MenuItem>
+									<MenuItem value={'mb_id'}>{t('mb_id')}</MenuItem>
 								</Select>
 
 								<OutlinedInput
@@ -63,7 +73,7 @@ const InquiryArticles: NextPage = (props: any) => {
 									// onChange={(e) => handleInput(e.target.value)}
 									sx={{ width: '100%' }}
 									className={'search'}
-									placeholder={t("Search user name")}
+									placeholder={t('Search user name')}
 									onKeyDown={(event) => {
 										// if (event.key == 'Enter') searchTargetHandler().then();
 									}}
@@ -71,7 +81,7 @@ const InquiryArticles: NextPage = (props: any) => {
 										<>
 											{true && <CancelRoundedIcon onClick={() => {}} />}
 											<InputAdornment position="end" onClick={() => {}}>
-												<img src="/img/icons/search_icon.png" alt={t("searchIcon")} />
+												<img src="/img/icons/search_icon.png" alt={t('searchIcon')} />
 											</InputAdornment>
 										</>
 									}
@@ -81,7 +91,6 @@ const InquiryArticles: NextPage = (props: any) => {
 						</Box>
 						<InquiryList
 							// dense={dense}
-							// membersData={membersData}
 							// searchMembers={searchMembers}
 							anchorEl={anchorEl}
 							// handleMenuIconClick={handleMenuIconClick}

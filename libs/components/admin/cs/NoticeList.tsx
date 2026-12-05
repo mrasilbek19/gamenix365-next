@@ -127,9 +127,12 @@ const EnhancedTableToolbar = (props: EnhancedTableToolbarProps) => {
 									}}
 								/>
 								<Typography sx={{ flex: '1 1 100%' }} color="inherit" variant="h6" component="div">
-									{numSelected}{' '}{t("selected")}{' '}</Typography>
+									{numSelected} {t('selected')}{' '}
+								</Typography>
 							</Box>
-							<Button variant={'text'} size={'large'}>{t("Delete")}{' '}</Button>
+							<Button variant={'text'} size={'large'}>
+								{t('Delete')}{' '}
+							</Button>
 						</Box>
 					</Toolbar>
 				</>
@@ -206,9 +209,9 @@ export const NoticeList = (props: NoticeListType) => {
 									<TableCell padding="checkbox">
 										<Checkbox color="primary" />
 									</TableCell>
-									<TableCell align="left">{t("mb id")}</TableCell>
-									<TableCell align="left">{t("member.mb_full_name")}</TableCell>
-									<TableCell align="left">{t("member.mb_phone")}</TableCell>
+									<TableCell align="left">{t('mb id')}</TableCell>
+									<TableCell align="left">{t('member.mb_full_name')}</TableCell>
+									<TableCell align="left">{t('member.mb_phone')}</TableCell>
 									<TableCell align="left" className={'name'}>
 										<Stack direction={'row'}>
 											<Link href={`/_admin/users/detail?mb_id=$'{member._id'}`}>
@@ -217,19 +220,19 @@ export const NoticeList = (props: NoticeListType) => {
 												</div>
 											</Link>
 											<Link href={`/_admin/users/detail?mb_id=${'member._id'}`}>
-												<div>{t("member.mb_nick")}</div>
+												<div>{t('member.mb_nick')}</div>
 											</Link>
 										</Stack>
 									</TableCell>
-									<TableCell align="left">{t("member.mb_phone")}</TableCell>
-									<TableCell align="left">{t("member.mb_phone")}</TableCell>
+									<TableCell align="left">{t('member.mb_phone')}</TableCell>
+									<TableCell align="left">{t('member.mb_phone')}</TableCell>
 									<TableCell align="right">
-										<Tooltip title={t("delete")}>
+										<Tooltip title={t('delete')}>
 											<IconButton>
 												<DeleteRoundedIcon />
 											</IconButton>
 										</Tooltip>
-										<Tooltip title={t("edit")}>
+										<Tooltip title={t('edit')}>
 											<IconButton onClick={() => router.push(`/_admin/cs/notice_create?id=notice._id`)}>
 												<NotePencil size={24} weight="fill" />
 											</IconButton>

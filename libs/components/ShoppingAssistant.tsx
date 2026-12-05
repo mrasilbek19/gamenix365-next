@@ -14,7 +14,7 @@ const ShoppingAssistant = () => {
 		<>
 			<IconButton
 				className={'shopping-assistant-button'}
-				aria-label={t("Open AI shopping assistant")}
+				aria-label={t('Open AI shopping assistant')}
 				aria-haspopup={'dialog'}
 				aria-expanded={open}
 				onClick={() => setOpen(true)}
@@ -31,20 +31,26 @@ const ShoppingAssistant = () => {
 				aria-describedby={'assistant-status'}
 			>
 				<Stack className={'assistant-header'}>
-					<Typography id={'assistant-title'}>{t("Gamenix365 AI Assistant")}</Typography>
-					<IconButton aria-label={t("Close AI shopping assistant")} onClick={() => setOpen(false)}>
+					<Typography id={'assistant-title'}>{t('Gamenix365 AI Assistant')}</Typography>
+					<IconButton aria-label={t('Close AI shopping assistant')} onClick={() => setOpen(false)}>
 						<CloseIcon />
 					</IconButton>
 				</Stack>
-				<Stack className={'assistant-messages'} role={'log'} aria-label={t("Assistant messages")}>
+				<Stack className={'assistant-messages'} role={'log'} aria-label={t('Assistant messages')}>
 					<SmartToyOutlinedIcon className={'assistant-icon'} />
-					<Typography className={'assistant-status'} id={'assistant-status'}>{t("Not connected")}{' '}</Typography>
-					<Typography>{t("AI recommendations are not available yet. Once connected, this assistant will help you find gaming equipment from Gamenix365 based on your budget and needs.")}{' '}</Typography>
+					<Typography className={'assistant-status'} id={'assistant-status'}>
+						{t('Not connected')}{' '}
+					</Typography>
+					<Typography>
+						{t(
+							'AI recommendations are not available yet. Once connected, this assistant will help you find gaming equipment from Gamenix365 based on your budget and needs.',
+						)}{' '}
+					</Typography>
 				</Stack>
 				<Stack className={'assistant-compose'}>
 					<TextField
-						label={t("Your budget and needs")}
-						placeholder={t("e.g. A gaming mouse under ₩50,000")}
+						label={t('Your budget and needs')}
+						placeholder={t('e.g. A gaming mouse under ₩50,000')}
 						multiline
 						maxRows={3}
 						fullWidth
@@ -52,8 +58,12 @@ const ShoppingAssistant = () => {
 						onChange={(e) => setMessageInput(e.target.value)}
 						inputProps={{ 'aria-describedby': 'assistant-send-status' }}
 					/>
-					<Button variant={'contained'} endIcon={<SendIcon />} disabled>{t("Send")}{' '}</Button>
-					<Typography id={'assistant-send-status'}>{t("Messages cannot be sent until the assistant is connected.")}{' '}</Typography>
+					<Button variant={'contained'} endIcon={<SendIcon />} disabled>
+						{t('Send')}{' '}
+					</Button>
+					<Typography id={'assistant-send-status'}>
+						{t('Messages cannot be sent until the assistant is connected.')}{' '}
+					</Typography>
 				</Stack>
 			</Dialog>
 		</>

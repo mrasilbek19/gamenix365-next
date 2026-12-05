@@ -63,7 +63,9 @@ const ShopCard = (props: ShopCardProps) => {
 						{shop.memberLikes ?? 0}
 					</Typography>
 				</Box>
-				<Link href={shopLink} className={'view-shop'}>{t("View Shop")}{' '}</Link>
+				<Link href={shopLink} className={'view-shop'}>
+					{t('View Shop')}{' '}
+				</Link>
 			</Stack>
 		</Stack>
 	);

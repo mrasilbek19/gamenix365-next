@@ -24,7 +24,7 @@ const drawerWidth = 280;
 
 const withAdminLayout = (Component: ComponentType) => {
 	return (props: object) => {
-	const { t } = useTranslation('common');
+		const { t } = useTranslation('common');
 		const router = useRouter();
 		const user = useReactiveVar(userVar);
 		const [settingsState, setSettingsStateState] = useState(false);
@@ -76,9 +76,9 @@ const withAdminLayout = (Component: ComponentType) => {
 						}}
 					>
 						<Toolbar>
-							<Typography className={'admin-toolbar-title'}>{t("Gamenix365 / Administration")}</Typography>
+							<Typography className={'admin-toolbar-title'}>{t('Gamenix365 / Administration')}</Typography>
 							<LanguageSelect />
-							<Tooltip title={t("Open settings")}>
+							<Tooltip title={t('Open settings')}>
 								<IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
 									<Avatar
 										src={
@@ -122,7 +122,9 @@ const withAdminLayout = (Component: ComponentType) => {
 									<Divider />
 									<Box component={'div'} sx={{ p: 1, py: '6px' }} onClick={logoutHandler}>
 										<MenuItem sx={{ px: '16px', py: '6px' }}>
-											<Typography variant={'subtitle1'} component={'span'}>{t("Logout")}{' '}</Typography>
+											<Typography variant={'subtitle1'} component={'span'}>
+												{t('Logout')}{' '}
+											</Typography>
 										</MenuItem>
 									</Box>
 								</Box>
@@ -145,7 +147,9 @@ const withAdminLayout = (Component: ComponentType) => {
 					>
 						<Toolbar sx={{ flexDirection: 'column', alignItems: 'flexStart' }}>
 							<Stack className={'logo-box'}>
-								<Typography className={'admin-brand'}>GAMENIX<span>365</span></Typography>
+								<Typography className={'admin-brand'}>
+									GAMENIX<span>365</span>
+								</Typography>
 							</Stack>
 
 							<Stack

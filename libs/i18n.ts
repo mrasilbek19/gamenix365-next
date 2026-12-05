@@ -4,10 +4,12 @@ import type { NextRouter } from 'next/router';
 export const languages = ['en', 'kr', 'ru'] as const;
 export type Language = typeof languages[number];
 export const isLanguage = (value: unknown): value is Language => languages.includes(value as Language);
-export const intlLocale = (language?: string) => language === 'kr' ? 'ko-KR' : language === 'ru' ? 'ru-RU' : 'en-US';
+export const intlLocale = (language?: string) => (language === 'kr' ? 'ko-KR' : language === 'ru' ? 'ru-RU' : 'en-US');
 
 export function persistLanguage(language: Language) {
-	try { localStorage.setItem('locale', language); } catch {}
+	try {
+		localStorage.setItem('locale', language);
+	} catch {}
 	document.cookie = `NEXT_LOCALE=${language};path=/;max-age=31536000;samesite=lax`;
 }
 

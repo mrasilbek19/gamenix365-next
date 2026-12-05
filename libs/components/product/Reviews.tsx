@@ -123,11 +123,13 @@ export default function Reviews({
 	return (
 		<Stack className="rating-panel" spacing={3}>
 			<Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
-				<Typography variant="h5">{group === ReviewGroup.PRODUCT ? t("Product") : t("Shop")}{' '}{t("ratings & reviews")}</Typography>
+				<Typography variant="h5">
+					{group === ReviewGroup.PRODUCT ? t('Product') : t('Shop')} {t('ratings & reviews')}
+				</Typography>
 				<TextField
 					select
 					size="small"
-					label={t("Sort reviews")}
+					label={t('Sort reviews')}
 					value={sort}
 					onChange={(e) => {
 						setSort(e.target.value);
@@ -135,11 +137,13 @@ export default function Reviews({
 					}}
 					sx={{ minWidth: 140 }}
 				>
-					<MenuItem value="createdAt">{t("Newest")}</MenuItem>
-					<MenuItem value="reviewRating">{t("Highest rating")}</MenuItem>
+					<MenuItem value="createdAt">{t('Newest')}</MenuItem>
+					<MenuItem value="reviewRating">{t('Highest rating')}</MenuItem>
 				</TextField>
 			</Stack>
-			{(translateMessage(message) || error) && <Alert severity="error">{translateMessage(message || error?.message)}</Alert>}
+			{(translateMessage(message) || error) && (
+				<Alert severity="error">{translateMessage(message || error?.message)}</Alert>
+			)}
 			{t(success) && (
 				<Alert severity="success" onClose={() => setSuccess('')}>
 					{t(success)}
@@ -160,7 +164,8 @@ export default function Reviews({
 							return (
 								<Stack direction="row" alignItems="center" gap={1} key={star}>
 									<Typography variant="caption" sx={{ minWidth: 34 }}>
-										{t('Stars: {{count}}', { count: star })}</Typography>
+										{t('Stars: {{count}}', { count: star })}
+									</Typography>
 									<LinearProgress
 										variant="determinate"
 										value={row?.percentage ?? 0}
@@ -177,7 +182,7 @@ export default function Reviews({
 			)}
 			{eligible && (!ownReview || editing) && (
 				<Stack component="form" ref={formRef} onSubmit={save} spacing={2} className="rating-form">
-					<Typography variant="h6">{editing ? t("Edit your review") : t("Write a review")}</Typography>
+					<Typography variant="h6">{editing ? t('Edit your review') : t('Write a review')}</Typography>
 					<Rating
 						name={`review-rating-${targetId}`}
 						value={rating}
@@ -188,7 +193,7 @@ export default function Reviews({
 						fullWidth
 						multiline
 						minRows={3}
-						label={t("Share your experience (optional)")}
+						label={t('Share your experience (optional)')}
 						value={text}
 						onChange={(e) => setText(e.target.value)}
 						inputProps={{ maxLength: 1000 }}
@@ -196,21 +201,24 @@ export default function Reviews({
 					/>
 					<Stack direction="row" gap={1}>
 						<Button variant="contained" type="submit" disabled={!rating || busy}>
-							{busy ? t("Saving...") : editing ? t("Save changes") : t("Submit review")}
+							{busy ? t('Saving...') : editing ? t('Save changes') : t('Submit review')}
 						</Button>
 						{editing && (
-							<Button onClick={clear} disabled={busy}>{t("Cancel")}{' '}</Button>
+							<Button onClick={clear} disabled={busy}>
+								{t('Cancel')}{' '}
+							</Button>
 						)}
 					</Stack>
 				</Stack>
 			)}
 			{!user._id && (
 				<Typography>
-					<Link href="/account/join">{t("Log in")}</Link>{' '}{t("to leave a rating.")}{' '}</Typography>
+					<Link href="/account/join">{t('Log in')}</Link> {t('to leave a rating.')}{' '}
+				</Typography>
 			)}
 			{!loading && !reviews.length && !error && (
 				<div className="integration-empty">
-					<Typography>{t("No reviews yet. Be the first to share your experience.")}</Typography>
+					<Typography>{t('No reviews yet. Be the first to share your experience.')}</Typography>
 				</div>
 			)}
 			{reviews.map((item) => (
@@ -222,7 +230,7 @@ export default function Reviews({
 								<Typography fontWeight={600}>
 									{item.memberData?.memberType === 'SHOP'
 										? item.memberData.shopName || item.memberData.memberNick
-										: item.memberData?.memberNick ?? t("Member")}
+										: item.memberData?.memberNick ?? t('Member')}
 								</Typography>
 								<Typography variant="caption" color="text.secondary">
 									{new Date(item.createdAt).toLocaleDateString(intlLocale(i18n.language))}
@@ -235,7 +243,11 @@ export default function Reviews({
 							<Stack direction="row" gap={1} flexWrap="wrap">
 								{item.reviewImages.map((src, index) => (
 									<a key={`${src}-${index}`} href={imageUrl(src)} target="_blank" rel="noreferrer">
-										<img className="rating-image" src={imageUrl(src)} alt={t('Review photo {{count}}', { count: index + 1 })} />
+										<img
+											className="rating-image"
+											src={imageUrl(src)}
+											alt={t('Review photo {{count}}', { count: index + 1 })}
+										/>
 									</a>
 								))}
 							</Stack>
@@ -250,12 +262,18 @@ export default function Reviews({
 										setRating(item.reviewRating);
 										setSuccess('');
 									}}
-								>{t("Edit your review")}{' '}</Button>
+								>
+									{t('Edit your review')}{' '}
+								</Button>
 							)}
 							{user.memberType === 'ADMIN' && user.memberStatus === 'ACTIVE' && (
 								<>
-									<Button disabled={busy} onClick={() => void moderateReview(item._id, false)}>{t("Hide")}{' '}</Button>
-									<Button color="error" disabled={busy} onClick={() => void moderateReview(item._id, true)}>{t("Remove")}{' '}</Button>
+									<Button disabled={busy} onClick={() => void moderateReview(item._id, false)}>
+										{t('Hide')}{' '}
+									</Button>
+									<Button color="error" disabled={busy} onClick={() => void moderateReview(item._id, true)}>
+										{t('Remove')}{' '}
+									</Button>
 								</>
 							)}
 						</Stack>

@@ -83,8 +83,8 @@ export default function ProductCategories({
 
 	if (layout === 'sidebar') {
 		return (
-			<nav className="product-category-sidebar" aria-label={t("Product categories")}>
-				<h2>{t("Categories")}</h2>
+			<nav className="product-category-sidebar" aria-label={t('Product categories')}>
+				<h2>{t('Categories')}</h2>
 				{PRODUCT_GROUPS.map((item) => {
 					const expanded = expandedCategories.includes(item.id);
 					return (
@@ -102,7 +102,11 @@ export default function ProductCategories({
 								}
 							/>
 							<Collapse in={expanded} timeout={300} easing={'ease-in-out'} unmountOnExit>
-								<div className="subcategory-list" role="group" aria-label={t('Subcategories of {{category}}', { category: t(item.label) })}>
+								<div
+									className="subcategory-list"
+									role="group"
+									aria-label={t('Subcategories of {{category}}', { category: t(item.label) })}
+								>
 									{item.types.map((type) => (
 										<FormControlLabel
 											key={type}
@@ -145,10 +149,15 @@ export default function ProductCategories({
 				variant="scrollable"
 				scrollButtons="auto"
 				allowScrollButtonsMobile
-				aria-label={t("Product categories")}
+				aria-label={t('Product categories')}
 				onChange={(_, id) => onChange(PRODUCT_GROUPS.find((item) => item.id === id)!.types)}
 				sx={{
-					'& .MuiTab-root': { color: 'var(--color-muted, #62666b)', textTransform: 'none', fontWeight: 600, minWidth: 90 },
+					'& .MuiTab-root': {
+						color: 'var(--color-muted, #62666b)',
+						textTransform: 'none',
+						fontWeight: 600,
+						minWidth: 90,
+					},
 					'& .Mui-selected': { color: 'var(--color-text, #202124) !important' },
 					'& .MuiTabs-indicator': { bgcolor: '#00b8ee' },
 				}}
@@ -164,13 +173,23 @@ export default function ProductCategories({
 					aria-pressed={group ? types.length === group.types.length : types.length === 0}
 					sx={{ color: 'var(--color-text, #202124)', textTransform: 'none' }}
 				>
-					{group ? t("All in this category") : t("All products")}
+					{group ? t('All in this category') : t('All products')}
 				</Button>
 				{group && (
-					<Button size="small" onClick={() => onChange([])} sx={{ color: 'var(--color-muted, #62666b)', textTransform: 'none' }}>{t("All products")}{' '}</Button>
+					<Button
+						size="small"
+						onClick={() => onChange([])}
+						sx={{ color: 'var(--color-muted, #62666b)', textTransform: 'none' }}
+					>
+						{t('All products')}{' '}
+					</Button>
 				)}
 			</Stack>
-			<div role="group" aria-label={t("Product types")} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+			<div
+				role="group"
+				aria-label={t('Product types')}
+				style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}
+			>
 				{displayedTypes.map((type) => {
 					const Icon = ICONS[type];
 					const selected = types.length === 1 && types[0] === type;

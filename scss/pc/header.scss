@@ -120,7 +120,12 @@
 				content: '';
 				position: absolute;
 				inset: 0;
-				background: linear-gradient(90deg, var(--color-hero, #e9ebed) 35%, var(--color-hero-fade, rgba(233, 235, 237, 0.92)) 43%, transparent 68%);
+				background: linear-gradient(
+					90deg,
+					var(--color-hero, #e9ebed) 35%,
+					var(--color-hero-fade, rgba(233, 235, 237, 0.92)) 43%,
+					transparent 68%
+				);
 			}
 			.hero-content {
 				position: relative;
@@ -173,7 +178,9 @@
 					font-weight: 600;
 					text-transform: uppercase;
 					white-space: normal;
-					svg { flex-shrink: 0; }
+					svg {
+						flex-shrink: 0;
+					}
 					&:hover {
 						background: var(--color-paper, #fff);
 						color: var(--color-text, #111);
@@ -309,7 +316,9 @@
 				.hero-content {
 					width: calc(100% - 40px);
 					padding: 40px 0;
-					> * { max-width: 100%; }
+					> * {
+						max-width: 100%;
+					}
 				}
 				.hero-content h1 {
 					font-size: clamp(32px, 7.5vw, 48px);

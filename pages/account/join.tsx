@@ -15,10 +15,14 @@ const Join: NextPage = () => {
 	const router = useRouter();
 	return (
 		<div className={'auth-page'}>
-			<AuthForm onComplete={async () => {
-				const referrer = router.query.referrer;
-				await router.push(typeof referrer === 'string' && referrer.startsWith('/') && !referrer.startsWith('//') ? referrer : '/');
-			}} />
+			<AuthForm
+				onComplete={async () => {
+					const referrer = router.query.referrer;
+					await router.push(
+						typeof referrer === 'string' && referrer.startsWith('/') && !referrer.startsWith('//') ? referrer : '/',
+					);
+				}}
+			/>
 		</div>
 	);
 };

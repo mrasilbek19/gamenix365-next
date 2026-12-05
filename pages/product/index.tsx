@@ -128,7 +128,6 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 		}
 	};
 
-
 	return (
 		<div id="product-list-page" style={{ position: 'relative' }}>
 			<div className="container">
@@ -138,9 +137,11 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 					</Stack>
 					<Stack className="main-config" mb={'76px'}>
 						<Box component={'div'} className={'results-toolbar'}>
-							<Typography className={'catalog-count'}>{t('Showing {{shown}} of {{total}} products', { shown: products.length, total })}</Typography>
+							<Typography className={'catalog-count'}>
+								{t('Showing {{shown}} of {{total}} products', { shown: products.length, total })}
+							</Typography>
 							<Box component={'div'} className={'right'}>
-								<span>{t("Sort by")}</span>
+								<span>{t('Sort by')}</span>
 								<div>
 									<Button
 										className={'sort-button'}
@@ -150,21 +151,29 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 										{t(filterSortName)}
 									</Button>
 									<Menu anchorEl={anchorEl} open={sortingOpen} onClose={sortingCloseHandler} sx={{ paddingTop: '5px' }}>
-										<MenuItem onClick={sortingHandler} id={'new'} disableRipple>{t("New")}{' '}</MenuItem>
-										<MenuItem onClick={sortingHandler} id={'lowest'} disableRipple>{t("Lowest Price")}{' '}</MenuItem>
-										<MenuItem onClick={sortingHandler} id={'highest'} disableRipple>{t("Highest Price")}{' '}</MenuItem>
+										<MenuItem onClick={sortingHandler} id={'new'} disableRipple>
+											{t('New')}{' '}
+										</MenuItem>
+										<MenuItem onClick={sortingHandler} id={'lowest'} disableRipple>
+											{t('Lowest Price')}{' '}
+										</MenuItem>
+										<MenuItem onClick={sortingHandler} id={'highest'} disableRipple>
+											{t('Highest Price')}{' '}
+										</MenuItem>
 									</Menu>
 								</div>
 							</Box>
 						</Box>
 						<Stack className={'list-config'}>
 							{getProductsLoading ? (
-								<Typography role="status">{t("Loading products...")}</Typography>
-							) : getProductsError ? <Alert severity="error">{translateMessage(getProductsError.message)}</Alert> : products.length === 0 ? (
+								<Typography role="status">{t('Loading products...')}</Typography>
+							) : getProductsError ? (
+								<Alert severity="error">{translateMessage(getProductsError.message)}</Alert>
+							) : products.length === 0 ? (
 								<EmptyState
-									title={t("No products found.")}
-									description={t("Try changing your filters.")}
-									actionLabel={t("Reset filters")}
+									title={t('No products found.')}
+									description={t('Try changing your filters.')}
+									actionLabel={t('Reset filters')}
 									onAction={() => router.push({ pathname: '/product', query: { input: JSON.stringify(initialInput) } })}
 								/>
 							) : (

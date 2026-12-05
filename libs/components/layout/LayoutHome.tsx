@@ -18,7 +18,7 @@ import 'swiper/css/navigation';
 
 const withLayoutMain = (Component: any) => {
 	return (props: any) => {
-	const { t } = useTranslation('common');
+		const { t } = useTranslation('common');
 		const device = useDeviceDetect();
 		const user = useReactiveVar(userVar);
 
@@ -33,7 +33,7 @@ const withLayoutMain = (Component: any) => {
 		return (
 			<>
 				<Head>
-					<title>{t("Gamenix365 | Gaming Equipment & Community")}</title>
+					<title>{t('Gamenix365 | Gaming Equipment & Community')}</title>
 					<meta name={'title'} content={`Gamenix365`} />
 				</Head>
 				<Stack id={device === 'mobile' ? 'mobile-wrap' : 'pc-wrap'} className={'public-layout home-layout'}>
@@ -44,18 +44,21 @@ const withLayoutMain = (Component: any) => {
 					<Stack className={'header-main'}>
 						<Stack className={'hero-banner'}>
 							<Stack className={'hero-content'}>
-								<span className={'hero-label'}>{t("YOUR NEXT LEVEL STARTS HERE")}</span>
-								<h1>{t("Level up your")}<br />
-									<span>{t("gaming setup.")}</span>
+								<span className={'hero-label'}>{t('YOUR NEXT LEVEL STARTS HERE')}</span>
+								<h1>
+									{t('Level up your')}
+									<br />
+									<span>{t('gaming setup.')}</span>
 								</h1>
-								<p>{t("Discover gaming equipment from trusted shops.")}</p>
-								<Link href={'/product'} className={'hero-button'}>{t("Explore Products")}{' '}<ArrowForwardIcon />
+								<p>{t('Discover gaming equipment from trusted shops.')}</p>
+								<Link href={'/product'} className={'hero-button'}>
+									{t('Explore Products')} <ArrowForwardIcon />
 								</Link>
 							</Stack>
 							<img
 								className={'hero-image'}
 								src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=1800&q=85"
-								alt={t("Gaming setup with a monitor and controllers in purple lighting")}
+								alt={t('Gaming setup with a monitor and controllers in purple lighting')}
 							/>
 						</Stack>
 						<Stack className={'container'}>

@@ -82,12 +82,12 @@ const MyArticles: NextPage = ({ initialInput, ...props }: T) => {
 		<div id="my-articles-page">
 			<Stack className="main-title-box">
 				<Stack className="right-box">
-					<Typography className="main-title">{t("Article")}</Typography>
-					<Typography className="sub-title">{t("We are glad to see you again!")}</Typography>
+					<Typography className="main-title">{t('Article')}</Typography>
+					<Typography className="sub-title">{t('We are glad to see you again!')}</Typography>
 				</Stack>
 			</Stack>
 			{getBoardArticlesError && <Alert severity="error">{translateMessage(getBoardArticlesError.message)}</Alert>}
-			{boardArticlesLoading && <Typography role="status">{t("Loading articles...")}</Typography>}
+			{boardArticlesLoading && <Typography role="status">{t('Loading articles...')}</Typography>}
 			<Stack className="article-list-box">
 				{boardArticles?.length > 0 ? (
 					boardArticles?.map((boardArticle: BoardArticle) => {
@@ -99,7 +99,9 @@ const MyArticles: NextPage = ({ initialInput, ...props }: T) => {
 										component={Link}
 										href={`/mypage?category=writeArticle&articleId=${boardArticle._id}`}
 										disabled={updating || user.memberStatus !== 'ACTIVE'}
-									>{t("Edit")}{' '}</Button>
+									>
+										{t('Edit')}{' '}
+									</Button>
 									<Button
 										color="error"
 										disabled={updating || user.memberStatus !== 'ACTIVE'}
@@ -114,7 +116,9 @@ const MyArticles: NextPage = ({ initialInput, ...props }: T) => {
 												await sweetMixinErrorAlert(err.message);
 											}
 										}}
-									>{t("Delete")}{' '}</Button>
+									>
+										{t('Delete')}{' '}
+									</Button>
 								</Stack>
 							</Stack>
 						);
@@ -122,7 +126,7 @@ const MyArticles: NextPage = ({ initialInput, ...props }: T) => {
 				) : (
 					<div className={'no-data'}>
 						<img src="/img/icons/icoAlert.svg" alt="" />
-						<p>{t("No Articles found!")}</p>
+						<p>{t('No Articles found!')}</p>
 					</div>
 				)}
 			</Stack>

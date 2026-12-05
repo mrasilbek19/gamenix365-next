@@ -54,7 +54,7 @@ const ReviewCard = (props: ReviewCardProps) => {
 							</clipPath>
 						</defs>
 					</svg>
-					<Typography className="reply-text">{t("Reply")}</Typography>
+					<Typography className="reply-text">{t('Reply')}</Typography>
 				</Stack>
 			)}
 		</Box>

@@ -153,7 +153,7 @@ export const MemberPanelList = (props: MemberPanelListType) => {
 						{members.length === 0 && (
 							<TableRow>
 								<TableCell align="center" colSpan={8}>
-									<span className={'no-data'}>{t("data not found!")}</span>
+									<span className={'no-data'}>{t('data not found!')}</span>
 								</TableCell>
 							</TableRow>
 						)}
@@ -254,9 +254,9 @@ export const MemberPanelList = (props: MemberPanelListType) => {
 															<Typography variant={'subtitle1'} component={'span'}>
 																{member.memberType === MemberType.SHOP && member.memberStatus === MemberStatus.PENDING
 																	? status === MemberStatus.ACTIVE
-																		? t("Approve shop")
+																		? t('Approve shop')
 																		: status === MemberStatus.BLOCK
-																		? t("Reject / block")
+																		? t('Reject / block')
 																		: t('enum.MemberStatus.' + status)
 																	: t('enum.MemberStatus.' + status)}
 															</Typography>

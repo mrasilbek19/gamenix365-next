@@ -61,18 +61,18 @@ const TuiEditor = () => {
 			await sweetErrorHandling(err);
 		}
 	};
-	if (articleId && loading) return <Typography role="status">{t("Loading your article...")}</Typography>;
+	if (articleId && loading) return <Typography role="status">{t('Loading your article...')}</Typography>;
 	if (error) return <Alert severity="error">{translateMessage(error.message)}</Alert>;
 	if (!user._id || user.memberStatus !== 'ACTIVE')
-		return <Alert severity="info">{t("An active account is required to write articles.")}</Alert>;
+		return <Alert severity="info">{t('An active account is required to write articles.')}</Alert>;
 	if (articleId && (!article || article.memberId !== user._id))
-		return <Alert severity="warning">{t("Only the author can edit this article.")}</Alert>;
+		return <Alert severity="warning">{t('Only the author can edit this article.')}</Alert>;
 	return (
 		<Stack className="article-editor" spacing={2}>
 			{translateMessage(uploadError) && <Alert severity="error">{translateMessage(uploadError)}</Alert>}
 			<Stack className="article-fields">
 				<Box component="div" className="form_row">
-					<Typography sx={{ my: 1 }}>{t("Category")}</Typography>
+					<Typography sx={{ my: 1 }}>{t('Category')}</Typography>
 					<FormControl fullWidth>
 						<Select
 							value={articleCategory}
@@ -87,11 +87,11 @@ const TuiEditor = () => {
 							))}
 						</Select>
 					</FormControl>
-					{articleId && <Typography variant="caption">{t("Category is set when an article is created.")}</Typography>}
+					{articleId && <Typography variant="caption">{t('Category is set when an article is created.')}</Typography>}
 				</Box>
 				<TextField
 					fullWidth
-					label={t("Title")}
+					label={t('Title')}
 					value={values.articleTitle}
 					inputProps={{ minLength: 3, maxLength: 50 }}
 					onChange={(e) => setValues({ ...values, articleTitle: e.target.value })}
@@ -103,7 +103,7 @@ const TuiEditor = () => {
 				language={router.locale === 'kr' ? 'ko-KR' : router.locale === 'ru' ? 'ru-RU' : 'en-US'}
 				ref={editorRef}
 				initialValue={values.articleContent}
-				placeholder={t("Share your gaming ideas...")}
+				placeholder={t('Share your gaming ideas...')}
 				previewStyle="vertical"
 				height="480px"
 				initialEditType="wysiwyg"
@@ -136,15 +136,19 @@ const TuiEditor = () => {
 				}}
 			/>
 			<Typography variant="caption" color={values.articleContent.length > 250 ? 'error' : 'text.secondary'}>
-				{values.articleContent.length}{t("/250 characters, including formatting")}{' '}</Typography>
+				{values.articleContent.length}
+				{t('/250 characters, including formatting')}{' '}
+			</Typography>
 			<Stack direction="row" justifyContent="center" gap={2}>
-				<Button variant="outlined" disabled={busy} onClick={() => void router.push('/mypage?category=myArticles')}>{t("Cancel")}{' '}</Button>
+				<Button variant="outlined" disabled={busy} onClick={() => void router.push('/mypage?category=myArticles')}>
+					{t('Cancel')}{' '}
+				</Button>
 				<Button
 					variant="contained"
 					disabled={busy || values.articleTitle.trim().length < 3 || values.articleContent.length > 250}
 					onClick={() => void handleSave()}
 				>
-					{busy ? t("Saving...") : articleId ? t("Save changes") : t("Publish article")}
+					{busy ? t('Saving...') : articleId ? t('Save changes') : t('Publish article')}
 				</Button>
 			</Stack>
 		</Stack>

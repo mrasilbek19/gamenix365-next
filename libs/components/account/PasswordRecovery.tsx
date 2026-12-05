@@ -93,8 +93,17 @@ export default function PasswordRecovery({
 		}
 	};
 	return (
-		<Dialog className="auth-recovery" open={open} onClose={busy ? undefined : onClose} fullWidth maxWidth="xs" aria-labelledby="recovery-title">
-			<IconButton className="auth-close" aria-label={t('Close password recovery')} disabled={busy} onClick={onClose}><CloseRoundedIcon /></IconButton>
+		<Dialog
+			className="auth-recovery"
+			open={open}
+			onClose={busy ? undefined : onClose}
+			fullWidth
+			maxWidth="xs"
+			aria-labelledby="recovery-title"
+		>
+			<IconButton className="auth-close" aria-label={t('Close password recovery')} disabled={busy} onClick={onClose}>
+				<CloseRoundedIcon />
+			</IconButton>
 			<form onSubmit={submit}>
 				<DialogTitle id="recovery-title">
 					{t(['Recover password', 'Enter your code', 'Set a new password'][step])}
@@ -103,10 +112,10 @@ export default function PasswordRecovery({
 					<Stack spacing={2} sx={{ pt: 1 }}>
 						<Typography variant="body2">
 							{step === 0
-								? t("Use your username and the email saved in your profile.")
+								? t('Use your username and the email saved in your profile.')
 								: step === 1
-								? t("If the account and email match, a six-digit code has been sent. Check your spam folder too.")
-								: t("Choose a password with 5–12 characters.")}
+								? t('If the account and email match, a six-digit code has been sent. Check your spam folder too.')
+								: t('Choose a password with 5–12 characters.')}
 						</Typography>
 						{translateMessage(message) && <Alert severity="error">{translateMessage(message)}</Alert>}
 						{step === 0 && (
@@ -114,7 +123,7 @@ export default function PasswordRecovery({
 								<TextField
 									autoFocus
 									required
-									label={t("Username")}
+									label={t('Username')}
 									value={nick}
 									inputProps={{ minLength: 3, maxLength: 12 }}
 									onChange={(e) => setNick(e.target.value)}
@@ -123,7 +132,7 @@ export default function PasswordRecovery({
 								<TextField
 									required
 									type="email"
-									label={t("Account email")}
+									label={t('Account email')}
 									value={email}
 									autoComplete="email"
 									onChange={(e) => setEmail(e.target.value)}
@@ -136,7 +145,7 @@ export default function PasswordRecovery({
 								<TextField
 									autoFocus
 									required
-									label={t("Six-digit code")}
+									label={t('Six-digit code')}
 									value={code}
 									autoComplete="one-time-code"
 									inputProps={{ inputMode: 'numeric', pattern: '[0-9]{6}', maxLength: 6 }}
@@ -154,7 +163,7 @@ export default function PasswordRecovery({
 										}
 									}}
 								>
-									{cooldown ? t('Resend in {{count}} seconds', { count: cooldown }) : t("Resend code")}
+									{cooldown ? t('Resend in {{count}} seconds', { count: cooldown }) : t('Resend code')}
 								</Button>
 							</>
 						)}
@@ -164,7 +173,7 @@ export default function PasswordRecovery({
 									autoFocus
 									required
 									type="password"
-									label={t("New password")}
+									label={t('New password')}
 									autoComplete="new-password"
 									value={password}
 									inputProps={{ minLength: 5, maxLength: 12 }}
@@ -174,7 +183,7 @@ export default function PasswordRecovery({
 								<TextField
 									required
 									type="password"
-									label={t("Confirm password")}
+									label={t('Confirm password')}
 									autoComplete="new-password"
 									value={confirm}
 									onChange={(e) => setConfirm(e.target.value)}
@@ -197,10 +206,10 @@ export default function PasswordRecovery({
 								: onClose
 						}
 					>
-						{step ? t("Start over") : t("Cancel")}
+						{step ? t('Start over') : t('Cancel')}
 					</Button>
 					<Button variant="contained" type="submit" disabled={busy || (step === 1 && code.length !== 6)}>
-						{busy ? t("Please wait...") : t(['Send code', 'Verify code', 'Update password'][step])}
+						{busy ? t('Please wait...') : t(['Send code', 'Verify code', 'Update password'][step])}
 					</Button>
 				</DialogActions>
 			</form>

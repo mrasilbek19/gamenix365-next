@@ -5,9 +5,13 @@ const vm = require('node:vm');
 const ts = require('typescript');
 const { GraphQLInt } = require('graphql');
 for (const extension of ['.ts', '.tsx']) {
-	require.extensions[extension] = (module, file) => module._compile(ts.transpileModule(fs.readFileSync(file, 'utf8'), {
-		compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true },
-	}).outputText, file);
+	require.extensions[extension] = (module, file) =>
+		module._compile(
+			ts.transpileModule(fs.readFileSync(file, 'utf8'), {
+				compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true },
+			}).outputText,
+			file,
+		);
 }
 const { MAX_PRODUCT_FILTER_PRICE, maximumPriceInput, setProductPriceBound } = require('../libs/productPrices.ts');
 const { readProductUrl, productUrlQuery } = require('../libs/hooks/useProductBrowse.ts');
@@ -20,7 +24,8 @@ const pageCode = ts.transpileModule(fs.readFileSync(pageFile, 'utf8'), {
 }).outputText;
 vm.runInNewContext(pageCode, {
 	exports: pageModule.exports,
-	require: name => name.endsWith('/layout/LayoutBasic') ? { __esModule: true, default: component => component } : {},
+	require: (name) =>
+		name.endsWith('/layout/LayoutBasic') ? { __esModule: true, default: (component) => component } : {},
 });
 const initial = JSON.parse(JSON.stringify(pageModule.exports.default.defaultProps.initialInput));
 assert.equal(initial.search.pricesRange, undefined);
@@ -36,7 +41,10 @@ assert.equal(maximumPriceInput(minimumOnly), '');
 assert.equal(GraphQLInt.parseValue(minimumOnly.search.pricesRange.end), MAX_PRODUCT_FILTER_PRICE);
 assert.throws(() => GraphQLInt.parseValue(Number.MAX_SAFE_INTEGER));
 const convertedMonitorPrice = 4293940;
-assert(convertedMonitorPrice >= minimumOnly.search.pricesRange.start && convertedMonitorPrice <= minimumOnly.search.pricesRange.end);
+assert(
+	convertedMonitorPrice >= minimumOnly.search.pricesRange.start &&
+		convertedMonitorPrice <= minimumOnly.search.pricesRange.end,
+);
 const minimumUrl = productUrlQuery({}, minimumOnly, restored.selection, initial);
 assert.equal(minimumUrl.minPrice, '3000000');
 assert.equal(minimumUrl.maxPrice, undefined);
@@ -48,11 +56,23 @@ assert.equal(maximumPriceInput(explicitCap), 2000000);
 const capUrl = productUrlQuery({}, explicitCap, restored.selection, initial);
 assert.equal(capUrl.maxPrice, '2000000');
 assert.deepEqual(readProductUrl(capUrl, initial).input.search.pricesRange, explicitCap.search.pricesRange);
-assert.deepEqual(readProductUrl({ input: JSON.stringify(explicitCap) }, initial).input.search.pricesRange, explicitCap.search.pricesRange);
+assert.deepEqual(
+	readProductUrl({ input: JSON.stringify(explicitCap) }, initial).input.search.pricesRange,
+	explicitCap.search.pricesRange,
+);
 
-const preserved = { ...explicitCap, page: 4, sort: 'productPrice', direction: 'ASC', search: {
-	...explicitCap.search, text: 'gaming', memberId: 'shop-id', typeList: ['MONITOR'],
-} };
+const preserved = {
+	...explicitCap,
+	page: 4,
+	sort: 'productPrice',
+	direction: 'ASC',
+	search: {
+		...explicitCap.search,
+		text: 'gaming',
+		memberId: 'shop-id',
+		typeList: ['MONITOR'],
+	},
+};
 const cleared = setProductPriceBound(preserved, 'end', '');
 assert.equal(cleared.search.pricesRange, undefined);
 assert.equal(cleared.page, 1);
@@ -63,4 +83,6 @@ assert.equal(setProductPriceBound(explicitCap, 'end', '1.5'), explicitCap);
 assert.equal(setProductPriceBound(explicitCap, 'end', '-1'), explicitCap);
 assert.equal(setProductPriceBound(explicitCap, 'end', String(MAX_PRODUCT_FILTER_PRICE + 1)), explicitCap);
 assert.equal(setProductPriceBound(explicitCap, 'start', '3000000'), explicitCap);
-console.log('PASS uncapped catalog defaults, KRW prices above two million, minimum-only GraphQL Int filters, explicit/legacy URL ranges, clearing bounds and preserved filters.');
+console.log(
+	'PASS uncapped catalog defaults, KRW prices above two million, minimum-only GraphQL Int filters, explicit/legacy URL ranges, clearing bounds and preserved filters.',
+);

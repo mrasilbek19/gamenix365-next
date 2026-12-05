@@ -65,7 +65,8 @@ const product = {
 	productName: 'Gaming keyboard',
 	productType: 'KEYBOARD',
 	productStatus: 'PROCESS',
-	productPrice: 20000, currency: 'KRW',
+	productPrice: 20000,
+	currency: 'KRW',
 	productLeftCount: 8,
 	productImages: ['uploads/product/keyboard.png'],
 };
@@ -227,9 +228,23 @@ Module._load = function (request, parent, ...args) {
 		if (request.startsWith('@mui/icons-material/')) return { __esModule: true, default: 'Icon' };
 		if (request === 'next/link') return { __esModule: true, default: 'Link' };
 		if (request === 'next/router')
-			return { useRouter: () => ({ asPath: '/product', query: {}, isReady: true, push: async (target) => routes.push(target), replace: async () => true }) };
+			return {
+				useRouter: () => ({
+					asPath: '/product',
+					query: {},
+					isReady: true,
+					push: async (target) => routes.push(target),
+					replace: async () => true,
+				}),
+			};
 		if (request === 'next-i18next')
-			return { appWithTranslation: (Component) => Component, useTranslation: () => ({ t: (key, values = {}) => key.replace(/{{(\w+)}}/g, (_, name) => values[name] ?? ''), i18n: { language: 'en' } }) };
+			return {
+				appWithTranslation: (Component) => Component,
+				useTranslation: () => ({
+					t: (key, values = {}) => key.replace(/{{(\w+)}}/g, (_, name) => values[name] ?? ''),
+					i18n: { language: 'en' },
+				}),
+			};
 		if (request === 'next-i18next/serverSideTranslations') return { serverSideTranslations: async () => ({}) };
 		if (request.includes('layout/LayoutBasic')) return { __esModule: true, default: (Component) => Component };
 		if (request.includes('useBasket'))
@@ -256,7 +271,12 @@ Module._load = function (request, parent, ...args) {
 				useQuery: () => ({
 					data: {
 						getMyOrders: listedOrders,
-						getShippingPolicy: { currency: 'KRW', freeDeliveryThreshold: 50000, standardDeliveryFee: 50, furnitureDeliveryFee: 70 },
+						getShippingPolicy: {
+							currency: 'KRW',
+							freeDeliveryThreshold: 50000,
+							standardDeliveryFee: 50,
+							furnitureDeliveryFee: 70,
+						},
 					},
 					loading: false,
 					refetch: async () => {
@@ -273,7 +293,17 @@ Module._load = function (request, parent, ...args) {
 							});
 						if (fail) throw Error('Insufficient product stock');
 						options.update?.({ evict: (value) => evictions.push(value), gc: () => collections++ });
-						return { data: { createOrder: { _id: '507f1f77bcf86cd799439018', memberId: 'buyer', currency: 'KRW', orderTotal: 40050, orderDelivery: 50 } } };
+						return {
+							data: {
+								createOrder: {
+									_id: '507f1f77bcf86cd799439018',
+									memberId: 'buyer',
+									currency: 'KRW',
+									orderTotal: 40050,
+									orderDelivery: 50,
+								},
+							},
+						};
 					},
 					{ loading: false },
 				],
@@ -593,7 +623,9 @@ function select(tree, label, value) {
 
 	const confirmSavedOrder = () => {
 		listedOrders = [pendingOrder];
-		return nodes(render(Orders)).find((node) => node.type === 'Button' && text(node) === 'Confirm order').props.onClick();
+		return nodes(render(Orders))
+			.find((node) => node.type === 'Button' && text(node) === 'Confirm order')
+			.props.onClick();
 	};
 	readProfile = async (options) => {
 		assert.equal(options.variables.input, 'buyer');

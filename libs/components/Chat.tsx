@@ -120,9 +120,9 @@ const Chat = ({ open, onClose }: ChatProps) => {
 			aria-labelledby={'public-chat-title'}
 		>
 			<Box className={'chat-top'} component={'div'}>
-				<div id={'public-chat-title'}>{t("Public Open Chatting")}</div>
+				<div id={'public-chat-title'}>{t('Public Open Chatting')}</div>
 				<RippleBadge style={{ margin: '-18px 0 0 21px' }} badgeContent={onlineUsers} />
-				<IconButton className={'close-chat'} aria-label={t("Close public chat")} onClick={onClose}>
+				<IconButton className={'close-chat'} aria-label={t('Close public chat')} onClick={onClose}>
 					<CloseIcon />
 				</IconButton>
 			</Box>
@@ -130,7 +130,7 @@ const Chat = ({ open, onClose }: ChatProps) => {
 				<ScrollableFeed>
 					<Stack className={'chat-main'}>
 						<Box flexDirection={'row'} style={{ display: 'flex' }} sx={{ m: '10px 0px' }} component={'div'}>
-							<div className={'welcome'}>{t("Public chat — messages are visible to everyone.")}</div>
+							<div className={'welcome'}>{t('Public chat — messages are visible to everyone.')}</div>
 						</Box>
 						{messagesList.map((ele: MessagePayload) => {
 							const { text, memberData } = ele;
@@ -164,13 +164,13 @@ const Chat = ({ open, onClose }: ChatProps) => {
 					type={'text'}
 					name={'message'}
 					className={'msg-input'}
-					placeholder={t("Type message")}
-					aria-label={t("Public chat message")}
+					placeholder={t('Type message')}
+					aria-label={t('Public chat message')}
 					value={messageInput}
 					onChange={getInputMessageHandler}
 					onKeyDown={getKeyHandler}
 				/>
-				<button className={'send-msg-btn'} aria-label={t("Send public message")} onClick={onClickHandler}>
+				<button className={'send-msg-btn'} aria-label={t('Send public message')} onClick={onClickHandler}>
 					<SendIcon style={{ color: '#202124' }} />
 				</button>
 			</Box>

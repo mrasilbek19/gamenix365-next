@@ -159,7 +159,9 @@ const AdminCommunity: NextPage = ({ initialInquiry, ...props }: any) => {
 
 	return (
 		<Box component={'div'} className={'content admin-community-page'}>
-			<Typography variant={'h2'} className={'tit'} sx={{ mb: '24px' }}>{t("Article List")}{' '}</Typography>
+			<Typography variant={'h2'} className={'tit'} sx={{ mb: '24px' }}>
+				{t('Article List')}{' '}
+			</Typography>
 			<Box component={'div'} className={'table-wrap'}>
 				<Box component={'div'} sx={{ width: '100%', typography: 'body1' }}>
 					<TabContext value={value}>
@@ -169,22 +171,30 @@ const AdminCommunity: NextPage = ({ initialInquiry, ...props }: any) => {
 									onClick={(e: any) => tabChangeHandler(e, 'ALL')}
 									value="ALL"
 									className={value === 'ALL' ? 'li on' : 'li'}
-								>{t("All")}{' '}</ListItem>
+								>
+									{t('All')}{' '}
+								</ListItem>
 								<ListItem
 									onClick={(e: any) => tabChangeHandler(e, 'ACTIVE')}
 									value="ACTIVE"
 									className={value === 'ACTIVE' ? 'li on' : 'li'}
-								>{t("Active")}{' '}</ListItem>
+								>
+									{t('Active')}{' '}
+								</ListItem>
 								<ListItem
 									onClick={(e: any) => tabChangeHandler(e, 'DELETE')}
 									value="DELETE"
 									className={value === 'DELETE' ? 'li on' : 'li'}
-								>{t("Delete")}{' '}</ListItem>
+								>
+									{t('Delete')}{' '}
+								</ListItem>
 							</List>
 							<Divider />
 							<Stack className={'search-area'} sx={{ m: '24px' }}>
 								<Select sx={{ width: '160px', mr: '20px' }} value={searchType}>
-									<MenuItem value={'ALL'} onClick={() => searchTypeHandler('ALL')}>{t("ALL")}{' '}</MenuItem>
+									<MenuItem value={'ALL'} onClick={() => searchTypeHandler('ALL')}>
+										{t('ALL')}{' '}
+									</MenuItem>
 									{Object.values(BoardArticleCategory).map((category: string) => (
 										<MenuItem value={category} onClick={() => searchTypeHandler(category)} key={category}>
 											{t('enum.BoardArticleCategory.' + category)}

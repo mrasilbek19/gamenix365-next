@@ -31,7 +31,9 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 	const [createProduct, { loading: creating }] = useMutation(CREATE_PRODUCT);
 	const [updateProduct, { loading: updating }] = useMutation(UPDATE_PRODUCT);
 
-	const editStatus = Object.values(ProductStatus).includes(router.query.status as ProductStatus) ? router.query.status as ProductStatus : ProductStatus.PROCESS;
+	const editStatus = Object.values(ProductStatus).includes(router.query.status as ProductStatus)
+		? (router.query.status as ProductStatus)
+		: ProductStatus.PROCESS;
 	const {
 		loading: getProductLoading,
 		data: getProductData,
@@ -45,10 +47,12 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 				limit: Math.max(1, Number(router.query.limit) || 5),
 				sort: 'createdAt',
 				search: { productStatus: editStatus },
-			}
+			},
 		},
 	});
-	const product: Product | undefined = getProductData?.getShopProducts?.list?.find((item: Product) => item._id === router.query.productId);
+	const product: Product | undefined = getProductData?.getShopProducts?.list?.find(
+		(item: Product) => item._id === router.query.productId,
+	);
 
 	/** LIFECYCLES **/
 	useEffect(() => {
@@ -88,14 +92,25 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 	}
 
 	const doDisabledCheck = () => {
-		return (!!router.query.productId && product?.currency !== 'KRW') || user.memberType !== 'SHOP' || uploading || creating || updating ||
+		return (
+			(!!router.query.productId && product?.currency !== 'KRW') ||
+			user.memberType !== 'SHOP' ||
+			uploading ||
+			creating ||
+			updating ||
 			insertProductData.productName.trim().length < 3 ||
 			insertProductData.productName.trim().length > 100 ||
 			!Object.values(ProductType).includes(insertProductData.productType) ||
-			!Number.isSafeInteger(insertProductData.productPrice) || insertProductData.productPrice < 0 ||
-			!Number.isInteger(insertProductData.productLeftCount) || insertProductData.productLeftCount < 0 || insertProductData.productLeftCount > 2147483647 ||
-			(!!insertProductData.productDesc && (insertProductData.productDesc.length < 5 || insertProductData.productDesc.length > 500)) ||
-			insertProductData.productImages.length === 0 || insertProductData.productImages.some((image) => !image);
+			!Number.isSafeInteger(insertProductData.productPrice) ||
+			insertProductData.productPrice < 0 ||
+			!Number.isInteger(insertProductData.productLeftCount) ||
+			insertProductData.productLeftCount < 0 ||
+			insertProductData.productLeftCount > 2147483647 ||
+			(!!insertProductData.productDesc &&
+				(insertProductData.productDesc.length < 5 || insertProductData.productDesc.length > 500)) ||
+			insertProductData.productImages.length === 0 ||
+			insertProductData.productImages.some((image) => !image)
+		);
 	};
 
 	const saveProduct = async () => {
@@ -116,7 +131,9 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 			} else {
 				await createProduct({ variables: { input } });
 			}
-			await sweetMixinSuccessAlert(`This product has been ${router.query.productId ? 'updated' : 'created'} successfully.`);
+			await sweetMixinSuccessAlert(
+				`This product has been ${router.query.productId ? 'updated' : 'created'} successfully.`,
+			);
 			await router.push({ pathname: '/mypage', query: { category: 'myProducts' } });
 		} catch (err: any) {
 			await sweetErrorHandling(err);
@@ -126,42 +143,55 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 	};
 
 	if (user?.memberType !== 'SHOP') return null;
-	if (router.query.productId && (getProductLoading || !product)) return <Typography>{translateMessage(getProductError?.message) ?? (getProductLoading ? t("Loading product...") : t("Product unavailable on this page. Return to My Products and select it again."))}</Typography>;
+	if (router.query.productId && (getProductLoading || !product))
+		return (
+			<Typography>
+				{translateMessage(getProductError?.message) ??
+					(getProductLoading
+						? t('Loading product...')
+						: t('Product unavailable on this page. Return to My Products and select it again.'))}
+			</Typography>
+		);
 
-	if (product?.productStatus === ProductStatus.FINISHED) return <Typography>{t("Finished products cannot be edited.")}</Typography>;
+	if (product?.productStatus === ProductStatus.FINISHED)
+		return <Typography>{t('Finished products cannot be edited.')}</Typography>;
 
 	return (
 		<div id="add-product-page">
-			{!!router.query.productId && product && product.currency !== 'KRW' && <Typography>{t('KRW repricing required')}</Typography>}
+			{!!router.query.productId && product && product.currency !== 'KRW' && (
+				<Typography>{t('KRW repricing required')}</Typography>
+			)}
 			<Stack className="main-title-box">
-				<Typography className="main-title">{router.query.productId ? t("Edit Product") : t("Add New Product")}</Typography>
-				<Typography className="sub-title">{t("We are glad to see you again!")}</Typography>
+				<Typography className="main-title">
+					{router.query.productId ? t('Edit Product') : t('Add New Product')}
+				</Typography>
+				<Typography className="sub-title">{t('We are glad to see you again!')}</Typography>
 			</Stack>
 
 			<div>
 				<Stack className="config">
 					<Stack className="description-box">
 						<Stack className="config-column">
-							<Typography className="title">{t("Product Name")}</Typography>
+							<Typography className="title">{t('Product Name')}</Typography>
 							<input
 								type="text"
 								className="description-input"
 								maxLength={100}
-								placeholder={t("Title")}
+								placeholder={t('Title')}
 								value={insertProductData.productName}
-								onChange={({ target: { value } }) =>
-									setInsertProductData({ ...insertProductData, productName: value })
-								}
+								onChange={({ target: { value } }) => setInsertProductData({ ...insertProductData, productName: value })}
 							/>
 						</Stack>
 
 						<Stack className="config-row">
 							<Stack className="price-year-after-price">
-								<Typography className="title">{t("Price (KRW)")}</Typography>
+								<Typography className="title">{t('Price (KRW)')}</Typography>
 								<input
-									type="number" min={0} step={1}
+									type="number"
+									min={0}
+									step={1}
 									className="description-input"
-									placeholder={t("Price (KRW)")}
+									placeholder={t('Price (KRW)')}
 									value={insertProductData.productPrice}
 									onChange={({ target: { value } }) =>
 										setInsertProductData({ ...insertProductData, productPrice: Number(value) })
@@ -169,23 +199,39 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 								/>
 							</Stack>
 							<Stack className="price-year-after-price">
-								<Typography className="title">{t("Category")}</Typography>
-								<select className="select-description" aria-label={t("Product category")} value={productGroup.id}
-									onChange={e => setInsertProductData({ ...insertProductData, productType: PRODUCT_GROUPS.find(group => group.id === e.target.value)!.types[0] })}>
-									{PRODUCT_GROUPS.map(group => <option key={group.id} value={group.id}>{t(group.label)}</option>)}
+								<Typography className="title">{t('Category')}</Typography>
+								<select
+									className="select-description"
+									aria-label={t('Product category')}
+									value={productGroup.id}
+									onChange={(e) =>
+										setInsertProductData({
+											...insertProductData,
+											productType: PRODUCT_GROUPS.find((group) => group.id === e.target.value)!.types[0],
+										})
+									}
+								>
+									{PRODUCT_GROUPS.map((group) => (
+										<option key={group.id} value={group.id}>
+											{t(group.label)}
+										</option>
+									))}
 								</select>
 							</Stack>
 							<Stack className="price-year-after-price">
-								<Typography className="title">{t("Select Type")}</Typography>
+								<Typography className="title">{t('Select Type')}</Typography>
 								<select
-									className={'select-description'} aria-label={t("Product type")}
+									className={'select-description'}
+									aria-label={t('Product type')}
 									value={insertProductData.productType || 'select'}
 									onChange={({ target: { value } }) =>
 										setInsertProductData({ ...insertProductData, productType: value as ProductType })
 									}
 								>
 									<>
-										<option disabled={true} value={'select'}>{t("Select")}{' '}</option>
+										<option disabled={true} value={'select'}>
+											{t('Select')}{' '}
+										</option>
 										{productTypes.map((type) => (
 											<option value={`${type}`} key={type}>
 												{t(PRODUCT_TYPE_LABELS[type])}
@@ -199,27 +245,33 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 						</Stack>
 
 						<Stack className="config-column">
-							<Typography className="title">{t("ProductLeftCount")}</Typography>
-							<input type="number" min={0} step={1} className="description-input" value={insertProductData.productLeftCount}
-								onChange={({ target: { value } }) => setInsertProductData({ ...insertProductData, productLeftCount: Number(value) })} />
+							<Typography className="title">{t('ProductLeftCount')}</Typography>
+							<input
+								type="number"
+								min={0}
+								step={1}
+								className="description-input"
+								value={insertProductData.productLeftCount}
+								onChange={({ target: { value } }) =>
+									setInsertProductData({ ...insertProductData, productLeftCount: Number(value) })
+								}
+							/>
 						</Stack>
 
-						<Typography className="product-title">{t("Product Description")}</Typography>
+						<Typography className="product-title">{t('Product Description')}</Typography>
 						<Stack className="config-column">
-							<Typography className="title">{t("Description")}</Typography>
+							<Typography className="title">{t('Description')}</Typography>
 							<textarea
 								name=""
 								id=""
 								className="description-text"
 								value={insertProductData.productDesc}
-								onChange={({ target: { value } }) =>
-									setInsertProductData({ ...insertProductData, productDesc: value })
-								}
+								onChange={({ target: { value } }) => setInsertProductData({ ...insertProductData, productDesc: value })}
 							></textarea>
 						</Stack>
 					</Stack>
 
-					<Typography className="upload-title">{t("Upload photos of your product")}</Typography>
+					<Typography className="upload-title">{t('Upload photos of your product')}</Typography>
 					<Stack className="images-box">
 						<Stack className="upload-box">
 							<svg xmlns="http://www.w3.org/2000/svg" width="121" height="120" viewBox="0 0 121 120" fill="none">
@@ -264,8 +316,8 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 								</defs>
 							</svg>
 							<Stack className="text-box">
-								<Typography className="drag-title">{t("Choose up to 5 product images")}</Typography>
-								<Typography className="format-title">{t("JPEG or PNG, up to 15 MB per image")}</Typography>
+								<Typography className="drag-title">{t('Choose up to 5 product images')}</Typography>
+								<Typography className="format-title">{t('JPEG or PNG, up to 15 MB per image')}</Typography>
 							</Stack>
 							<Button
 								className="browse-button"
@@ -274,7 +326,9 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 									inputRef.current?.click();
 								}}
 							>
-								<Typography className="browse-button-text">{uploading ? t("Uploading...") : t("Browse Files")}</Typography>
+								<Typography className="browse-button-text">
+									{uploading ? t('Uploading...') : t('Browse Files')}
+								</Typography>
 								<input
 									ref={inputRef}
 									type="file"
@@ -312,7 +366,7 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 
 					<Stack className="buttons-row">
 						<Button className="next-button" disabled={doDisabledCheck()} onClick={saveProduct}>
-							<Typography className="next-button-text">{creating || updating ? t("Saving...") : t("Save")}</Typography>
+							<Typography className="next-button-text">{creating || updating ? t('Saving...') : t('Save')}</Typography>
 						</Button>
 					</Stack>
 				</Stack>

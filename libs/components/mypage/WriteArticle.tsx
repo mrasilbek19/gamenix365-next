@@ -17,9 +17,9 @@ const WriteArticle: NextPage = () => {
 			<Stack className="main-title-box">
 				<Stack className="right-box">
 					<Typography className="main-title">
-						{router.query.articleId ? t("Edit your article") : t("Write an Article")}
+						{router.query.articleId ? t('Edit your article') : t('Write an Article')}
 					</Typography>
-					<Typography className="sub-title">{t("Feel free to write your ideas!")}</Typography>
+					<Typography className="sub-title">{t('Feel free to write your ideas!')}</Typography>
 				</Stack>
 			</Stack>
 			<TuiEditor key={typeof router.query.articleId === 'string' ? router.query.articleId : 'new'} />

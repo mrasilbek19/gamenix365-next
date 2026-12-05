@@ -39,9 +39,11 @@ export default function Comments({ targetId, group }: { targetId: string; group:
 	};
 	return (
 		<Stack spacing={2} sx={{ width: '100%' }}>
-			<Typography variant="h5">{t("Comments")}</Typography>
-			{(translateMessage(message) || error) && <Alert severity="error">{translateMessage(message || error?.message)}</Alert>}
-			{loading && <Typography>{t("Loading comments…")}</Typography>}
+			<Typography variant="h5">{t('Comments')}</Typography>
+			{(translateMessage(message) || error) && (
+				<Alert severity="error">{translateMessage(message || error?.message)}</Alert>
+			)}
+			{loading && <Typography>{t('Loading comments…')}</Typography>}
 			{user._id && user.memberStatus === 'ACTIVE' && (
 				<Stack
 					component="form"
@@ -62,16 +64,18 @@ export default function Comments({ targetId, group }: { targetId: string; group:
 					}}
 				>
 					<TextField
-						label={t("Comment")}
+						label={t('Comment')}
 						value={text}
 						inputProps={{ minLength: 3, maxLength: 100 }}
 						onChange={(e) => setText(e.target.value)}
 					/>
-					<Button type="submit" disabled={creating || text.trim().length < 3}>{t("Post comment")}{' '}</Button>
+					<Button type="submit" disabled={creating || text.trim().length < 3}>
+						{t('Post comment')}{' '}
+					</Button>
 				</Stack>
 			)}
 			{!loading && !error && !data?.getComments?.list?.length && (
-				<Typography color="text.secondary">{t("No comments yet. Start the conversation.")}</Typography>
+				<Typography color="text.secondary">{t('No comments yet. Start the conversation.')}</Typography>
 			)}
 			{data?.getComments?.list.map((comment: any) => (
 				<Card key={comment._id} sx={{ p: 2 }}>
@@ -79,7 +83,7 @@ export default function Comments({ targetId, group }: { targetId: string; group:
 						<Link href={`/member?memberId=${comment.memberId}`}>
 							{comment.memberData?.memberType === MemberType.SHOP
 								? comment.memberData.shopName || comment.memberData.memberNick
-								: comment.memberData?.memberNick ?? t("Member")}
+								: comment.memberData?.memberNick ?? t('Member')}
 						</Link>
 						{editing === comment._id ? (
 							<>
@@ -91,8 +95,10 @@ export default function Comments({ targetId, group }: { targetId: string; group:
 								<Button
 									disabled={updating || editText.trim().length < 3}
 									onClick={() => edit({ _id: comment._id, commentContent: editText.trim() })}
-								>{t("Save comment")}{' '}</Button>
-								<Button onClick={() => setEditing('')}>{t("Cancel")}</Button>
+								>
+									{t('Save comment')}{' '}
+								</Button>
+								<Button onClick={() => setEditing('')}>{t('Cancel')}</Button>
 							</>
 						) : (
 							<Typography>{comment.commentContent}</Typography>
@@ -110,7 +116,9 @@ export default function Comments({ targetId, group }: { targetId: string; group:
 										setMessage(err.message);
 									}
 								}}
-							>{t("Remove as ADMIN")}{' '}</Button>
+							>
+								{t('Remove as ADMIN')}{' '}
+							</Button>
 						)}
 						{comment.memberId === user._id && user.memberStatus === 'ACTIVE' && (
 							<Stack direction="row">
@@ -119,7 +127,9 @@ export default function Comments({ targetId, group }: { targetId: string; group:
 										setEditing(comment._id);
 										setEditText(comment.commentContent);
 									}}
-								>{t("Edit")}{' '}</Button>
+								>
+									{t('Edit')}{' '}
+								</Button>
 								<Button
 									color="error"
 									disabled={updating}
@@ -127,7 +137,9 @@ export default function Comments({ targetId, group }: { targetId: string; group:
 										if (await sweetConfirmAlert('Delete this comment?'))
 											void edit({ _id: comment._id, commentStatus: 'DELETE' });
 									}}
-								>{t("Delete")}{' '}</Button>
+								>
+									{t('Delete')}{' '}
+								</Button>
 							</Stack>
 						)}
 					</Stack>

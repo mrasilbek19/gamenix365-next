@@ -44,21 +44,26 @@ const MyRegistrations = () => {
 		}
 	};
 
-	if (!allowed) return <Alert severity="info">{t("Log in with an active user account to view your registrations.")}</Alert>;
+	if (!allowed)
+		return <Alert severity="info">{t('Log in with an active user account to view your registrations.')}</Alert>;
 	return (
-		<Stack className={'event-registrations'} spacing={3} sx={{ p: { xs: 2, md: 4 }, maxWidth: 1000, mx: 'auto', width: '100%' }}>
-			<Typography variant="h4">{t("My Registrations")}</Typography>
-			<Link href="/events">{t("Browse events")}</Link>
+		<Stack
+			className={'event-registrations'}
+			spacing={3}
+			sx={{ p: { xs: 2, md: 4 }, maxWidth: 1000, mx: 'auto', width: '100%' }}
+		>
+			<Typography variant="h4">{t('My Registrations')}</Typography>
+			<Link href="/events">{t('Browse events')}</Link>
 			<TextField
 				select
-				label={t("Application status")}
+				label={t('Application status')}
 				value={status}
 				onChange={(e) => {
 					setStatus(e.target.value);
 					setPage(1);
 				}}
 			>
-				<MenuItem value="">{t("All statuses")}</MenuItem>
+				<MenuItem value="">{t('All statuses')}</MenuItem>
 				{Object.values(ParticipantStatus).map((value) => (
 					<MenuItem key={value} value={value}>
 						{t('enum.ParticipantStatus.' + value)}
@@ -67,8 +72,10 @@ const MyRegistrations = () => {
 			</TextField>
 			{translateMessage(message) && <Alert severity="error">{translateMessage(message)}</Alert>}
 			{error && <Alert severity="error">{translateMessage(error.message)}</Alert>}
-			{loading && <Typography>{t("Loading registrations...")}</Typography>}
-			{!loading && !error && !registrations.length && <EmptyState title={t("No registrations found.")} actionLabel={t("Browse events")} href="/events" />}
+			{loading && <Typography>{t('Loading registrations...')}</Typography>}
+			{!loading && !error && !registrations.length && (
+				<EmptyState title={t('No registrations found.')} actionLabel={t('Browse events')} href="/events" />
+			)}
 			{registrations.map((registration) => {
 				const event = registration.eventData;
 				const canCancel =
@@ -83,17 +90,21 @@ const MyRegistrations = () => {
 							{event && !event.deletedAt ? (
 								<Link href={`/events/detail?id=${registration.eventId}`}>{event.eventTitle}</Link>
 							) : (
-								<Typography>{event?.eventTitle ?? t("Event unavailable")}</Typography>
+								<Typography>{event?.eventTitle ?? t('Event unavailable')}</Typography>
 							)}
-							<Typography>{t("Application:")}{' '}{t('enum.ParticipantStatus.' + registration.participantStatus)}</Typography>
+							<Typography>
+								{t('Application:')} {t('enum.ParticipantStatus.' + registration.participantStatus)}
+							</Typography>
 							{event && (
 								<Typography>
 									{formatDateTime(event.eventStart, router.locale)} · {t('enum.EventStatus.' + event.eventStatus)}
-									{event.deletedAt ? t("· Removed") : ''}
+									{event.deletedAt ? t('· Removed') : ''}
 								</Typography>
 							)}
 							{canCancel && (
-								<Button disabled={cancelling} onClick={() => cancelHandler(registration.eventId)}>{t("Cancel registration")}{' '}</Button>
+								<Button disabled={cancelling} onClick={() => cancelHandler(registration.eventId)}>
+									{t('Cancel registration')}{' '}
+								</Button>
 							)}
 						</Stack>
 					</Card>

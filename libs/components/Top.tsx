@@ -249,7 +249,12 @@ const Top = () => {
 					<Stack className={'mobile-actions'}>
 						<Link
 							href={user?._id ? '/mypage' : '/account/join'}
-							onClick={(event) => { if (!user._id) { event.preventDefault(); setAuthOpen(true); } }}
+							onClick={(event) => {
+								if (!user._id) {
+									event.preventDefault();
+									setAuthOpen(true);
+								}
+							}}
 							aria-label={user?._id ? t('My account') : t('Login/Signup')}
 						>
 							<AccountCircleOutlinedIcon />
@@ -295,7 +300,17 @@ const Top = () => {
 						)}
 						{user.memberType === MemberType.USER && <Link href="/events/registrations">{t('My registrations')}</Link>}
 						{user.memberType === MemberType.ADMIN && <Link href="/_admin/users">{t('Administration')}</Link>}
-						{!user._id && <Button className="auth-trigger" onClick={() => { setMobileMenuOpen(false); setAuthOpen(true); }}>{t('Login/Signup')}</Button>}
+						{!user._id && (
+							<Button
+								className="auth-trigger"
+								onClick={() => {
+									setMobileMenuOpen(false);
+									setAuthOpen(true);
+								}}
+							>
+								{t('Login/Signup')}
+							</Button>
+						)}
 					</Stack>
 					{user._id && (
 						<Button className="mobile-nav-logout" onClick={() => logOut()} startIcon={<Logout />}>
@@ -351,7 +366,14 @@ const Top = () => {
 									</Menu>
 								</>
 							) : (
-								<Link href={'/account/join'} aria-haspopup="dialog" onClick={(event) => { event.preventDefault(); setAuthOpen(true); }}>
+								<Link
+									href={'/account/join'}
+									aria-haspopup="dialog"
+									onClick={(event) => {
+										event.preventDefault();
+										setAuthOpen(true);
+									}}
+								>
 									<div className={'join-box'}>
 										<AccountCircleOutlinedIcon />
 										<span>
