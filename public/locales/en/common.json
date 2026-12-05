@@ -975,5 +975,6 @@
   "Check your saved payment status.": "Check your saved payment status.",
   "Cancellation is pending. Check the payment status.": "Cancellation is pending. Check the payment status.",
   "The payment could not be verified for this order.": "The payment could not be verified for this order.",
-  "Payment could not be opened. Check its status before retrying.": "Payment could not be opened. Check its status before retrying."
+  "Payment could not be opened. Check its status before retrying.": "Payment could not be opened. Check its status before retrying.",
+  "Saving an order does not collect payment. For KakaoPay orders, complete the test payment before confirming the order in My Orders.": "Saving an order does not collect payment. For KakaoPay orders, complete the test payment before confirming the order in My Orders."
 }

@@ -974,5 +974,6 @@
   "Check your saved payment status.": "저장된 결제 상태를 확인해 주세요.",
   "Cancellation is pending. Check the payment status.": "취소 처리 중입니다. 결제 상태를 확인해 주세요.",
   "The payment could not be verified for this order.": "이 주문의 결제를 확인할 수 없습니다.",
-  "Payment could not be opened. Check its status before retrying.": "결제창을 열 수 없습니다. 다시 시도하기 전에 결제 상태를 확인해 주세요."
+  "Payment could not be opened. Check its status before retrying.": "결제창을 열 수 없습니다. 다시 시도하기 전에 결제 상태를 확인해 주세요.",
+  "Saving an order does not collect payment. For KakaoPay orders, complete the test payment before confirming the order in My Orders.": "주문을 저장할 때는 결제되지 않습니다. 카카오페이 주문은 테스트 결제를 완료한 후 내 주문에서 확인할 수 있습니다."
 }

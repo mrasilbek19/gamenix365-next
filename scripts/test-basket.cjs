@@ -155,6 +155,8 @@ let states,
 	failRefetch,
 	evictions,
 	collections,
+	listedOrders,
+	readProfile,
 	failLogin = false;
 const hooks = {
 	...React,
@@ -250,10 +252,10 @@ Module._load = function (request, parent, ...args) {
 			return {
 				ApolloProvider: 'ApolloProvider',
 				useReactiveVar: (variable) => variable(),
-				useApolloClient: () => ({ query: async () => ({ data: { getMember: userVar() } }) }),
+				useApolloClient: () => ({ query: readProfile }),
 				useQuery: () => ({
 					data: {
-						getMyOrders: [],
+						getMyOrders: listedOrders,
 						getShippingPolicy: { currency: 'KRW', freeDeliveryThreshold: 50000, standardDeliveryFee: 50, furnitureDeliveryFee: 70 },
 					},
 					loading: false,
@@ -304,6 +306,8 @@ function reset(user = { _id: 'buyer', memberStatus: 'ACTIVE', memberAddress: 'Se
 	failRefetch = false;
 	evictions = [];
 	collections = 0;
+	listedOrders = [];
+	readProfile = async () => ({ data: { getMember: userVar() } });
 	data.clear();
 	userVar({ ...userVar(), ...user });
 	cart.saveCart([{ product, itemQuantity: 2 }]);
@@ -567,6 +571,58 @@ function select(tree, label, value) {
 	console.log(
 		'PASS processing shipping estimates, fulfillment/address validation, payment placeholder, final mutation, failure/retry, purchased-only clearing, duplicate guard and pending account isolation',
 	);
+
+	reset({ _id: 'buyer', memberStatus: 'ACTIVE', memberPoints: 1 });
+	const pendingOrder = {
+		_id: 'pending-order',
+		orderStatus: 'PAUSE',
+		currency: 'KRW',
+		canConfirmOrder: true,
+		orderTotal: 40050,
+		orderDelivery: 50,
+	};
+	listedOrders = [{ ...pendingOrder, canConfirmOrder: false }];
+	assert(text(render(Orders)).includes('Verify your KakaoPay payment before confirming this order.'));
+	assert(!nodes(render(Orders)).some((node) => node.type === 'Button' && text(node) === 'Confirm order'));
+	assert.equal(requests.length, 0);
+
+	listedOrders = [{ ...pendingOrder, currency: 'USD', canConfirmOrder: undefined }];
+	assert(nodes(render(Orders)).some((node) => node.type === 'Button' && text(node) === 'Confirm order'));
+	listedOrders = [{ ...pendingOrder, orderTotal: 0, canConfirmOrder: undefined }];
+	assert(nodes(render(Orders)).some((node) => node.type === 'Button' && text(node) === 'Confirm order'));
+
+	const confirmSavedOrder = () => {
+		listedOrders = [pendingOrder];
+		return nodes(render(Orders)).find((node) => node.type === 'Button' && text(node) === 'Confirm order').props.onClick();
+	};
+	readProfile = async (options) => {
+		assert.equal(options.variables.input, 'buyer');
+		assert.equal(options.fetchPolicy, 'no-cache');
+		return { data: { getMember: { _id: 'buyer', memberPoints: 2, memberEmail: 'private@example.test' } } };
+	};
+	await confirmSavedOrder();
+	assert.equal(userVar().memberPoints, 2);
+	assert.equal(userVar().memberEmail, undefined);
+	assert.equal(refetches, 0);
+	assert(nodes(render(Orders)).some((node) => node.props?.['aria-selected'] && text(node) === 'In Progress'));
+
+	reset({ _id: 'buyer', memberStatus: 'ACTIVE', memberPoints: 1 });
+	readProfile = async () => {
+		throw Error('Profile refresh failed');
+	};
+	await confirmSavedOrder();
+	assert(!text(render(Orders)).includes('Profile refresh failed'));
+	assert(nodes(render(Orders)).some((node) => node.props?.['aria-selected'] && text(node) === 'In Progress'));
+
+	reset({ _id: 'buyer', memberStatus: 'ACTIVE', memberPoints: 1 });
+	readProfile = async () => {
+		userVar({ ...userVar(), _id: 'another-buyer', memberPoints: 10 });
+		return { data: { getMember: { _id: 'buyer', memberPoints: 2 } } };
+	};
+	await confirmSavedOrder();
+	assert.equal(userVar()._id, 'another-buyer');
+	assert.equal(userVar().memberPoints, 10);
+	console.log('PASS saved order confirmation, private profile isolation, refresh failure and account switching');
 
 	reset();
 	nodes(render(AddToBasket))

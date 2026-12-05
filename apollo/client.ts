@@ -3,7 +3,6 @@ import { ApolloClient, ApolloLink, InMemoryCache, from, NormalizedCacheObject } 
 import createUploadLink from 'apollo-upload-client/public/createUploadLink.js';
 import { onError } from '@apollo/client/link/error';
 import { getJwtToken } from '../libs/auth';
-import { TokenRefreshLink } from 'apollo-link-token-refresh';
 import { sweetErrorAlert } from '../libs/sweetAlert';
 let apolloClient: ApolloClient<NormalizedCacheObject>;
 
@@ -14,17 +13,6 @@ function getHeaders() {
 	if (token) headers['Authorization'] = `Bearer ${token}`;
 	return headers;
 }
-
-const tokenRefreshLink = new TokenRefreshLink({
-	accessTokenField: 'accessToken',
-	isTokenValidOrUndefined: () => {
-		return true;
-	}, // @ts-ignore
-	fetchAccessToken: () => {
-		// execute refresh token
-		return null;
-	},
-});
 
 function createIsomorphicLink() {
 	if (typeof window !== 'undefined') {
@@ -57,7 +45,7 @@ function createIsomorphicLink() {
 			}
 		});
 
-		return from([errorLink, tokenRefreshLink, authLink.concat(link)]);
+		return from([errorLink, authLink, link]);
 	}
 }
 

@@ -974,5 +974,6 @@
   "Check your saved payment status.": "Проверьте статус сохранённого платежа.",
   "Cancellation is pending. Check the payment status.": "Отмена обрабатывается. Проверьте статус платежа.",
   "The payment could not be verified for this order.": "Не удалось подтвердить оплату этого заказа.",
-  "Payment could not be opened. Check its status before retrying.": "Не удалось открыть оплату. Перед повторной попыткой проверьте её статус."
+  "Payment could not be opened. Check its status before retrying.": "Не удалось открыть оплату. Перед повторной попыткой проверьте её статус.",
+  "Saving an order does not collect payment. For KakaoPay orders, complete the test payment before confirming the order in My Orders.": "При сохранении заказа оплата не списывается. Для заказов с KakaoPay завершите тестовую оплату перед подтверждением в разделе «Мои заказы»."
 }

@@ -31,7 +31,7 @@ const questions = [
 	{
 		category: 'Orders',
 		question: 'Does confirming an order take an online payment?',
-		answer: 'Online payment is not available yet. Confirming an order does not collect a payment.',
+		answer: 'Saving an order does not collect payment. For KakaoPay orders, complete the test payment before confirming the order in My Orders.',
 	},
 	{
 		category: 'Orders',
