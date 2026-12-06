@@ -1,38 +1,25 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Gamenix365 storefront
 
-## Getting Started
+Gamenix365 is a gaming marketplace built with the Next.js Pages Router, Apollo, Material UI and SCSS. It supports English, Korean and Russian and provides buyer, SHOP and ADMIN order views.
 
-First, run the development server:
+## Local development
+
+Run the backend on its isolated development or staging database before starting the frontend. Copy `.env.example` to `.env.local` and point the three `REACT_APP_API_*` settings at that same API. The default local ports are 3000 for the storefront and 3007 for the API.
 
 ```bash
-npm run dev
-# or
+yarn install
 yarn dev
-# or
-pnpm dev
+yarn tsc --noEmit --incremental false
+yarn build
+for check in scripts/test-*.cjs; do yarn node "$check"; done
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+[Backend setup](../gamenix365/README.md) · [KakaoPay sandbox setup and acceptance](docs/KAKAOPAY_SETUP.md)
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+## Proposed framework upgrade
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+The current frontend pins Next.js 14.2.0 and React 18.2.0. Stabilization was verified with Node 20.19.0. For the smallest supported upgrade, use Node 22 LTS and the latest patched Next.js 15.5 release. Version 15.5.29 is a security release. Confirm the latest 15.5 patch at implementation time. Keep Pages Router, React 18, Apollo, Material UI, SCSS and the existing page tree. Next.js 15 security support currently runs through January 31, 2027. Track its replacement before that date.
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+The upgrade needs a clean Yarn install and verification of locale redirects and `getStaticProps`, image and Sass builds, ADMIN access, Apollo multipart uploads, and the PortOne checkout SDK. Existing MUI, i18n and lint peer warnings also need a compatibility check. Change only dependencies the upgrade actually requires, and wait for project-owner approval before applying it.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+[Next.js support policy](https://nextjs.org/support-policy) · [Next.js 15 and React 18](https://nextjs.org/blog/next-15#pages-router-on-react-18) · [15.5.29 release](https://github.com/vercel/next.js/releases/tag/v15.5.29) · [Node.js release status](https://nodejs.org/en/about/previous-releases)
