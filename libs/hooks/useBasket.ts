@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useReactiveVar } from '@apollo/client';
 import { addToCart, cartVar, clearCart, deleteFromCart, removeFromCart } from '../cart';
 

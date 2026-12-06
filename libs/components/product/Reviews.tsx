@@ -7,7 +7,6 @@ import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import {
 	Alert,
 	Avatar,
-	Box,
 	Button,
 	Card,
 	LinearProgress,

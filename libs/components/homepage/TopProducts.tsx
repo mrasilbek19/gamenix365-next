@@ -27,7 +27,6 @@ const TopProducts = (props: TopProductsProps) => {
 
 	const {
 		loading: getProductsLoading,
-		data: getProductsData,
 		error: getProductsError,
 		refetch: getProductsRefetch,
 	} = useQuery(GET_PRODUCTS, {

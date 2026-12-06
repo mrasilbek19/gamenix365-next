@@ -10,9 +10,6 @@ import {
 	Table,
 	TableContainer,
 	Button,
-	Menu,
-	Fade,
-	MenuItem,
 	Box,
 	Checkbox,
 	Toolbar,
@@ -86,15 +83,6 @@ const headCells: readonly HeadCell[] = [
 		label: 'ACTION',
 	},
 ];
-
-interface EnhancedTableProps {
-	numSelected: number;
-	onRequestSort: (event: React.MouseEvent<unknown>, product: keyof Data) => void;
-	onSelectAllClick: (event: React.ChangeEvent<HTMLInputElement>) => void;
-	order: Order;
-	orderBy: string;
-	rowCount: number;
-}
 
 interface EnhancedTableToolbarProps {
 	numSelected: number;

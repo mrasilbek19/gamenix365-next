@@ -1,8 +1,7 @@
 import { useTranslation } from 'next-i18next';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Avatar, Box, Dialog, IconButton, Stack } from '@mui/material';
 import SendIcon from '@mui/icons-material/Send';
-import Badge from '@mui/material/Badge';
 import CloseIcon from '@mui/icons-material/Close';
 import ScrollableFeed from 'react-scrollable-feed';
 import { RippleBadge } from '../../scss/MaterialTheme/styled';
@@ -12,42 +11,10 @@ import { Member } from '../types/member/member';
 import { Messages, REACT_APP_API_URL } from '../config';
 import { sweetErrorAlert } from '../sweetAlert';
 
-const NewMessage = (type: any) => {
-	const { t } = useTranslation('common');
-	if (type === 'right') {
-		return (
-			<Box
-				component={'div'}
-				flexDirection={'row'}
-				style={{ display: 'flex' }}
-				alignItems={'flex-end'}
-				justifyContent={'flex-end'}
-				sx={{ m: '10px 0px' }}
-			>
-				<div className={'msg_right'}></div>
-			</Box>
-		);
-	} else {
-		return (
-			<Box flexDirection={'row'} style={{ display: 'flex' }} sx={{ m: '10px 0px' }} component={'div'}>
-				<Avatar alt={t('Member')} src={'/img/profile/defaultUser.svg'} />
-				<div className={'msg_left'}></div>
-			</Box>
-		);
-	}
-};
-
 interface MessagePayload {
 	event: string;
 	text: string;
 	memberData: Member;
-}
-
-interface InfoPayload {
-	event: string;
-	totalClients: number;
-	memberData: Member;
-	action: string;
 }
 
 interface ChatProps {
@@ -82,14 +49,6 @@ const Chat = ({ open, onClose }: ChatProps) => {
 	}, [socket]);
 
 	/** HANDLERS **/
-	const getInputMessageHandler = useCallback(
-		(e: any) => {
-			const text = e.target.value;
-			setMessageInput(text);
-		},
-		[messageInput],
-	);
-
 	const getKeyHandler = (e: any) => {
 		try {
 			if (e.key == 'Enter') {
@@ -167,7 +126,7 @@ const Chat = ({ open, onClose }: ChatProps) => {
 					placeholder={t('Type message')}
 					aria-label={t('Public chat message')}
 					value={messageInput}
-					onChange={getInputMessageHandler}
+					onChange={(event) => setMessageInput(event.target.value)}
 					onKeyDown={getKeyHandler}
 				/>
 				<button className={'send-msg-btn'} aria-label={t('Send public message')} onClick={onClickHandler}>

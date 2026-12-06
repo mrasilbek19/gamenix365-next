@@ -13,6 +13,8 @@ This client project is being migrated from nestar-next to gamenix365-next
 
 ## Nestar style
 
+Prefer Pages Router components, local React state, and direct Apollo calls. Keep a shared hook or wrapper when it owns genuinely shared behavior.
+
 - Work directly on `modification`. Create another branch only with the user's permission.
 - Follow Nestar's naming and match adjacent code. Keep imports, properties, declarations and methods in their existing order.
 - Use single quotes in JavaScript and TypeScript, semicolons, trailing commas where supported and a 120-column formatting target.

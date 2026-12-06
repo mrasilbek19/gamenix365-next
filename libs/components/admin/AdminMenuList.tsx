@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'next-i18next';
-import { useRouter, withRouter } from 'next/router';
+import { withRouter } from 'next/router';
 import Link from 'next/link';
 import { List, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
 import Collapse from '@mui/material/Collapse';
@@ -13,12 +13,9 @@ import useDeviceDetect from '../../hooks/useDeviceDetect';
 
 const AdminMenuList = (props: any) => {
 	const { t } = useTranslation('common');
-	const router = useRouter();
 	const device = useDeviceDetect();
-	const [mobileLayout, setMobileLayout] = useState(false);
-	const [openSubMenu, setOpenSubMenu] = useState('Users');
-	const [openMenu, setOpenMenu] = useState(typeof window === 'object' ? cookies.get('admin_menu') === 'true' : false);
-	const [clickMenu, setClickMenu] = useState<any>([]);
+	const [openMenu] = useState(typeof window === 'object' ? cookies.get('admin_menu') === 'true' : false);
+	const [clickMenu, setClickMenu] = useState<string[]>([]);
 	const [clickSubMenu, setClickSubMenu] = useState('');
 
 	const {
@@ -29,8 +26,6 @@ const AdminMenuList = (props: any) => {
 
 	/** LIFECYCLES **/
 	useEffect(() => {
-		if (device === 'mobile') setMobileLayout(true);
-
 		switch (pathnames[1]) {
 			case 'products':
 				setClickMenu(['Products']);
@@ -76,11 +71,9 @@ const AdminMenuList = (props: any) => {
 
 	/** HANDLERS **/
 	const subMenuChangeHandler = (target: string) => {
-		if (clickMenu.find((item: string) => item === target)) {
-			// setOpenSubMenu('');
+		if (clickMenu.includes(target)) {
 			setClickMenu(clickMenu.filter((menu: string) => target !== menu));
 		} else {
-			// setOpenSubMenu(target);
 			setClickMenu([...clickMenu, target]);
 		}
 	};
@@ -154,15 +147,9 @@ const AdminMenuList = (props: any) => {
 							{item.icon}
 						</ListItemIcon>
 						<ListItemText>{t(item.title)}</ListItemText>
-						{clickMenu.find((menu: string) => item.title === menu) ? <ExpandLess /> : <ExpandMore />}
+						{clickMenu.includes(item.title) ? <ExpandLess /> : <ExpandMore />}
 					</ListItemButton>
-					<Collapse
-						in={!!clickMenu.find((menu: string) => menu === item.title)}
-						className="menu"
-						timeout="auto"
-						component="li"
-						unmountOnExit
-					>
+					<Collapse in={clickMenu.includes(item.title)} className="menu" timeout="auto" component="li" unmountOnExit>
 						<List className="menu-list" disablePadding>
 							{sub_menu_set[item.title] &&
 								sub_menu_set[item.title].map((sub: any, i: number) => (

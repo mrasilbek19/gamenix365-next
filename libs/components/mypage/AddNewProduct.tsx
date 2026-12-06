@@ -3,7 +3,6 @@ import { useTranslation } from 'next-i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import { Button, Stack, Typography } from '@mui/material';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { ProductStatus, ProductType } from '../../enums/product.enum';
 import { REACT_APP_API_URL } from '../../config';
 import { Product, ProductInput } from '../../types/product/product';
@@ -17,7 +16,6 @@ import { PRODUCT_GROUPS, PRODUCT_TYPE_LABELS, getProductGroup } from '../../prod
 
 const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 	const { t } = useTranslation('common');
-	const device = useDeviceDetect();
 	const router = useRouter();
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [insertProductData, setInsertProductData] = useState<ProductInput>(initialValues);

@@ -2,7 +2,6 @@ import { translateMessage } from '../../i18n';
 import { useTranslation } from 'next-i18next';
 import React, { useEffect, useState } from 'react';
 import { NextPage } from 'next';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
 import Link from 'next/link';
 import { Alert, Button, Pagination, Stack, Typography } from '@mui/material';
 import CommunityCard from '../common/CommunityCard';
@@ -17,7 +16,6 @@ import { sweetConfirmAlert, sweetMixinErrorAlert, sweetTopSmallSuccessAlert } fr
 
 const MyArticles: NextPage = ({ initialInput, ...props }: T) => {
 	const { t } = useTranslation('common');
-	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
 	const [searchCommunity, setSearchCommunity] = useState({
 		...initialInput,

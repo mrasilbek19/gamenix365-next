@@ -26,7 +26,6 @@ const PopularProducts = (props: PopularProductsProps) => {
 	const [likeTargetProduct] = useMutation(LIKE_TARGET_PRODUCT);
 	const {
 		loading: getProductsLoading,
-		data: getProductsData,
 		error: getProductsError,
 		refetch: getProductsRefetch,
 	} = useQuery(GET_PRODUCTS, {

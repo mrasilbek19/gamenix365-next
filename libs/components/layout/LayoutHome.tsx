@@ -1,5 +1,5 @@
 import { useTranslation } from 'next-i18next';
-import React, { useEffect } from 'react';
+import React from 'react';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import Head from 'next/head';
 import Top from '../Top';
@@ -9,9 +9,6 @@ import Link from 'next/link';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import HeaderFilter from '../homepage/HeaderFilter';
 import ShoppingAssistant from '../ShoppingAssistant';
-import { userVar } from '../../../apollo/store';
-import { useReactiveVar } from '@apollo/client';
-import { getJwtToken, updateUserInfo } from '../../auth';
 import 'swiper/css';
 import 'swiper/css/pagination';
 import 'swiper/css/navigation';
@@ -20,15 +17,6 @@ const withLayoutMain = (Component: any) => {
 	return (props: any) => {
 		const { t } = useTranslation('common');
 		const device = useDeviceDetect();
-		const user = useReactiveVar(userVar);
-
-		/** LIFECYCLES **/
-		useEffect(() => {
-			const jwt = getJwtToken();
-			if (jwt && !userVar()._id) updateUserInfo(jwt);
-		}, []);
-
-		/** HANDLERS **/
 
 		return (
 			<>

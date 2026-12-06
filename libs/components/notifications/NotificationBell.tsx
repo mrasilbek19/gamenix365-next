@@ -7,7 +7,6 @@ import { useApolloClient, useMutation, useQuery, useReactiveVar } from '@apollo/
 import {
 	Alert,
 	Badge,
-	Box,
 	Button,
 	Chip,
 	FormControlLabel,

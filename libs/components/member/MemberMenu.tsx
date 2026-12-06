@@ -2,7 +2,6 @@ import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { Stack, Typography, Box, List, ListItem, Button } from '@mui/material';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
 import Link from 'next/link';
 import { Member } from '../../types/member/member';
 import { REACT_APP_API_URL } from '../../config';
@@ -20,7 +19,6 @@ interface MemberMenuProps {
 const MemberMenu = (props: MemberMenuProps) => {
 	const { t } = useTranslation('common');
 	const { subscribeHandler, unsubscribeHandler } = props;
-	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
 	const router = useRouter();
 	const category: any = router.query?.category;

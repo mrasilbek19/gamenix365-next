@@ -1,8 +1,8 @@
 import { formatProductPrice } from '../../libs/money';
 import { translateMessage } from '../../libs/i18n';
 import { formatDate, formatRelativeDate } from '../../libs/date';
-import React, { ChangeEvent, useEffect, useRef, useState } from 'react';
-import { Box, Button, Checkbox, CircularProgress, Stack, Typography, Dialog, IconButton } from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
+import { Box, Button, CircularProgress, Stack, Typography, Dialog, IconButton } from '@mui/material';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutFull from '../../libs/components/layout/LayoutFull';
 import { NextPage } from 'next';
@@ -30,7 +30,7 @@ import { GET_PRODUCTS, GET_PRODUCT } from '../../apollo/user/query';
 import { T } from '../../libs/types/common';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { LIKE_TARGET_PRODUCT } from '../../apollo/user/mutation';
-import { sweetErrorHandling, sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../libs/sweetAlert';
+import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../libs/sweetAlert';
 import { MemberType } from '../../libs/enums/member.enum';
 
 import { useTranslation } from 'next-i18next';

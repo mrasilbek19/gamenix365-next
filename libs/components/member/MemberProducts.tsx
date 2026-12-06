@@ -2,10 +2,8 @@ import { useTranslation } from 'next-i18next';
 import React, { useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import { Pagination, Stack, Typography } from '@mui/material';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { ProductCard } from '../mypage/ProductCard';
 import { Product } from '../../types/product/product';
-import { ProductsInquiry } from '../../types/product/product';
 import { T } from '../../types/common';
 import { useRouter } from 'next/router';
 import { useQuery } from '@apollo/client';
@@ -16,7 +14,6 @@ import { selectProductTypes } from '../../productCategories';
 
 const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 	const { t } = useTranslation('common');
-	const device = useDeviceDetect();
 	const router = useRouter();
 	const { memberId } = router.query;
 	const [searchFilter, setSearchFilter] = useProductBrowse(
