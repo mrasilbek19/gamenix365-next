@@ -22,7 +22,12 @@ export default function Document({ locale }: DocumentProps) {
 					}}
 				/>
 				<meta name="robots" content="index,follow" />
-				<link rel="icon" type="image/png" href="/img/logo/favicon.svg" />
+				<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico" />
+				<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+				<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+				<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+				<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+				<link rel="apple-touch-icon" type="image/png" sizes="180x180" href="/apple-touch-icon.png" />
 				<meta name="description" content={descriptions[language]} />
 			</Head>
 			<body>
