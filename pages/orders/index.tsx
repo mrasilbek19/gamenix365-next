@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { useQuery, useReactiveVar } from '@apollo/client';
-import { Alert, Button, Stack, Typography } from '@mui/material';
+import { Alert, Avatar, Button, Stack, Typography } from '@mui/material';
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
+import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { userVar } from '../../apollo/store';
@@ -12,10 +14,15 @@ import { formatMoney } from '../../libs/money';
 import { translateMessage } from '../../libs/i18n';
 import { formatDate } from '../../libs/date';
 import { imageUrl } from '../../libs/uploads';
-import { fulfillmentLabels, orderLabels, paymentLabels, OrderStatus } from '../../libs/enums/order.enum';
+import {
+	FulfillmentStatus,
+	fulfillmentLabels,
+	orderLabels,
+	paymentLabels,
+	OrderStatus,
+} from '../../libs/enums/order.enum';
 import { Order } from '../../libs/types/order/order';
 import EmptyState from '../../libs/components/common/EmptyState';
-import OrderItems from '../../libs/components/order/OrderItems';
 import OrderActions from '../../libs/components/order/OrderActions';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 
@@ -57,13 +64,8 @@ const Orders: NextPage = () => {
 
 	return (
 		<div id="orders-page">
-			<Stack className="orders-heading">
-				<Typography className="eyebrow">{t('YOUR GAMENIX ACCOUNT')}</Typography>
-				<Typography variant="h4">{t('My Orders')}</Typography>
-				<Typography>{t('Review and manage your gaming equipment orders.')}</Typography>
-			</Stack>
-			<div className="orders-layout">
-				<Stack className="order-left" spacing={3}>
+			<div className="orders-layout order-list-layout">
+				<Stack className="order-left" spacing={2}>
 					<div className="order-tabs" aria-label={t('Order status')}>
 						{tabs.map(({ label }, index) => (
 							<button
@@ -91,60 +93,106 @@ const Orders: NextPage = () => {
 					)}
 					{!loading &&
 						!error &&
-						orders.map((order) => (
-							<article className="order-card" key={order._id}>
-								<div className="order-summary">
-									<div>
-										<Typography className="eyebrow">{order.orderNumber}</Typography>
-										<Typography variant="body2">
-											{formatDate(order.createdAt, locale)}
-											{order.shopName && ` · ${order.shopName}`}
-										</Typography>
+						orders.map((order) => {
+							const items = order.orderItems ?? [];
+							const itemCount = items.reduce((count, item) => count + item.itemQuantity, 0);
+							const orderStatus = order.lifecycleStatus ?? order.orderStatus;
+							const fulfillment = order.fulfillmentStatus;
+							const status =
+								orderStatus !== OrderStatus.CANCELLED && fulfillment && fulfillment !== FulfillmentStatus.UNFULFILLED
+									? fulfillmentLabels[fulfillment]
+									: orderLabels[orderStatus];
+							const payment = order.paymentStatus
+								? paymentLabels[order.paymentStatus]
+								: order.orderTotal === 0
+								? 'No payment required'
+								: 'Payment status unavailable';
+							const href = `/orders/${order._id}`;
+							const canReview =
+								(fulfillment === FulfillmentStatus.DELIVERED || fulfillment === FulfillmentStatus.PICKED_UP) &&
+								items.some((item) =>
+									order.productData?.some(
+										(product) => product._id === item.productId && product.productStatus === 'PROCESS',
+									),
+								);
+
+							return (
+								<article className="order-card order-ticket" key={order._id} aria-labelledby={`order-${order._id}`}>
+									<div className="ticket-products">
+										{items.slice(0, 3).map((item) => {
+											const product = order.productData?.find((entry) => entry._id === item.productId);
+											const image = item.itemImage ?? product?.productImages?.[0];
+											const name = item.itemName ?? product?.productName ?? t('Product');
+
+											return (
+												<Avatar
+													key={item._id}
+													variant="rounded"
+													src={image ? imageUrl(image) : undefined}
+													alt={name}
+													title={name}
+													imgProps={{ loading: 'lazy' }}
+												>
+													<Inventory2OutlinedIcon fontSize="small" />
+												</Avatar>
+											);
+										})}
+										{items.length > 3 && (
+											<span className="ticket-more">
+												<span aria-hidden="true">+{items.length - 3}</span>
+												<span className="ticket-more-label">
+													{t('More products: {{count}}', { count: items.length - 3 })}
+												</span>
+											</span>
+										)}
 									</div>
-									<Stack alignItems="flex-end">
-										<Typography className="order-status">
-											{t(orderLabels[order.lifecycleStatus ?? order.orderStatus])}
+									<div className="ticket-summary">
+										<Typography component="h2" id={`order-${order._id}`} className="ticket-number">
+											<Link href={href}>{order.orderNumber ?? order._id}</Link>
 										</Typography>
-										<Typography variant="body2">
-											{t(
-												order.paymentStatus
-													? paymentLabels[order.paymentStatus]
-													: order.orderTotal === 0
-													? 'No payment required'
-													: 'Payment status unavailable',
-											)}
+										<Typography className="ticket-meta">
+											<time dateTime={order.createdAt}>{formatDate(order.createdAt, locale)}</time>
+											<span>{t('Items: {{count}}', { count: itemCount })}</span>
 										</Typography>
-										<Typography variant="body2">
-											{t(
-												order.fulfillmentStatus
-													? fulfillmentLabels[order.fulfillmentStatus]
-													: 'Fulfillment status unavailable',
-											)}
-										</Typography>
-									</Stack>
-								</div>
-								<OrderItems
-									order={order}
-									reviews={order.fulfillmentStatus === 'DELIVERED' || order.fulfillmentStatus === 'PICKED_UP'}
-								/>
-								<div className="order-totals">
-									<div className="order-total">
-										<span>{t('Total')}</span>
-										<strong>{formatMoney(order.orderTotal, order.currency, i18n.language)}</strong>
+										<Typography className="ticket-shop">{order.shopName || t('Shop unavailable.')}</Typography>
+										<div className="ticket-status">
+											<Typography component="span" className="ticket-badge">
+												{t(status)}
+											</Typography>
+											<Typography component="span" className="ticket-payment">
+												{t(payment)}
+											</Typography>
+										</div>
 									</div>
-								</div>
-								<div className="order-actions">
-									<Button component={Link} href={`/orders/${order._id}`}>
-										{t('View Order')}
-									</Button>
-									<Button component={Link} href={`/orders/${order._id}#tracking`}>
-										{t('Track Order')}
-									</Button>
-									{order.shopPhone && <Button href={`tel:${order.shopPhone}`}>{t('Contact Shop')}</Button>}
-								</div>
-								<OrderActions order={order} refresh={refetch} />
-							</article>
-						))}
+									<div className="ticket-controls">
+										<Typography className="ticket-total">
+											<span>{t('Total')}</span>
+											<strong>{formatMoney(order.orderTotal, order.currency, i18n.language)}</strong>
+										</Typography>
+										<Button
+											className="track-order-button"
+											component={Link}
+											href={`${href}#tracking`}
+											variant="contained"
+											disableElevation
+											startIcon={<LocalShippingOutlinedIcon />}
+										>
+											{t('Track Order')}
+										</Button>
+										<div className="ticket-links">
+											<Link href={href}>{t('View Order')}</Link>
+											{order.shopPhone && <a href={`tel:${order.shopPhone}`}>{t('Contact Shop')}</a>}
+											{canReview && <Link href={`${href}#order-products`}>{t('Write Review')}</Link>}
+										</div>
+										{(order.canPay ||
+											order.canConfirmOrder ||
+											order.canConfirmReceipt ||
+											order.canCancel ||
+											order.refundPending) && <OrderActions order={order} refresh={refetch} />}
+									</div>
+								</article>
+							);
+						})}
 					<div className="order-pagination">
 						<Button disabled={page === 1 || loading} onClick={() => setPage(page - 1)}>
 							{t('Previous')}

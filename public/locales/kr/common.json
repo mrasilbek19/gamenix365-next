@@ -999,6 +999,8 @@
   "Cancelled": "취소됨",
   "View Order": "주문 보기",
   "Track Order": "주문 추적",
+  "Items: {{count}}": "상품 {{count}}개",
+  "More products: {{count}}": "추가 상품 {{count}}개",
   "Complete Payment": "결제 완료하기",
   "Cancel Order": "주문 취소",
   "Contact Shop": "판매점에 문의",

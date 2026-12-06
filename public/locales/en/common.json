@@ -1000,6 +1000,8 @@
   "Cancelled": "Cancelled",
   "View Order": "View Order",
   "Track Order": "Track Order",
+  "Items: {{count}}": "Items: {{count}}",
+  "More products: {{count}}": "More products: {{count}}",
   "Complete Payment": "Complete Payment",
   "Cancel Order": "Cancel Order",
   "Contact Shop": "Contact Shop",

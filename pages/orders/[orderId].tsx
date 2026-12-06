@@ -4,8 +4,14 @@ import { useRouter } from 'next/router';
 import { useReactiveVar, useQuery } from '@apollo/client';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import CreditCardOutlinedIcon from '@mui/icons-material/CreditCardOutlined';
+import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
+import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
+import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
 import { useTranslation } from 'next-i18next';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { userVar } from '../../apollo/store';
@@ -13,7 +19,14 @@ import { GET_ORDER_DETAILS } from '../../apollo/user/order';
 import { formatDateTime } from '../../libs/date';
 import { formatMoney } from '../../libs/money';
 import { translateMessage } from '../../libs/i18n';
-import { fulfillmentLabels, orderEventLabels, orderLabels, paymentLabels } from '../../libs/enums/order.enum';
+import {
+	FulfillmentStatus,
+	fulfillmentLabels,
+	orderEventLabels,
+	orderLabels,
+	OrderStatus,
+	paymentLabels,
+} from '../../libs/enums/order.enum';
 import { Order } from '../../libs/types/order/order';
 import OrderActions from '../../libs/components/order/OrderActions';
 import OrderItems from '../../libs/components/order/OrderItems';
@@ -23,6 +36,18 @@ export const getStaticPaths = async () => ({ paths: [], fallback: 'blocking' });
 export const getStaticProps = async ({ locale }: any) => ({
 	props: { ...(await serverSideTranslations(locale, ['common'])) },
 });
+
+const stageIcons = {
+	PLACED: ReceiptLongOutlinedIcon,
+	PAYMENT_RECEIVED: CreditCardOutlinedIcon,
+	PREPARING: SettingsOutlinedIcon,
+	PACKED: Inventory2OutlinedIcon,
+	SHIPPED: LocalShippingOutlinedIcon,
+	OUT_FOR_DELIVERY: LocationOnOutlinedIcon,
+	DELIVERED: HomeOutlinedIcon,
+	READY_FOR_PICKUP: StorefrontOutlinedIcon,
+	PICKED_UP: CheckCircleOutlineIcon,
+};
 
 export const OrderDetails = ({ admin = false }: { admin?: boolean }) => {
 	const router = useRouter();
@@ -43,6 +68,18 @@ export const OrderDetails = ({ admin = false }: { admin?: boolean }) => {
 		if (error && manage && user.memberType === 'SHOP' && error.message === 'Order not found') setFallback(true);
 	}, [error, manage, user.memberType]);
 	const order: Order | undefined = data?.getOrderDetails;
+	const showDetails = !!order && !loading && !error;
+	useEffect(() => {
+		if (!showDetails) return;
+		const anchor = router.asPath.split('#')[1];
+		if (anchor !== 'tracking' && anchor !== 'order-products') return;
+		const section = document.getElementById(anchor);
+		if (!section) return;
+		const header = document.getElementById('top');
+		if (header) section.style.scrollMarginTop = `${header.offsetHeight + 16}px`;
+		section.focus({ preventScroll: true });
+		section.scrollIntoView();
+	}, [router.asPath, showDetails]);
 	const back = manage ? (user.memberType === 'ADMIN' ? '/_admin/orders' : '/mypage?category=shopOrders') : '/orders';
 
 	if (!user._id)
@@ -72,19 +109,35 @@ export const OrderDetails = ({ admin = false }: { admin?: boolean }) => {
 		);
 
 	const pickup = order.orderDeliveryType === 'PICKUP';
+	const history = [...(order.history ?? [])].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
+	const eventDates = new Map(history.map((event) => [event.type, event.at]));
+	const recordedDates: Partial<Record<keyof typeof stageIcons, string>> = {
+		PLACED: order.createdAt,
+		PAYMENT_RECEIVED: order.paidAt,
+		SHIPPED: order.shippedAt,
+		DELIVERED: order.deliveredAt,
+	};
 	const stages = [
 		'PLACED',
-		...(order.orderTotal > 0 && (order.currency === 'KRW' || order.paidAt) ? ['PAYMENT_RECEIVED'] : []),
+		...(order.orderTotal > 0 && (order.currency === 'KRW' || order.paidAt || eventDates.has('PAYMENT_RECEIVED'))
+			? (['PAYMENT_RECEIVED'] as const)
+			: []),
 		'PREPARING',
-		...(pickup ? ['READY_FOR_PICKUP', 'PICKED_UP'] : ['PACKED', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED']),
-	];
-	const history = [...(order.history ?? [])].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
-	const latestStage =
-		order.fulfillmentStatus && stages.includes(order.fulfillmentStatus)
-			? order.fulfillmentStatus
-			: [...history].reverse().find((event) => stages.includes(event.type))?.type ??
-			  (order.paidAt ? 'PAYMENT_RECEIVED' : 'PLACED');
-	const ended = order.lifecycleStatus === 'CANCELLED' || order.fulfillmentStatus === 'DELIVERY_FAILED';
+		...(pickup
+			? (['READY_FOR_PICKUP', 'PICKED_UP'] as const)
+			: (['PACKED', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'] as const)),
+	] as const;
+	const progress = stages.map((stage) => {
+		const at = eventDates.get(stage) ?? recordedDates[stage];
+		return { stage, at, timestamp: formatDateTime(at, router.locale) };
+	});
+	const latestStage = stages.some((stage) => stage === order.fulfillmentStatus)
+		? order.fulfillmentStatus
+		: [...progress].reverse().find(({ timestamp }) => timestamp)?.stage ?? 'PLACED';
+	const cancelled =
+		(order.lifecycleStatus ?? order.orderStatus) === OrderStatus.CANCELLED ||
+		order.fulfillmentStatus === FulfillmentStatus.CANCELLED;
+	const ended = cancelled || order.fulfillmentStatus === FulfillmentStatus.DELIVERY_FAILED;
 	const money = (amount: number) => formatMoney(amount, order.currency, i18n.language);
 	const showReview = !manage && (order.fulfillmentStatus === 'DELIVERED' || order.fulfillmentStatus === 'PICKED_UP');
 	const orderStatus = t(orderLabels[order.lifecycleStatus ?? order.orderStatus]);
@@ -110,68 +163,78 @@ export const OrderDetails = ({ admin = false }: { admin?: boolean }) => {
 				{order.shopName && <Link href={`/shop/detail?shopId=${order.shopId}`}>{order.shopName}</Link>}
 			</Stack>
 			<div className="orders-layout">
-				<Stack spacing={3} className="order-left">
-					<section className="order-card" id="tracking">
-						<Typography variant="h6">{t(pickup ? 'Pickup progress' : 'Order tracking')}</Typography>
-						{ended && (
-							<Alert severity={order.lifecycleStatus === 'CANCELLED' ? 'info' : 'warning'}>
-								{order.lifecycleStatus === 'CANCELLED' ? orderStatus : fulfillment}
-							</Alert>
-						)}
-						{!order.fulfillmentStatus && (
-							<Alert severity="info">{t('Tracking history is unavailable for this historical order.')}</Alert>
-						)}
-						<ol className="order-timeline">
-							{stages.map((stage) => {
-								const at =
-									[...history].reverse().find((event) => event.type === stage)?.at ??
-									(stage === 'PLACED' ? order.createdAt : stage === 'PAYMENT_RECEIVED' ? order.paidAt : undefined);
-								const current = !ended && latestStage === stage;
-								return (
-									<li key={stage} aria-current={current ? 'step' : undefined} className={at ? 'reached' : ''}>
-										{at ? <CheckCircleOutlineIcon aria-hidden /> : <RadioButtonUncheckedIcon aria-hidden />}
-										<div>
-											<Typography>{t(orderEventLabels[stage])}</Typography>
-											{at && (
-												<Typography variant="body2" component="time" dateTime={at}>
-													{formatDateTime(at, router.locale)}
-												</Typography>
-											)}
-										</div>
-									</li>
-								);
-							})}
-						</ol>
-						{(order.carrierName || order.trackingNumber || order.trackingUrl || order.estimatedDeliveryAt) && (
-							<Stack spacing={1}>
+				<section className="order-card" id="tracking" aria-labelledby="tracking-title" tabIndex={-1}>
+					<Typography variant="h6" component="h2" id="tracking-title">
+						{t(pickup ? 'Pickup progress' : 'Order tracking')}
+					</Typography>
+					{ended && (
+						<Alert severity={cancelled ? 'info' : 'warning'}>
+							{cancelled ? t(orderLabels[OrderStatus.CANCELLED]) : fulfillment}
+						</Alert>
+					)}
+					{!order.fulfillmentStatus && (
+						<Alert severity="info">{t('Tracking history is unavailable for this historical order.')}</Alert>
+					)}
+					<ol className="order-timeline" role="list">
+						{progress.map(({ stage, at, timestamp }, index) => {
+							const Icon = stageIcons[stage];
+							const current = !ended && latestStage === stage;
+
+							return (
+								<li
+									key={stage}
+									aria-current={current ? 'step' : undefined}
+									className={timestamp ? 'reached' : undefined}
+									data-connected={timestamp && progress[index + 1]?.timestamp ? true : undefined}
+								>
+									<span className="timeline-icon">
+										<Icon aria-hidden="true" />
+									</span>
+									<div className="timeline-label">
+										<Typography>{t(orderEventLabels[stage])}</Typography>
+										{timestamp && (
+											<Typography component="time" dateTime={at}>
+												{timestamp}
+											</Typography>
+										)}
+									</div>
+								</li>
+							);
+						})}
+					</ol>
+					{(order.carrierName || order.trackingNumber || order.trackingUrl || order.estimatedDeliveryAt) && (
+						<Stack className="tracking-carrier" spacing={1}>
+							<Typography>
+								<LocalShippingOutlinedIcon fontSize="small" /> {t('Tracking entered by the shop or an administrator')}
+							</Typography>
+							{order.carrierName && (
 								<Typography>
-									<LocalShippingOutlinedIcon fontSize="small" /> {t('Tracking entered by the shop or an administrator')}
+									{t('Carrier')}: {order.carrierName}
 								</Typography>
-								{order.carrierName && (
-									<Typography>
-										{t('Carrier')}: {order.carrierName}
-									</Typography>
-								)}
-								{order.trackingNumber && (
-									<Typography>
-										{t('Tracking number')}: {order.trackingNumber}
-									</Typography>
-								)}
-								{order.estimatedDeliveryAt && (
-									<Typography>
-										{t('Estimated delivery')}: {formatDateTime(order.estimatedDeliveryAt, router.locale)}
-									</Typography>
-								)}
-								{order.trackingUrl && (
-									<a href={order.trackingUrl} target="_blank" rel="noopener noreferrer">
-										{t('Open carrier tracking')}
-									</a>
-								)}
-							</Stack>
-						)}
-					</section>
-					<section className="order-card">
-						<Typography variant="h6">{t('Your products')}</Typography>
+							)}
+							{order.trackingNumber && (
+								<Typography>
+									{t('Tracking number')}: {order.trackingNumber}
+								</Typography>
+							)}
+							{order.estimatedDeliveryAt && (
+								<Typography>
+									{t('Estimated delivery')}: {formatDateTime(order.estimatedDeliveryAt, router.locale)}
+								</Typography>
+							)}
+							{order.trackingUrl && (
+								<a href={order.trackingUrl} target="_blank" rel="noopener noreferrer">
+									{t('Open carrier tracking')}
+								</a>
+							)}
+						</Stack>
+					)}
+				</section>
+				<Stack spacing={3} className="order-left">
+					<section className="order-card" id="order-products" aria-labelledby="order-products-title" tabIndex={-1}>
+						<Typography variant="h6" component="h2" id="order-products-title">
+							{t('Your products')}
+						</Typography>
 						<OrderItems order={order} reviews={showReview} />
 					</section>
 					{history.length > 0 && (

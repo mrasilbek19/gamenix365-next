@@ -999,6 +999,8 @@
   "Cancelled": "Отменено",
   "View Order": "Посмотреть заказ",
   "Track Order": "Отследить заказ",
+  "Items: {{count}}": "Товаров: {{count}}",
+  "More products: {{count}}": "Ещё товаров: {{count}}",
   "Complete Payment": "Оплатить заказ",
   "Cancel Order": "Отменить заказ",
   "Contact Shop": "Связаться с магазином",
