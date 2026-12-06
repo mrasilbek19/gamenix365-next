@@ -71,7 +71,6 @@ export const GET_SHOPS = gql`
 				deletedAt
 				createdAt
 				updatedAt
-				accessToken
 				meLiked {
 					memberId
 					likeRefId
@@ -114,7 +113,6 @@ export const GET_MEMBER = gql`
 			deletedAt
 			createdAt
 			updatedAt
-			accessToken
 			meFollowed {
 				followingId
 				followerId
@@ -485,7 +483,6 @@ export const GET_COMMENTS = gql`
 					deletedAt
 					createdAt
 					updatedAt
-					accessToken
 				}
 			}
 			metaCounter {
@@ -587,7 +584,6 @@ export const GET_MEMBER_FOLLOWINGS = gql`
 					deletedAt
 					createdAt
 					updatedAt
-					accessToken
 				}
 				meLiked {
 					memberId

@@ -1,6 +1,6 @@
 import { translateMessage } from '../../i18n';
 import { useTranslation } from 'next-i18next';
-import React, { useState } from 'react';
+import React from 'react';
 import { Alert, Stack, Box, Typography } from '@mui/material';
 import ProductCard from '../product/ProductCard';
 import { Product } from '../../types/product/product';
@@ -20,11 +20,11 @@ interface PopularProductsProps {
 const PopularProducts = (props: PopularProductsProps) => {
 	const { t } = useTranslation('common');
 	const { initialInput } = props;
-	const [popularProducts, setPopularProducts] = useState<Product[]>([]);
 
 	/** APOLLO REQUESTS **/
 	const [likeTargetProduct] = useMutation(LIKE_TARGET_PRODUCT);
 	const {
+		data,
 		loading: getProductsLoading,
 		error: getProductsError,
 		refetch: getProductsRefetch,
@@ -32,10 +32,8 @@ const PopularProducts = (props: PopularProductsProps) => {
 		fetchPolicy: 'cache-and-network',
 		variables: { input: initialInput },
 		notifyOnNetworkStatusChange: true,
-		onCompleted: (data: T) => {
-			setPopularProducts(data?.getProducts?.list ?? []);
-		},
 	});
+	const popularProducts: Product[] = data?.getProducts?.list ?? [];
 	/** HANDLERS **/
 	const likeProductHandler = async (user: T, id: string) => {
 		try {

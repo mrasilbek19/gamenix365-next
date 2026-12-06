@@ -49,27 +49,6 @@
 		background: var(--color-surface, #eceeef);
 		box-shadow: 0 4px 16px rgba(24, 26, 32, 0.04);
 	}
-	.order-summary {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: 12px;
-	}
-	.order-status {
-		padding: 6px 12px;
-		border-radius: 10px;
-		font-size: 12px;
-		background: #fff3e0;
-		color: #9a6300;
-		&.process {
-			background: #e5f0fd;
-			color: #3554d1;
-		}
-		&.finished {
-			background: #e8f5e9;
-			color: #28753a;
-		}
-	}
 	.order-products {
 		margin: 16px 0;
 	}
@@ -98,9 +77,6 @@
 			color: var(--color-muted, #62666b);
 			font-size: 13px;
 		}
-	}
-	.order-delivery {
-		color: var(--color-muted, #62666b);
 	}
 	.order-totals {
 		max-width: 280px;
@@ -151,16 +127,6 @@
 		a {
 			color: var(--color-accent-text, #007e9e);
 			font-weight: 600;
-		}
-	}
-	.order-empty {
-		padding: 48px 16px;
-		text-align: center;
-		p {
-			margin-bottom: 12px;
-		}
-		a {
-			color: var(--color-accent-text, #007e9e);
 		}
 	}
 	.order-pagination {
@@ -360,8 +326,7 @@
 }
 
 #orders-page {
-	.order-card,
-	.order-summary {
+	.order-card {
 		background: var(--color-surface, #eceeef);
 		border-radius: 10px;
 		box-shadow: none;
@@ -386,11 +351,6 @@
 		border-radius: 6px;
 		background: var(--color-paper, #fff);
 		box-shadow: none;
-	}
-
-	.order-summary {
-		flex-wrap: wrap;
-		background: transparent;
 	}
 
 	.order-product img {
@@ -426,36 +386,6 @@
 	}
 }
 
-#orders-page .order-progress {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 12px;
-	padding: 16px 0;
-	margin: 0;
-	list-style: none;
-	li {
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		min-width: 0;
-		color: var(--color-muted, #62666b);
-		font-size: 11px;
-		line-height: 1.4;
-		border-top: 2px solid var(--color-border, #dfe2e6);
-		padding-top: 8px;
-	}
-	li span {
-		flex-shrink: 0;
-	}
-	li.reached {
-		border-color: #00b8ee;
-	}
-	li[aria-current='step'] {
-		color: var(--color-text, #202124);
-		font-weight: 600;
-	}
-}
-
 .order-detail-page,
 .managed-orders {
 	.order-form-grid {
@@ -470,7 +400,6 @@
 	.order-actions {
 		flex-wrap: wrap;
 	}
-	.order-summary,
 	.order-detail-side,
 	.order-history {
 		overflow-wrap: anywhere;

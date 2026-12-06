@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useState } from 'react';
 import { useRouter, withRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
-import { getJwtToken, logOut, updateUserInfo } from '../auth';
+import { logOut } from '../auth';
 import { Stack, Box, Drawer, Typography } from '@mui/material';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
@@ -38,30 +38,12 @@ const Top = () => {
 	const [anchorEl2, setAnchorEl2] = useState<null | HTMLElement>(null);
 	const lang = router.locale ?? 'en';
 	const drop = Boolean(anchorEl2);
-	const [colorChange, setColorChange] = useState(false);
-	const [anchorEl, setAnchorEl] = React.useState<any | HTMLElement>(null);
-	let open = Boolean(anchorEl);
-	const [bgColor, setBgColor] = useState<boolean>(false);
 	const [logoutAnchor, setLogoutAnchor] = React.useState<null | HTMLElement>(null);
 	const logoutOpen = Boolean(logoutAnchor);
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 	const [authOpen, setAuthOpen] = useState(false);
 
 	/** LIFECYCLES **/
-	useEffect(() => {
-		switch (router.pathname) {
-			case '/product/detail':
-				setBgColor(true);
-				break;
-			default:
-				break;
-		}
-	}, [router]);
-
-	useEffect(() => {
-		const jwt = getJwtToken();
-		if (jwt) updateUserInfo(jwt);
-	}, []);
 
 	useEffect(() => {
 		setMobileMenuOpen(false);
@@ -85,33 +67,10 @@ const Top = () => {
 		setAnchorEl2(null);
 	};
 
-	const langChoice = useCallback(
-		async (e: any) => {
-			const locale = e.currentTarget.id;
-			setAnchorEl2(null);
-			if (isLanguage(locale)) await changeLanguage(router, locale);
-		},
-		[router],
-	);
-
-	const changeNavbarColor = () => {
-		if (window.scrollY >= 50) {
-			setColorChange(true);
-		} else {
-			setColorChange(false);
-		}
-	};
-
-	const handleClose = () => {
-		setAnchorEl(null);
-	};
-
-	const handleHover = (event: any) => {
-		if (anchorEl !== event.currentTarget) {
-			setAnchorEl(event.currentTarget);
-		} else {
-			setAnchorEl(null);
-		}
+	const langChoice = async (event: React.MouseEvent<HTMLElement>) => {
+		const locale = event.currentTarget.id;
+		setAnchorEl2(null);
+		if (isLanguage(locale)) await changeLanguage(router, locale);
 	};
 
 	const StyledMenu = styled((props: MenuProps) => (
@@ -151,10 +110,6 @@ const Top = () => {
 			},
 		},
 	}));
-
-	if (typeof window !== 'undefined') {
-		window.addEventListener('scroll', changeNavbarColor);
-	}
 
 	const languageControls = (
 		<div className={'lan-box'}>
@@ -325,7 +280,7 @@ const Top = () => {
 			<Stack className={'navbar'}>
 				<AuthDialog open={authOpen} onClose={() => setAuthOpen(false)} />
 				<div className={'announcement-bar'}>{t('Your setup. Your community. Gamenix365.')}</div>
-				<Stack className={`navbar-main ${colorChange ? 'transparent' : ''} ${bgColor ? 'transparent' : ''}`}>
+				<Stack className="navbar-main">
 					<Stack className={'container'}>
 						<Box component={'div'} className={'logo-box'}>
 							<Link href={'/'} aria-current={router.pathname === '/' ? 'page' : undefined}>

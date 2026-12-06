@@ -40,9 +40,6 @@ function createIsomorphicLink() {
 				});
 			}
 			if (networkError) console.log(`[Network error]: ${networkError}`);
-			// @ts-ignore
-			if (networkError?.statusCode === 401) {
-			}
 		});
 
 		return from([errorLink, authLink, link]);

@@ -31,9 +31,6 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 	const [searchFilter, setSearchFilter] = useState<ProductsInquiry>(
 		router?.query?.input ? JSON.parse(router?.query?.input as string) : initialInput,
 	);
-	const [products, setProducts] = useState<Product[]>([]);
-	const [total, setTotal] = useState<number>(0);
-	const [currentPage, setCurrentPage] = useState<number>(1);
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const [sortingOpen, setSortingOpen] = useState(false);
 	const [filterSortName, setFilterSortName] = useState('New');
@@ -50,17 +47,15 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 		fetchPolicy: 'network-only',
 		variables: { input: searchFilter },
 		notifyOnNetworkStatusChange: true,
-		onCompleted: (data: T) => {
-			setProducts(data?.getProducts?.list ?? []);
-			setTotal(data?.getProducts?.metaCounter?.[0]?.total ?? 0);
-		},
 	});
+
+	const products: Product[] = getProductsData?.getProducts?.list ?? [];
+	const total = getProductsData?.getProducts?.metaCounter?.[0]?.total ?? 0;
 
 	/** LIFECYCLES **/
 	useEffect(() => {
 		const inputObj = router.query.input ? JSON.parse(router?.query?.input as string) : initialInput;
 		setSearchFilter(inputObj);
-		setCurrentPage(inputObj.page === undefined ? 1 : inputObj.page);
 
 		if (inputObj.sort === 'productPrice') {
 			setFilterSortName(inputObj.direction === Direction.ASC ? 'Lowest Price' : 'Highest Price');
@@ -75,8 +70,6 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 		await router.push(`/product?input=${JSON.stringify(inputObj)}`, `/product?input=${JSON.stringify(inputObj)}`, {
 			scroll: false,
 		});
-		setCurrentPage(value);
-		await getProductsRefetch({ input: inputObj });
 	};
 
 	const sortingClickHandler = (e: MouseEvent<HTMLElement>) => {
@@ -193,7 +186,7 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 							{products.length !== 0 && (
 								<Stack className="pagination-box">
 									<Pagination
-										page={currentPage}
+										page={searchFilter.page ?? 1}
 										count={Math.ceil(total / searchFilter.limit)}
 										onChange={handlePaginationChange}
 										shape="circular"
