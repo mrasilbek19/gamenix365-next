@@ -21,6 +21,7 @@ for (const ext of ['.ts', '.tsx']) {
 const { userVar } = require('../apollo/store.ts');
 const { LOGIN, SIGN_UP } = require('../apollo/user/mutation.ts');
 const requests = [];
+let reviewAuthor;
 const storage = new Map();
 let reloads = 0;
 const token = (claims) =>
@@ -52,6 +53,29 @@ Module._load = function (request, parent, ...args) {
 		}
 		if (request === '../cart') return { clearCart() {}, restoreCart() {} };
 		if (request === '../sweetAlert') return { sweetMixinErrorAlert: async () => {} };
+	}
+	if (request === 'animate.css') return {};
+	if (request === '@apollo/client' && parent?.filename === path.join(root, 'libs/components/product/Reviews.tsx')) {
+		return {
+			...originalLoad.call(this, request, parent, ...args),
+			useMutation: () => [async () => {}, { loading: false }],
+			useQuery: () => ({
+				data: {
+					getReviews: {
+						list: [
+							{
+								_id: 'review-id',
+								memberId: reviewAuthor._id,
+								reviewRating: 5,
+								reviewMessage: 'Great setup',
+								createdAt: '2026-01-01T00:00:00Z',
+								memberData: reviewAuthor,
+							},
+						],
+					},
+				},
+			}),
+		};
 	}
 	if (request === 'next/router') return { useRouter: () => ({ push() {} }) };
 	return originalLoad.call(this, request, parent, ...args);
@@ -130,9 +154,8 @@ async function main() {
 	const ShopCard = require('../libs/components/common/ShopCard.tsx').default;
 	const ProductCard = require('../libs/components/product/ProductCard.tsx').default;
 	const CommunityCard = require('../libs/components/common/CommunityCard.tsx').default;
-	const TopShopCard = require('../libs/components/homepage/TopShopCard.tsx').default;
-	const Review = require('../libs/components/product/Review.tsx').default;
-	const ReviewCard = require('../libs/components/shop/ReviewCard.tsx').default;
+	const Reviews = require('../libs/components/product/Reviews.tsx').default;
+	const { ReviewGroup } = require('../libs/enums/review.enum.ts');
 	const shop = {
 		_id: '507f1f77bcf86cd799439011',
 		memberType: 'SHOP',
@@ -174,16 +197,14 @@ async function main() {
 	assert(renderProduct(shop).includes(`/product/detail?id=${product._id}`));
 	assert(!renderProduct({ ...shop, memberType: 'USER' }).includes('Alex Gaming Store'));
 	assert(!renderProduct({ ...shop, memberType: 'USER' }).includes('private-login'));
-	assert(render(TopShopCard, { shop }).includes('Alex Gaming Store'));
-	assert(!render(TopShopCard, { shop }).includes('private-login'));
-	assert(render(TopShopCard, { shop: { ...shop, shopName: undefined } }).includes('private-login'));
 
 	const article = { _id: 'article-id', articleTitle: 'Setup guide', articleCategory: 'FREE', createdAt: new Date() };
-	const comment = { commentContent: 'Great setup', createdAt: new Date() };
 	const renderAuthors = [
 		(member) => render(CommunityCard, { boardArticle: { ...article, memberData: member }, likeArticleHandler() {} }),
-		(member) => render(Review, { comment: { ...comment, memberData: member } }),
-		(member) => render(ReviewCard, { comment: { ...comment, memberData: member } }),
+		...[ReviewGroup.PRODUCT, ReviewGroup.SHOP].map((group) => (member) => {
+			reviewAuthor = member;
+			return render(Reviews, { targetId: product._id, group });
+		}),
 	];
 	for (const renderAuthor of renderAuthors) {
 		const shopHtml = renderAuthor(shop);

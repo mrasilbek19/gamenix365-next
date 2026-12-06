@@ -607,40 +607,6 @@ export const GET_MEMBER_FOLLOWINGS = gql`
 	}
 `;
 
-/**************************
- *         ORDER          *
- *************************/
-export const GET_MY_ORDERS = gql`
-	query GetMyOrders($input: OrdersInquiry!) {
-		getMyOrders(input: $input) {
-			_id
-			orderTotal
-			orderSubtotal
-			currency
-			orderDelivery
-			orderDeliveryType
-			orderAddress
-			orderStatus
-			canConfirmOrder
-			memberId
-			shopId
-			createdAt
-			orderItems {
-				_id
-				productId
-				itemQuantity
-				itemPrice
-				currency
-			}
-			productData {
-				_id
-				productName
-				productImages
-			}
-		}
-	}
-`;
-
 export const GET_EVENTS = gql`
 	query GetEvents($input: EventsInquiry!) {
 		getEvents(input: $input) {
