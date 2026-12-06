@@ -1,117 +1,12 @@
-import { useTranslation } from 'next-i18next';
-import React, { useState } from 'react';
-import type { NextPage } from 'next';
+import React from 'react';
+import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
+import SupportManagement from '../../../libs/components/admin/cs/SupportManagement';
 import withAdminLayout from '../../../libs/components/layout/LayoutAdmin';
-import { Box, InputAdornment, Stack } from '@mui/material';
-import { List, ListItem } from '@mui/material';
-import Typography from '@mui/material/Typography';
-import Divider from '@mui/material/Divider';
-import Select from '@mui/material/Select';
-import MenuItem from '@mui/material/MenuItem';
-import { TabContext } from '@mui/lab';
-import OutlinedInput from '@mui/material/OutlinedInput';
-import TablePagination from '@mui/material/TablePagination';
-import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
-import { InquiryList } from '../../../libs/components/admin/cs/InquiryList';
 
-const InquiryArticles: NextPage = (props: any) => {
-	const { t } = useTranslation('common');
-	const [anchorEl, setAnchorEl] = useState<[] | HTMLElement[]>([]);
+export const getStaticProps = async ({ locale }: any) => ({
+	props: { ...(await serverSideTranslations(locale, ['common'])) },
+});
 
-	/** APOLLO REQUESTS **/
-	/** LIFECYCLES **/
-	/** HANDLERS **/
+const AdminSupport = () => <SupportManagement kind="INQUIRY" heading="1:1 Inquiry Management" />;
 
-	return (
-		<Box component={'div'} className={'content admin-inquiry-page'}>
-			<Typography variant={'h2'} className={'tit'} sx={{ mb: '24px' }}>
-				{t('1:1 Inquiry Management')}{' '}
-			</Typography>
-			<Box component={'div'} className={'table-wrap'}>
-				<Box component={'div'} sx={{ width: '100%', typography: 'body1' }}>
-					<TabContext value={'value'}>
-						<Box component={'div'}>
-							<List className={'tab-menu'}>
-								<ListItem
-									// onClick={(e) => handleTabChange(e, 'all')}
-									value="all"
-									className={'all' === 'all' ? 'li on' : 'li'}
-								>
-									{t('All (0)')}{' '}
-								</ListItem>
-								<ListItem
-									// onClick={(e) => handleTabChange(e, 'active')}
-									value="active"
-									className={'all' === 'all' ? 'li on' : 'li'}
-								>
-									{t('Active (0)')}{' '}
-								</ListItem>
-								<ListItem
-									// onClick={(e) => handleTabChange(e, 'blocked')}
-									value="blocked"
-									className={'all' === 'all' ? 'li on' : 'li'}
-								>
-									{t('Blocked (0)')}{' '}
-								</ListItem>
-								<ListItem
-									// onClick={(e) => handleTabChange(e, 'deleted')}
-									value="deleted"
-									className={'all' === 'all' ? 'li on' : 'li'}
-								>
-									{t('Deleted (0)')}{' '}
-								</ListItem>
-							</List>
-							<Divider />
-							<Stack className={'search-area'} sx={{ m: '24px' }}>
-								<Select sx={{ width: '160px', mr: '20px' }} value={'searchCategory'}>
-									<MenuItem value={'mb_nick'}>{t('mb_nick')}</MenuItem>
-									<MenuItem value={'mb_id'}>{t('mb_id')}</MenuItem>
-								</Select>
-
-								<OutlinedInput
-									value={'searchInput'}
-									// onChange={(e) => handleInput(e.target.value)}
-									sx={{ width: '100%' }}
-									className={'search'}
-									placeholder={t('Search user name')}
-									onKeyDown={(event) => {
-										// if (event.key == 'Enter') searchTargetHandler().then();
-									}}
-									endAdornment={
-										<>
-											{true && <CancelRoundedIcon onClick={() => {}} />}
-											<InputAdornment position="end" onClick={() => {}}>
-												<img src="/img/icons/search_icon.png" alt={t('searchIcon')} />
-											</InputAdornment>
-										</>
-									}
-								/>
-							</Stack>
-							<Divider />
-						</Box>
-						<InquiryList
-							// dense={dense}
-							// searchMembers={searchMembers}
-							anchorEl={anchorEl}
-							// handleMenuIconClick={handleMenuIconClick}
-							// handleMenuIconClose={handleMenuIconClose}
-							// generateMentorTypeHandle={generateMentorTypeHandle}
-						/>
-
-						<TablePagination
-							rowsPerPageOptions={[20, 40, 60]}
-							component="div"
-							count={4}
-							rowsPerPage={10}
-							page={1}
-							onPageChange={() => {}}
-							onRowsPerPageChange={() => {}}
-						/>
-					</TabContext>
-				</Box>
-			</Box>
-		</Box>
-	);
-};
-
-export default withAdminLayout(InquiryArticles);
+export default withAdminLayout(AdminSupport);

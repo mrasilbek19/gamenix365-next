@@ -18,16 +18,4 @@
 		background: var(--color-surface-soft, #f7f7f8);
 		overflow: hidden;
 	}
-
-	.search-area {
-		padding: 20px;
-		gap: 16px;
-		flex-wrap: wrap;
-		border-radius: 14px;
-		background: var(--color-surface, #eceeef);
-	}
-
-	.MuiTableHead-root .MuiTableCell-root {
-		color: var(--color-text, #202124);
-	}
 }

@@ -1,8 +1,22 @@
 import React, { useState } from 'react';
-import { Accordion, AccordionDetails, AccordionSummary, Button, Stack, TextField, Typography } from '@mui/material';
+import {
+	Accordion,
+	AccordionDetails,
+	AccordionSummary,
+	Alert,
+	Button,
+	Pagination,
+	Stack,
+	TextField,
+	Typography,
+} from '@mui/material';
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
 import { useTranslation } from 'next-i18next';
 import EmptyState from '../common/EmptyState';
+import { useQuery } from '@apollo/client';
+import { GET_PUBLIC_SUPPORT } from '../../../apollo/support';
+import { translateMessage } from '../../i18n';
+import { SupportEntry } from '../../types/support/support';
 
 const questions = [
 	{
@@ -32,7 +46,7 @@ const questions = [
 		category: 'Orders',
 		question: 'Does confirming an order take an online payment?',
 		answer:
-			'Saving an order does not collect payment. For KakaoPay orders, complete the test payment before confirming the order in My Orders.',
+			'Saving an order does not collect payment. Verified KakaoPay payment confirms an eligible order automatically.',
 	},
 	{
 		category: 'Orders',
@@ -72,7 +86,7 @@ const questions = [
 		category: 'Support',
 		question: 'Can I request a refund through this website?',
 		answer:
-			'Automated refunds are not available here. Discuss product-specific return terms with the seller using their listed contact details.',
+			'Eligible orders can be cancelled and refunded before shipping from My Orders. Contact the shop for help with shipped orders.',
 	},
 ];
 
@@ -80,12 +94,24 @@ const Faq = () => {
 	const { t } = useTranslation('common');
 	const [category, setCategory] = useState('All questions');
 	const [search, setSearch] = useState('');
+	const [page, setPage] = useState(1);
 	const [expanded, setExpanded] = useState<string | false>(false);
 	const categories = ['All questions', 'Products', 'Orders', 'Account', 'Events', 'Support'];
-	const visible = questions.filter(
+	const { data, loading, error } = useQuery(GET_PUBLIC_SUPPORT, {
+		variables: { input: { kind: 'FAQ', page } },
+		context: { handleErrorsLocally: true },
+	});
+	const entries: SupportEntry[] = data?.getPublicSupport?.list ?? [];
+	const total = data?.getPublicSupport?.total ?? 0;
+	const visible = [
+		...entries.map((item) => ({ id: item._id, category: 'Support', question: item.title, answer: item.content })),
+		...(page === 1
+			? questions.map((item) => ({ ...item, id: item.question, question: t(item.question), answer: t(item.answer) }))
+			: []),
+	].filter(
 		(item) =>
 			(category === 'All questions' || item.category === category) &&
-			(t(item.question) + ' ' + t(item.answer)).toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+			(item.question + ' ' + item.answer).toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
 	);
 
 	return (
@@ -107,6 +133,7 @@ const Faq = () => {
 						aria-pressed={category === value}
 						onClick={() => {
 							setCategory(value);
+							setPage(1);
 							setExpanded(false);
 						}}
 					>
@@ -114,27 +141,39 @@ const Faq = () => {
 					</Button>
 				))}
 			</Stack>
+			{error && <Alert severity="error">{translateMessage(error.message)}</Alert>}
 			<Stack className="faq-questions">
 				{visible.map((item) => (
 					<Accordion
-						key={item.question}
-						expanded={expanded === item.question}
-						onChange={(_, open) => setExpanded(open ? item.question : false)}
+						key={item.id}
+						expanded={expanded === item.id}
+						onChange={(_, open) => setExpanded(open ? item.id : false)}
 						disableGutters
 						elevation={0}
 					>
 						<AccordionSummary expandIcon={<KeyboardArrowDownRoundedIcon />}>
-							<Typography>{t(item.question)}</Typography>
+							<Typography>{item.question}</Typography>
 						</AccordionSummary>
 						<AccordionDetails>
-							<Typography>{t(item.answer)}</Typography>
+							<Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{item.answer}</Typography>
 						</AccordionDetails>
 					</Accordion>
 				))}
-				{!visible.length && (
+				{loading && <Typography role="status">{t('Loading...')}</Typography>}
+				{!loading && !visible.length && (
 					<EmptyState title={t('No matching questions.')} description={t('Try another keyword or category.')} />
 				)}
 			</Stack>
+			{total > 20 && ['All questions', 'Support'].includes(category) && (
+				<Pagination
+					page={page}
+					count={Math.ceil(total / 20)}
+					onChange={(_, next) => {
+						setExpanded(false);
+						setPage(next);
+					}}
+				/>
+			)}
 		</Stack>
 	);
 };
