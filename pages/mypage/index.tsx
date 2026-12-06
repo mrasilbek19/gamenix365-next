@@ -153,7 +153,7 @@ const MyPage: NextPage = () => {
 								{category === 'recentlyVisited' && <RecentlyVisited />}
 								{category === 'myArticles' && <MyArticles />}
 								{category === 'writeArticle' && <WriteArticle />}
-								{category === 'myProfile' && <MyProfile />}
+								{category === 'myProfile' && <MyProfile key={user._id} />}
 								{category === 'notifications' && <Notifications />}
 								{category === 'followers' && (
 									<MemberFollowers

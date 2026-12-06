@@ -23,11 +23,12 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
 	const [updateData, setUpdateData] = useState<MemberUpdate>(initialValues);
-	const [uploading, setUploading] = useState(false);
-	const uploadBusyRef = useRef(false);
+	const [selectedImage, setSelectedImage] = useState<{ file: File; preview: string } | null>(null);
+	const [saving, setSaving] = useState(false);
+	const saveBusyRef = useRef(false);
 
 	/** APOLLO REQUESTS **/
-	const [updateMember, { loading: updating }] = useMutation(UPDATE_MEMBER);
+	const [updateMember] = useMutation(UPDATE_MEMBER);
 	const {
 		data: memberData,
 		loading,
@@ -62,8 +63,10 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 	]);
 
 	useEffect(() => {
-		setUpdateData((prev) => ({ ...prev, memberImage: user.memberImage }));
-	}, [user._id, user.memberImage]);
+		return () => {
+			if (selectedImage) URL.revokeObjectURL(selectedImage.preview);
+		};
+	}, [selectedImage]);
 
 	useEffect(() => {
 		const member = memberData?.getMember;
@@ -81,43 +84,27 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 	]);
 
 	/** HANDLERS **/
-	const uploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+	const selectImage = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const input = e.currentTarget;
-		const image = input.files?.[0];
-		if (!image || uploadBusyRef.current || updating) return;
-		uploadBusyRef.current = true;
-		setUploading(true);
-		try {
-			if (!user._id) throw new Error(Messages.error2);
-			const ownerId = user._id;
-			const [memberImage] = await uploadImages([image], 'member');
-			if (userVar()._id !== ownerId) return;
-			const result = await updateMember({
-				variables: {
-					input: { _id: ownerId, memberImage },
-				},
-			});
-			if (userVar()._id !== ownerId) return;
-			const jwtToken = result.data?.updateMember?.accessToken;
-			if (!jwtToken) throw new Error('Profile photo could not be saved. Please retry.');
-			updateStorage({ jwtToken });
-			updateUserInfo(jwtToken);
-			setUpdateData((current) => ({ ...current, memberImage }));
-		} catch (err) {
-			sweetErrorHandling(err).then();
-		} finally {
-			uploadBusyRef.current = false;
-			setUploading(false);
-			input.value = '';
+		const file = input.files?.[0];
+		input.value = '';
+		if (!file || saveBusyRef.current) return;
+		if (!['image/jpg', 'image/jpeg', 'image/png'].includes(file.type) || file.size > 15000000) {
+			sweetErrorHandling(new Error('Images must be JPG or PNG and no larger than 15 MB')).then();
+			return;
 		}
+		setSelectedImage({ file, preview: URL.createObjectURL(file) });
 	};
 
 	const updateProductHandler = useCallback(async () => {
-		if (uploadBusyRef.current || uploading || updating) return;
+		if (saveBusyRef.current) return;
+		saveBusyRef.current = true;
+		setSaving(true);
 		try {
-			if (!user._id) throw new Error(Messages.error2);
+			const ownerId = user._id;
+			if (!ownerId) throw new Error(Messages.error2);
 
-			const input: MemberUpdate = { ...updateData, _id: user._id };
+			const input: MemberUpdate = { ...updateData, _id: ownerId };
 			if (!input.memberFullName?.trim()) delete input.memberFullName;
 			else if (input.memberFullName.trim().length < 3 || input.memberFullName.trim().length > 100)
 				throw new Error('Full name must contain 3–100 characters.');
@@ -143,41 +130,39 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 				delete input.shopName;
 			}
 
+			if (selectedImage) {
+				const [memberImage] = await uploadImages([selectedImage.file], 'member');
+				input.memberImage = memberImage;
+			}
+			if (userVar()._id !== ownerId) return;
+
 			const result = await updateMember({
 				variables: {
 					input,
 				},
 			});
 
-			// @ts-ignore
-			const jwtToken = result.data.updateMember?.accessToken;
-			await updateStorage({ jwtToken });
-			updateUserInfo(result.data.updateMember?.accessToken);
+			if (userVar()._id !== ownerId) return;
+			const jwtToken = result.data?.updateMember?.accessToken;
+			if (!jwtToken) throw new Error(Messages.error1);
+			updateStorage({ jwtToken });
+			updateUserInfo(jwtToken);
+			setSelectedImage(null);
 			setPassword('');
 			await refetch();
 
 			await sweetMixinSuccessAlert('information updated successfully.');
 		} catch (err: any) {
 			sweetErrorHandling(err).then();
+		} finally {
+			saveBusyRef.current = false;
+			setSaving(false);
 		}
-	}, [
-		updateData,
-		user._id,
-		isShop,
-		email,
-		password,
-		memberData,
-		refetch,
-		updateMember,
-		user.shopName,
-		uploading,
-		updating,
-	]);
+	}, [updateData, user._id, isShop, email, password, memberData, refetch, updateMember, user.shopName, selectedImage]);
 
 	const doDisabledCheck = () =>
 		loading ||
-		uploading ||
-		updating ||
+		saving ||
 		!!error ||
 		user.memberStatus !== 'ACTIVE' ||
 		!updateData.memberNick?.trim() ||
@@ -205,19 +190,19 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 					<Typography className="title">{t('Photo')}</Typography>
 					<Stack className="image-big-box">
 						<Stack className="image-box">
-							<img src={imageUrl(updateData.memberImage)} alt="" />
+							<img src={selectedImage?.preview ?? imageUrl(user.memberImage)} alt="" />
 						</Stack>
 						<Stack className="upload-big-box">
 							<input
 								type="file"
 								hidden
 								id="hidden-input"
-								onChange={uploadImage}
-								disabled={uploading || updating || user.memberStatus !== 'ACTIVE'}
+								onChange={selectImage}
+								disabled={saving || user.memberStatus !== 'ACTIVE'}
 								accept="image/jpg, image/jpeg, image/png"
 							/>
 							<label htmlFor="hidden-input" className="labeler">
-								<Typography>{t(uploading ? 'Uploading...' : 'Upload Profile Image')}</Typography>
+								<Typography>{t(saving && selectedImage ? 'Uploading...' : 'Upload Profile Image')}</Typography>
 							</label>
 							<Typography className="upload-text">{t('A photo must be in JPG, JPEG or PNG format!')}</Typography>
 						</Stack>
@@ -340,7 +325,6 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 MyProfile.defaultProps = {
 	initialValues: {
 		_id: '',
-		memberImage: '',
 		memberNick: '',
 		memberPhone: '',
 		memberAddress: '',
