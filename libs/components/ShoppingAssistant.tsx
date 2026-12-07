@@ -1,14 +1,12 @@
 import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
-import { Button, Dialog, IconButton, Stack, TextField, Typography } from '@mui/material';
+import { Dialog, IconButton, Stack, Typography } from '@mui/material';
 import SmartToyOutlinedIcon from '@mui/icons-material/SmartToyOutlined';
-import SendIcon from '@mui/icons-material/Send';
 import CloseIcon from '@mui/icons-material/Close';
 
 const ShoppingAssistant = () => {
 	const { t } = useTranslation('common');
 	const [open, setOpen] = useState<boolean>(false);
-	const [messageInput, setMessageInput] = useState<string>('');
 
 	return (
 		<>
@@ -45,24 +43,6 @@ const ShoppingAssistant = () => {
 						{t(
 							'AI recommendations are not available yet. Once connected, this assistant will help you find gaming equipment from Gamenix365 based on your budget and needs.',
 						)}{' '}
-					</Typography>
-				</Stack>
-				<Stack className={'assistant-compose'}>
-					<TextField
-						label={t('Your budget and needs')}
-						placeholder={t('e.g. A gaming mouse under ₩50,000')}
-						multiline
-						maxRows={3}
-						fullWidth
-						value={messageInput}
-						onChange={(e) => setMessageInput(e.target.value)}
-						inputProps={{ 'aria-describedby': 'assistant-send-status' }}
-					/>
-					<Button variant={'contained'} endIcon={<SendIcon />} disabled>
-						{t('Send')}{' '}
-					</Button>
-					<Typography id={'assistant-send-status'}>
-						{t('Messages cannot be sent until the assistant is connected.')}{' '}
 					</Typography>
 				</Stack>
 			</Dialog>

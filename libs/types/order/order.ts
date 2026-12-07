@@ -1,9 +1,5 @@
 import { FulfillmentStatus, OrderDeliveryType, OrderPaymentStatus, OrderStatus } from '../../enums/order.enum';
-export interface OrderInput {
-	orderDeliveryType: OrderDeliveryType;
-	orderAddress?: string;
-	orderItems: { productId: string; itemQuantity: number }[];
-}
+
 export interface Order {
 	orderNumber?: string;
 	lifecycleStatus?: OrderStatus;

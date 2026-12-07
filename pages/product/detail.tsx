@@ -386,11 +386,6 @@ const ProductDetail: NextPage = () => {
 								</Stack>
 							</Stack>
 							<Stack className={'info-box'} spacing={2}>
-								<Typography variant="body2">
-									{t(
-										'Private messaging is coming soon. Visit the shop to browse its products and contact information.',
-									)}{' '}
-								</Typography>
 								<Button component={Link} href={`/shop/detail?shopId=${product?.memberId}`} variant="outlined">
 									{t('Visit shop')}{' '}
 								</Button>

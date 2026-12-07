@@ -20,7 +20,7 @@ import {
 } from '@mui/material';
 import { useTranslation } from 'next-i18next';
 import { userVar } from '../../../apollo/store';
-import { GET_ORDER_CENTER } from '../../../apollo/user/order';
+import { GET_MANAGED_ORDER_CENTER } from '../../../apollo/user/order';
 import {
 	FulfillmentStatus,
 	OrderDeliveryType,
@@ -80,8 +80,8 @@ const ManagedOrders = ({ admin = false }: { admin?: boolean }) => {
 					]),
 		  )
 		: shopFilters[shopFilter].filter;
-	const { data, loading, error } = useQuery(GET_ORDER_CENTER, {
-		variables: { input: { page, limit: 10, ...input }, manage: true },
+	const { data, loading, error } = useQuery(GET_MANAGED_ORDER_CENTER, {
+		variables: { input: { page, limit: 10, ...input } },
 		skip: !user._id || user.memberType !== (admin ? 'ADMIN' : 'SHOP'),
 		fetchPolicy: 'no-cache',
 		context: { handleErrorsLocally: true, queryDeduplication: false },

@@ -14,14 +14,8 @@ export const GET_ORDER_CENTER = gql`
 				createdAt
 				currency
 				orderTotal
-				orderSubtotal
-				orderDelivery
-				orderDeliveryType
-				memberId
-				shopId
 				shopName
 				shopPhone
-				customerName
 				canCancel
 				canPay
 				canConfirmOrder
@@ -33,8 +27,6 @@ export const GET_ORDER_CENTER = gql`
 					itemName
 					itemImage
 					itemQuantity
-					itemPrice
-					currency
 				}
 				productData {
 					_id
@@ -42,6 +34,27 @@ export const GET_ORDER_CENTER = gql`
 					productImages
 					productStatus
 				}
+			}
+		}
+	}
+`;
+
+export const GET_MANAGED_ORDER_CENTER = gql`
+	query GetManagedOrderCenter($input: ManagedOrdersInquiry!) {
+		getOrderCenter(input: $input, manage: true) {
+			total
+			list {
+				_id
+				orderNumber
+				orderStatus
+				lifecycleStatus
+				paymentStatus
+				fulfillmentStatus
+				createdAt
+				orderTotal
+				currency
+				customerName
+				shopName
 			}
 		}
 	}
