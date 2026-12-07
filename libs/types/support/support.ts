@@ -6,5 +6,5 @@ export interface SupportEntry {
 	content: string;
 	published: boolean;
 	reply?: string;
-	createdAt: string;
+	createdAt: string | null;
 }

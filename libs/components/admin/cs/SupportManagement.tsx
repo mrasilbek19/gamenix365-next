@@ -143,7 +143,7 @@ const SupportManagement = ({ kind, heading }: { kind: SupportKind; heading: stri
 							<div>
 								<Typography fontWeight={600}>{entry.title}</Typography>
 								<Typography variant="body2">
-									{formatDate(entry.createdAt, i18n.language)} ·{' '}
+									{entry.createdAt && `${formatDate(entry.createdAt, i18n.language)} · `}
 									{t(
 										inquiry
 											? entry.reply
