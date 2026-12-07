@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { useTranslation } from 'next-i18next';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
@@ -37,6 +38,7 @@ const MyPage: NextPage = () => {
 	const user = useReactiveVar(userVar);
 	const router = useRouter();
 	const category: any = router.query?.category ?? 'myProfile';
+	const accountOverview = device === 'mobile' && !router.query.category;
 	const [isReady, setIsReady] = useState(false);
 
 	/** APOLLO REQUESTS **/
@@ -132,47 +134,57 @@ const MyPage: NextPage = () => {
 			<div className="container">
 				<Stack className={'my-page'}>
 					<Stack className={'back-frame'}>
-						<Stack className={'left-config'}>
-							<MyMenu />
-						</Stack>
-						<Stack className="main-config" mb={'76px'}>
-							<Stack className={'list-config'}>
-								{user.memberType === 'SHOP' && user.memberStatus === 'PENDING' && (
-									<Alert severity="info">
-										{t(
-											'Your shop is awaiting administrator approval. Product and event management unlock after approval.',
-										)}{' '}
-									</Alert>
-								)}
-								{category === 'addProduct' && user.memberStatus === 'ACTIVE' && <AddProduct />}
-								{category === 'myProducts' && user.memberStatus === 'ACTIVE' && <MyProducts />}
-								{category === 'shopOrders' && user.memberType === 'SHOP' && user.memberStatus === 'ACTIVE' && (
-									<ManagedOrders />
-								)}
-								{category === 'myFavorites' && <MyFavorites />}
-								{category === 'recentlyVisited' && <RecentlyVisited />}
-								{category === 'myArticles' && <MyArticles />}
-								{category === 'writeArticle' && <WriteArticle />}
-								{category === 'myProfile' && <MyProfile key={user._id} />}
-								{category === 'notifications' && <Notifications />}
-								{category === 'followers' && (
-									<MemberFollowers
-										subscribeHandler={subscribeHandler}
-										unsubscribeHandler={unsubscribeHandler}
-										likeMemberHandler={likeMemberHandler}
-										redirectToMemberPageHandler={redirectToMemberPageHandler}
-									/>
-								)}
-								{category === 'followings' && (
-									<MemberFollowings
-										subscribeHandler={subscribeHandler}
-										unsubscribeHandler={unsubscribeHandler}
-										likeMemberHandler={likeMemberHandler}
-										redirectToMemberPageHandler={redirectToMemberPageHandler}
-									/>
-								)}
+						{device === 'desktop' && (
+							<Stack className={'left-config'}>
+								<MyMenu />
 							</Stack>
-						</Stack>
+						)}
+						{accountOverview && user._id && <MyMenu />}
+						{!accountOverview && (
+							<Stack className="main-config" mb={'76px'}>
+								<Stack className={'list-config'}>
+									{device === 'mobile' && (
+										<Link className="mobile-back-account" href="/mypage">
+											← {t('My account')}
+										</Link>
+									)}
+									{user.memberType === 'SHOP' && user.memberStatus === 'PENDING' && (
+										<Alert severity="info">
+											{t(
+												'Your shop is awaiting administrator approval. Product and event management unlock after approval.',
+											)}{' '}
+										</Alert>
+									)}
+									{category === 'addProduct' && user.memberStatus === 'ACTIVE' && <AddProduct />}
+									{category === 'myProducts' && user.memberStatus === 'ACTIVE' && <MyProducts />}
+									{category === 'shopOrders' && user.memberType === 'SHOP' && user.memberStatus === 'ACTIVE' && (
+										<ManagedOrders />
+									)}
+									{category === 'myFavorites' && <MyFavorites />}
+									{category === 'recentlyVisited' && <RecentlyVisited />}
+									{category === 'myArticles' && <MyArticles />}
+									{category === 'writeArticle' && <WriteArticle />}
+									{category === 'myProfile' && <MyProfile key={user._id} />}
+									{category === 'notifications' && <Notifications />}
+									{category === 'followers' && (
+										<MemberFollowers
+											subscribeHandler={subscribeHandler}
+											unsubscribeHandler={unsubscribeHandler}
+											likeMemberHandler={likeMemberHandler}
+											redirectToMemberPageHandler={redirectToMemberPageHandler}
+										/>
+									)}
+									{category === 'followings' && (
+										<MemberFollowings
+											subscribeHandler={subscribeHandler}
+											unsubscribeHandler={unsubscribeHandler}
+											likeMemberHandler={likeMemberHandler}
+											redirectToMemberPageHandler={redirectToMemberPageHandler}
+										/>
+									)}
+								</Stack>
+							</Stack>
+						)}
 					</Stack>
 				</Stack>
 			</div>

@@ -9,6 +9,7 @@ import { useMutation, useReactiveVar } from '@apollo/client';
 import { ASK_CHATBOT } from '../../apollo/chatbot';
 import { userVar } from '../../apollo/store';
 import { formatMoney } from '../money';
+import useDeviceDetect from '../hooks/useDeviceDetect';
 
 interface ChatMessage {
 	role: 'user' | 'assistant';
@@ -26,6 +27,8 @@ const ShoppingAssistant = () => {
 	const { t, i18n } = useTranslation('common');
 	const { _id: memberId } = useReactiveVar(userVar);
 	const [open, setOpen] = useState(false);
+	const mobile = useDeviceDetect() === 'mobile';
+	const [viewportHeight, setViewportHeight] = useState<number>();
 	const [draft, setDraft] = useState('');
 	const [messages, setMessages] = useState<ChatMessage[]>([]);
 	const [pending, setPending] = useState(false);
@@ -49,6 +52,15 @@ const ShoppingAssistant = () => {
 		const list = history.current;
 		if (open && list) list.scrollTop = list.scrollHeight;
 	}, [open, messages, pending, error]);
+
+	useEffect(() => {
+		if (!open || !mobile || !window.visualViewport) return;
+		const viewport = window.visualViewport;
+		const resize = () => setViewportHeight(viewport.height);
+		resize();
+		viewport.addEventListener('resize', resize);
+		return () => viewport.removeEventListener('resize', resize);
+	}, [open, mobile]);
 
 	const send = async (event: React.FormEvent) => {
 		event.preventDefault();
@@ -99,10 +111,14 @@ const ShoppingAssistant = () => {
 			</IconButton>
 			<Dialog
 				open={open}
+				fullScreen={mobile}
 				onClose={() => setOpen(false)}
 				disablePortal
 				className={'shopping-assistant'}
-				PaperProps={{ className: 'assistant-panel' }}
+				PaperProps={{
+					className: 'assistant-panel',
+					style: mobile && viewportHeight ? { height: viewportHeight, maxHeight: viewportHeight } : undefined,
+				}}
 				aria-labelledby={'assistant-title'}
 			>
 				<Stack className={'assistant-header'}>
@@ -122,6 +138,15 @@ const ShoppingAssistant = () => {
 										: 'Sign in to use the shopping assistant.',
 								)}
 							</Typography>
+							{mobile && memberId && (
+								<Stack className="mobile-assistant-prompts">
+									{['Recommend a gaming mouse under ₩50,000', 'How do delivery and pickup work?'].map((question) => (
+										<Button key={question} variant="outlined" onClick={() => setDraft(t(question))}>
+											{t(question)}
+										</Button>
+									))}
+								</Stack>
+							)}
 						</>
 					)}
 					{messages.map(({ role, content, products }, index) => (

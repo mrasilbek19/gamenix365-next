@@ -1,11 +1,11 @@
 import { useTranslation } from 'next-i18next';
 import React from 'react';
 import { useRouter } from 'next/router';
-import { Stack, Typography, Box, List, ListItem } from '@mui/material';
+import { Button, Stack, Typography, Box, List, ListItem } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import Link from 'next/link';
 import { useReactiveVar } from '@apollo/client';
-import { userVar } from '../../../apollo/store';
+import { userVar, themeVar, toggleTheme } from '../../../apollo/store';
 import PortraitIcon from '@mui/icons-material/Portrait';
 import IconButton from '@mui/material/IconButton';
 import { REACT_APP_API_URL } from '../../config';
@@ -24,6 +24,10 @@ import EditNoteOutlinedIcon from '@mui/icons-material/EditNoteOutlined';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
+import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded';
+import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
+import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined';
+import LanguageSelect from '../common/LanguageSelect';
 
 const MyMenu = () => {
 	const { t } = useTranslation('common');
@@ -32,6 +36,7 @@ const MyMenu = () => {
 	const pathname = router.query.category ?? 'myProfile';
 	const category: any = router.query?.category ?? 'myProfile';
 	const user = useReactiveVar(userVar);
+	const mode = useReactiveVar(themeVar);
 
 	/** HANDLERS **/
 	const logoutHandler = async () => {
@@ -41,6 +46,100 @@ const MyMenu = () => {
 			console.log('ERROR, logoutHandler:', err.message);
 		}
 	};
+
+	if (device === 'mobile') {
+		const seller = user.memberType === 'SHOP' && user.memberStatus === 'ACTIVE';
+		const groups = [
+			{
+				title: 'My account',
+				links: [
+					{ href: '/mypage?category=myProfile', label: 'My Profile', Icon: PersonOutlineIcon },
+					{ href: '/orders', label: 'My Orders', Icon: ReceiptLongOutlinedIcon },
+					{ href: '/mypage?category=myFavorites', label: 'My Favorites', Icon: FavoriteBorderOutlinedIcon },
+					{ href: '/mypage?category=recentlyVisited', label: 'Recently Visited', Icon: HistoryOutlinedIcon },
+					{ href: '/mypage?category=notifications', label: 'Notifications', Icon: NotificationsOutlinedIcon },
+				],
+			},
+			{
+				title: 'Community',
+				links: [
+					{ href: '/mypage?category=myArticles', label: 'My Articles', Icon: ArticleOutlinedIcon },
+					{ href: '/mypage?category=writeArticle', label: 'Write Article', Icon: EditNoteOutlinedIcon },
+					{ href: '/mypage?category=followers', label: 'My Followers', Icon: PeopleOutlineIcon },
+					{ href: '/mypage?category=followings', label: 'My Followings', Icon: PeopleOutlineIcon },
+					...(user.memberType === 'USER'
+						? [{ href: '/events/registrations', label: 'My registrations', Icon: EventAvailableOutlinedIcon }]
+						: []),
+				],
+			},
+			...(seller
+				? [
+						{
+							title: 'SHOP MANAGEMENT',
+							links: [
+								{ href: '/mypage?category=myProducts', label: 'My Products', Icon: Inventory2OutlinedIcon },
+								{ href: '/mypage?category=addProduct', label: 'Add Product', Icon: AddBoxOutlinedIcon },
+								{ href: '/mypage?category=shopOrders', label: 'Shop Orders', Icon: ReceiptLongOutlinedIcon },
+								{ href: '/events/manage', label: 'My Events', Icon: EventNoteOutlinedIcon },
+							],
+						},
+				  ]
+				: []),
+		];
+		return (
+			<Stack className="mobile-account-menu">
+				<div className="mobile-account-identity">
+					<img
+						src={user.memberImage ? `${REACT_APP_API_URL}/${user.memberImage}` : '/img/profile/defaultUser.svg'}
+						alt=""
+					/>
+					<div>
+						<strong>{user.shopName || user.memberNick}</strong>
+						<p>
+							{t('Points')}: {user.memberPoints ?? 0}
+						</p>
+					</div>
+				</div>
+				{user.memberStatus === 'PENDING' && <Typography role="status">{t('Awaiting approval')}</Typography>}
+				{groups.map(({ title, links }) => (
+					<section key={title}>
+						<h2>{t(title)}</h2>
+						{links.map(({ href, label, Icon }) => (
+							<Link href={href} key={href}>
+								<Icon />
+								<span>{t(label)}</span>
+								<ChevronRightRoundedIcon />
+							</Link>
+						))}
+					</section>
+				))}
+				<section>
+					<h2>{t('Settings')}</h2>
+					<Link href="/cs">
+						<SupportAgentOutlinedIcon />
+						<span>{t('Support')}</span>
+						<ChevronRightRoundedIcon />
+					</Link>
+					{user.memberType === 'ADMIN' && (
+						<Link href="/_admin/users">
+							<PersonOutlineIcon />
+							<span>{t('Administration')}</span>
+							<ChevronRightRoundedIcon />
+						</Link>
+					)}
+					<div className="mobile-account-preferences">
+						<LanguageSelect />
+						<Button onClick={toggleTheme} aria-pressed={mode === 'dark'}>
+							{t(mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode')}
+						</Button>
+					</div>
+					<Button onClick={logoutHandler} startIcon={<LogoutOutlinedIcon />}>
+						{t('Logout')}
+					</Button>
+				</section>
+			</Stack>
+		);
+	}
 
 	if (user.memberType === 'SHOP') {
 		return (

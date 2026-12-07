@@ -20,6 +20,8 @@ import { userVar } from '../../../apollo/store';
 import { REACT_APP_API_URL } from '../../config';
 import { MemberType } from '../../enums/member.enum';
 import LanguageSelect from '../common/LanguageSelect';
+import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
+import useDeviceDetect from '../../hooks/useDeviceDetect';
 const drawerWidth = 280;
 
 const withAdminLayout = (Component: ComponentType) => {
@@ -29,6 +31,9 @@ const withAdminLayout = (Component: ComponentType) => {
 		const user = useReactiveVar(userVar);
 		const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(null);
 		const [loading, setLoading] = useState(true);
+		const mobile = useDeviceDetect() === 'mobile';
+		const [menuOpen, setMenuOpen] = useState(false);
+		useEffect(() => setMenuOpen(false), [router.asPath]);
 
 		/** LIFECYCLES **/
 		useEffect(() => {
@@ -58,18 +63,23 @@ const withAdminLayout = (Component: ComponentType) => {
 		if (!user || user?.memberType !== MemberType.ADMIN) return null;
 
 		return (
-			<main id="pc-wrap" className="admin">
+			<main id="pc-wrap" className={mobile ? 'admin mobile-admin' : 'admin'}>
 				<Box component={'div'} className={'admin-shell'} sx={{ display: 'flex' }}>
 					<AppBar
 						position="fixed"
 						sx={{
-							width: `calc(100% - ${drawerWidth}px)`,
-							ml: `${drawerWidth}px`,
+							width: mobile ? '100%' : `calc(100% - ${drawerWidth}px)`,
+							ml: mobile ? 0 : `${drawerWidth}px`,
 							boxShadow: 'rgb(100 116 139 / 12%) 0px 1px 4px',
 							background: '#000000',
 						}}
 					>
 						<Toolbar>
+							{mobile && (
+								<IconButton aria-label={t('Open menu')} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+									<MenuRoundedIcon />
+								</IconButton>
+							)}
 							<Typography className={'admin-toolbar-title'}>{t('Gamenix365 / Administration')}</Typography>
 							<LanguageSelect />
 							<Tooltip title={t('Open settings')}>
@@ -135,7 +145,10 @@ const withAdminLayout = (Component: ComponentType) => {
 								boxSizing: 'border-box',
 							},
 						}}
-						variant="permanent"
+						variant={mobile ? 'temporary' : 'permanent'}
+						open={mobile ? menuOpen : undefined}
+						onClose={() => setMenuOpen(false)}
+						ModalProps={{ disablePortal: true }}
 						anchor="left"
 						className="aside"
 					>

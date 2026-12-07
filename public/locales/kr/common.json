@@ -1098,5 +1098,15 @@
   "enum.PaymentMethod.TRANSFER": "계좌 이체",
   "enum.PaymentMethod.VIRTUAL_ACCOUNT": "가상 계좌",
   "enum.PaymentMethod.MOBILE": "휴대전화 결제",
-  "enum.PaymentMethod.CASH_TO_DELIVERY": "착불 결제"
+  "enum.PaymentMethod.CASH_TO_DELIVERY": "착불 결제",
+  "Cart": "장바구니",
+  "Back": "뒤로",
+  "Buy Now": "바로 구매",
+  "Featured shops": "추천 스토어",
+  "New arrivals": "신상품",
+  "In stock": "재고 있음",
+  "Delivery or pickup options are shown at checkout.": "주문 단계에서 배송 또는 픽업을 선택할 수 있습니다.",
+  "Could not load shops.": "스토어를 불러오지 못했습니다.",
+  "Could not load articles.": "게시글을 불러오지 못했습니다.",
+  "Recommend a gaming mouse under ₩50,000": "5만 원 이하 게이밍 마우스를 추천해주세요"
 }

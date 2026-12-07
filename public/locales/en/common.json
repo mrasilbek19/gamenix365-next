@@ -1098,5 +1098,15 @@
   "enum.PaymentMethod.TRANSFER": "Bank transfer",
   "enum.PaymentMethod.VIRTUAL_ACCOUNT": "Virtual account",
   "enum.PaymentMethod.MOBILE": "Mobile payment",
-  "enum.PaymentMethod.CASH_TO_DELIVERY": "Cash on delivery"
+  "enum.PaymentMethod.CASH_TO_DELIVERY": "Cash on delivery",
+  "Cart": "Cart",
+  "Back": "Back",
+  "Buy Now": "Buy Now",
+  "Featured shops": "Featured shops",
+  "New arrivals": "New arrivals",
+  "In stock": "In stock",
+  "Delivery or pickup options are shown at checkout.": "Delivery or pickup options are shown at checkout.",
+  "Could not load shops.": "Could not load shops.",
+  "Could not load articles.": "Could not load articles.",
+  "Recommend a gaming mouse under ₩50,000": "Recommend a gaming mouse under ₩50,000"
 }

@@ -1098,5 +1098,15 @@
   "enum.PaymentMethod.TRANSFER": "Банковский перевод",
   "enum.PaymentMethod.VIRTUAL_ACCOUNT": "Виртуальный счёт",
   "enum.PaymentMethod.MOBILE": "Оплата с телефона",
-  "enum.PaymentMethod.CASH_TO_DELIVERY": "Оплата при получении"
+  "enum.PaymentMethod.CASH_TO_DELIVERY": "Оплата при получении",
+  "Cart": "Корзина",
+  "Back": "Назад",
+  "Buy Now": "Купить сейчас",
+  "Featured shops": "Рекомендуемые магазины",
+  "New arrivals": "Новинки",
+  "In stock": "В наличии",
+  "Delivery or pickup options are shown at checkout.": "Доставка или самовывоз выбираются при оформлении.",
+  "Could not load shops.": "Не удалось загрузить магазины.",
+  "Could not load articles.": "Не удалось загрузить статьи.",
+  "Recommend a gaming mouse under ₩50,000": "Посоветуйте игровую мышь до ₩50 000"
 }
