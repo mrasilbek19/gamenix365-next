@@ -19,7 +19,7 @@ for (const ext of ['.ts', '.tsx']) {
 }
 
 const { userVar } = require('../apollo/store.ts');
-const { LOGIN, SIGN_UP } = require('../apollo/user/mutation.ts');
+const { LOGIN, REVOKE_SESSIONS, SIGN_UP } = require('../apollo/user/mutation.ts');
 const requests = [];
 let reviewAuthor;
 const storage = new Map();
@@ -35,6 +35,7 @@ Module._load = function (request, parent, ...args) {
 				initializeApollo: () => ({
 					mutate: async (options) => {
 						requests.push(options);
+						if (options.mutation === REVOKE_SESSIONS) return { data: { revokeSessions: true } };
 						assert([LOGIN, SIGN_UP].includes(options.mutation));
 						const input = options.variables.input;
 						const operation = options.mutation === SIGN_UP ? 'signup' : 'login';
@@ -140,7 +141,8 @@ async function main() {
 	assert.equal(userVar().shopName, 'Renamed Gaming Store');
 	assert.equal(Object.hasOwn(userVar(), 'memberEmail'), false);
 	assert.equal(Object.hasOwn(userVar(), 'memberEmailVerified'), false);
-	auth.logOut();
+	await auth.logOut();
+	assert.equal(requests.at(-1).mutation, REVOKE_SESSIONS);
 	assert.equal(userVar().shopName, '');
 	assert.equal(userVar().memberNick, '');
 	assert.equal(storage.has('accessToken'), false);

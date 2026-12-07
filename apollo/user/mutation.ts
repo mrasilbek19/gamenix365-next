@@ -586,3 +586,9 @@ export const UPDATE_REVIEW = gql`
 		}
 	}
 `;
+
+export const REVOKE_SESSIONS = gql`
+	mutation RevokeSessions {
+		revokeSessions
+	}
+`;

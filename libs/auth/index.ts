@@ -2,7 +2,7 @@ import decodeJWT from 'jwt-decode';
 import { initializeApollo } from '../../apollo/client';
 import { userVar } from '../../apollo/store';
 import { CustomJwtPayload } from '../types/customJwtPayload';
-import { LOGIN, LOGIN_WITH_GOOGLE, SIGN_UP } from '../../apollo/user/mutation';
+import { LOGIN, LOGIN_WITH_GOOGLE, REVOKE_SESSIONS, SIGN_UP } from '../../apollo/user/mutation';
 import { clearCart, restoreCart } from '../cart';
 
 export function getJwtToken(): any {
@@ -118,7 +118,23 @@ export const updateUserInfo = (jwtToken: any) => {
 	});
 };
 
-export const logOut = () => {
+export const logOut = async () => {
+	const token = getJwtToken();
+	if (token) {
+		const controller = new AbortController();
+		const timer = setTimeout(() => controller.abort(), 3000);
+		try {
+			await initializeApollo().mutate({
+				mutation: REVOKE_SESSIONS,
+				context: { handleErrorsLocally: true, fetchOptions: { signal: controller.signal } },
+			});
+		} catch {
+			// Clear this device even when an expired session or an offline API cannot revoke it.
+		} finally {
+			clearTimeout(timer);
+		}
+		if (token !== getJwtToken()) return;
+	}
 	if (userVar()._id) clearCart();
 	deleteStorage();
 	deleteUserInfo();

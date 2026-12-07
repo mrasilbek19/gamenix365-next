@@ -47,9 +47,12 @@ export default function Session() {
 		let socket: WebSocket;
 		let timer: ReturnType<typeof setTimeout>;
 		const connect = () => {
-			socket = new WebSocket(
-				`${process.env.REACT_APP_API_WS ?? 'ws://127.0.0.1:3007'}?token=${encodeURIComponent(token ?? '')}`,
-			);
+			const url = new URL(process.env.REACT_APP_API_WS ?? 'ws://127.0.0.1:3007');
+			if (window.location.protocol === 'https:' && url.protocol !== 'wss:') return;
+			socket = new WebSocket(url);
+			socket.addEventListener('open', () => {
+				if (token) socket.send(JSON.stringify({ event: 'authenticate', data: token }));
+			});
 			socketVar(socket);
 			socket.addEventListener('close', () => {
 				if (!disposed) timer = setTimeout(connect, 5000);
