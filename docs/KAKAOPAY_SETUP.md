@@ -1,5 +1,7 @@
 # PortOne V2 KakaoPay sandbox
 
+[Consolidated environment setup](../../gamenix365/docs/ENVIRONMENT_SETUP.md)
+
 Gamenix365 uses the Petora checkout pattern. The browser opens the official PortOne KakaoPay checkout using the V2 SDK. Gamenix looks up the payment through PortOne before confirming the saved order. The API disables checkout in production mode. Local acceptance has exercised the real database with a PortOne transport fixture. A real KakaoPay sandbox purchase and refund still need merchant acceptance.
 
 ## Get the configuration
@@ -8,7 +10,7 @@ Gamenix365 uses the Petora checkout pattern. The browser opens the official Port
 2. In **결제 연동 → 연동 정보 → 채널 관리**, add a **테스트** channel for **카카오페이** and select its payment module. Use the public test merchant option if the console offers it. If it requires merchant data, use the test merchant details that PortOne or KakaoPay issued for this channel. Save it and copy its **Channel Key**. Keep the channel in **테스트** rather than **실연동**. [Channel setup and testing](https://developers.portone.io/opi/ko/console/guide/channel-manage?v=v2)
 3. In **결제 연동 → 연동 정보 → 식별코드 · API Keys → V2 API**, copy the **Store ID** and generate a **V2 API Secret** as an account owner or admin. Save the secret privately when shown. The previously used direct KakaoPay development key and CID are not PortOne credentials. [V2 API authentication](https://developers.portone.io/api/rest-v2/overview)
 
-Use the same store ID and channel key in both files. Insert values locally.
+Use the same store ID and channel key in both files. Put the ID of an existing PortOne KakaoPay TEST transaction for that store and channel in the backend proof setting. Checkout validates this evidence before opening. The backend also requires the TEST webhook secret. Insert values locally.
 
 Backend `~/Desktop/gamenix365/.env`
 
@@ -16,6 +18,7 @@ Backend `~/Desktop/gamenix365/.env`
 PORTONE_V2_API_SECRET=
 PORTONE_STORE_ID=
 PORTONE_CHANNEL_KEY=
+PORTONE_TEST_PROOF_PAYMENT_ID=
 PORTONE_WEBHOOK_SECRET=
 ```
 
