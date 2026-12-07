@@ -10,6 +10,7 @@ import { themeVar, userVar } from '../apollo/store';
 import { getJwtToken, updateUserInfo } from '../libs/auth';
 import { basketStorageKey, restoreCart } from '../libs/cart';
 import Session from '../libs/components/Session';
+import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useTranslation } from 'next-i18next';
 import { changeLanguage, intlLocale, isLanguage, persistLanguage } from '../libs/i18n';
@@ -139,6 +140,12 @@ const App = ({ Component, pageProps }: AppProps) => {
 		<ApolloProvider client={client}>
 			<ThemeProvider theme={theme}>
 				<CssBaseline />
+				<Head>
+					<meta
+						name="viewport"
+						content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+					/>
+				</Head>
 				<Session />
 				<Component {...pageProps} />
 			</ThemeProvider>

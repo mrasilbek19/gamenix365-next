@@ -3,6 +3,15 @@ import { makeVar } from '@apollo/client';
 import { CustomJwtPayload } from '../libs/types/customJwtPayload';
 export const themeVar = makeVar<'light' | 'dark'>('light');
 
+export function toggleTheme() {
+	const mode = themeVar() === 'light' ? 'dark' : 'light';
+	themeVar(mode);
+	document.documentElement.dataset.theme = mode;
+	try {
+		localStorage.setItem('gamenix365.theme', mode);
+	} catch {}
+}
+
 export const userVar = makeVar<CustomJwtPayload>({
 	_id: '',
 	memberType: '',

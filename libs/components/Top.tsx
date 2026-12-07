@@ -6,6 +6,11 @@ import { logOut } from '../auth';
 import { Stack, Box, Drawer, Typography } from '@mui/material';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
+import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
+import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
+import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import { MemberType } from '../enums/member.enum';
 import MenuItem from '@mui/material/MenuItem';
 import Button from '@mui/material/Button';
@@ -21,7 +26,7 @@ import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import { useReactiveVar } from '@apollo/client';
-import { themeVar, userVar } from '../../apollo/store';
+import { themeVar, toggleTheme, userVar } from '../../apollo/store';
 import { Logout } from '@mui/icons-material';
 import { REACT_APP_API_URL } from '../config';
 
@@ -42,6 +47,7 @@ const Top = () => {
 	const logoutOpen = Boolean(logoutAnchor);
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 	const [authOpen, setAuthOpen] = useState(false);
+	const [mobileSearch, setMobileSearch] = useState('');
 
 	/** LIFECYCLES **/
 
@@ -50,14 +56,6 @@ const Top = () => {
 	}, [router.asPath, user._id]);
 
 	/** HANDLERS **/
-	const themeChangeHandler = () => {
-		const nextMode = mode === 'light' ? 'dark' : 'light';
-		themeVar(nextMode);
-		document.documentElement.dataset.theme = nextMode;
-		try {
-			localStorage.setItem('gamenix365.theme', nextMode);
-		} catch {}
-	};
 
 	const langClick = (e: any) => {
 		setAnchorEl2(e.currentTarget);
@@ -113,13 +111,13 @@ const Top = () => {
 
 	const languageControls = (
 		<div className={'lan-box'}>
-			<NotificationBell />
+			{device !== 'mobile' && <NotificationBell />}
 			<Tooltip title={t(mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode')}>
 				<IconButton
 					className={'theme-toggle'}
 					aria-label={t(mode === 'light' ? 'Switch to dark mode' : 'Switch to light mode')}
 					aria-pressed={mode === 'dark'}
-					onClick={themeChangeHandler}
+					onClick={toggleTheme}
 				>
 					{mode === 'light' ? <DarkModeOutlinedIcon /> : <LightModeOutlinedIcon />}
 				</IconButton>
@@ -192,30 +190,59 @@ const Top = () => {
 		</>
 	);
 
-	if (device == 'mobile') {
+	if (device === 'mobile') {
+		const path = router.pathname;
+		const checkout = path === '/orders/process';
+		const back = (
+			{
+				'/product/detail': '/product',
+				'/shop/detail': '/shop',
+				'/orders/process': '/orders',
+				'/orders/[orderId]': '/orders',
+				'/events/detail': '/events',
+				'/events/manage': '/mypage',
+				'/events/registrations': '/mypage',
+				'/community/detail': '/community',
+				'/account/join': '/',
+				'/member': '/community',
+				'/about': '/',
+				'/cs': '/',
+			} as Record<string, string>
+		)[path];
+		const links = [
+			{ href: '/', label: 'Home', Icon: HomeOutlinedIcon, active: path === '/' },
+			{
+				href: '/product',
+				label: 'Shop',
+				Icon: StorefrontOutlinedIcon,
+				active: path.startsWith('/product') || path.startsWith('/shop'),
+			},
+			{ href: '/orders', label: 'Orders', Icon: ReceiptLongOutlinedIcon, active: path.startsWith('/orders') },
+			{
+				href: user._id ? '/mypage' : '/account/join?referrer=/mypage',
+				label: 'My Page',
+				Icon: AccountCircleOutlinedIcon,
+				active: path === '/mypage' || path === '/account/join',
+			},
+		];
+
 		return (
-			<Stack className={'mobile-header'}>
+			<Stack className="mobile-header">
 				<AuthDialog open={authOpen} onClose={() => setAuthOpen(false)} />
-				<div className={'announcement-bar'}>{t('Your setup. Your community. Gamenix365.')}</div>
-				<Box component={'div'} className={'mobile-brand'}>
-					<Link href={'/'} className={'brand-name'}>
-						GAMENIX<span>365</span>
-					</Link>
-					<Stack className={'mobile-actions'}>
-						<Link
-							href={user?._id ? '/mypage' : '/account/join'}
-							onClick={(event) => {
-								if (!user._id) {
-									event.preventDefault();
-									setAuthOpen(true);
-								}
-							}}
-							aria-label={user?._id ? t('My account') : t('Login/Signup')}
-						>
-							<AccountCircleOutlinedIcon />
+				<Box className="mobile-brand">
+					<Stack className="mobile-brand-start">
+						{back && (
+							<IconButton component={Link} href={back} aria-label={t('Back')}>
+								<ArrowBackRoundedIcon />
+							</IconButton>
+						)}
+						<Link href="/" className="brand-name">
+							GAMENIX<span>365</span>
 						</Link>
-						<Basket light />
-						{languageControls}
+					</Stack>
+					<Stack className="mobile-actions">
+						{checkout && <Basket mobile checkout />}
+						<NotificationBell />
 						<IconButton
 							className="mobile-menu-toggle"
 							aria-label={t('Open menu')}
@@ -227,6 +254,52 @@ const Top = () => {
 						</IconButton>
 					</Stack>
 				</Box>
+				{path === '/' && (
+					<form
+						className="mobile-search"
+						role="search"
+						onSubmit={(event) => {
+							event.preventDefault();
+							void router.push({
+								pathname: '/product',
+								query: {
+									input: JSON.stringify({
+										page: 1,
+										limit: 9,
+										sort: 'createdAt',
+										direction: 'DESC',
+										search: { text: mobileSearch.trim() },
+									}),
+								},
+							});
+						}}
+					>
+						<input
+							type="search"
+							aria-label={t('Search products')}
+							placeholder={t('Search products')}
+							value={mobileSearch}
+							onChange={(event) => setMobileSearch(event.target.value)}
+						/>
+						<IconButton type="submit" aria-label={t('Search products')}>
+							<SearchRoundedIcon />
+						</IconButton>
+					</form>
+				)}
+				{!checkout && path !== '/product/detail' && (
+					<nav className="mobile-bottom-navigation" aria-label={t('Main navigation')}>
+						{links.map(({ href, label, Icon, active }, index) => (
+							<React.Fragment key={label}>
+								{index === 2 && <Basket mobile />}
+								<Link href={href} aria-current={active ? 'page' : undefined}>
+									<Icon />
+									<span>{t(label)}</span>
+								</Link>
+							</React.Fragment>
+						))}
+					</nav>
+				)}
+
 				<Drawer
 					anchor="right"
 					open={mobileMenuOpen}
@@ -267,6 +340,7 @@ const Top = () => {
 							</Button>
 						)}
 					</Stack>
+					<div className="mobile-preferences">{languageControls}</div>
 					{user._id && (
 						<Button className="mobile-nav-logout" onClick={() => logOut()} startIcon={<Logout />}>
 							{t('Logout')}

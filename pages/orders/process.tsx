@@ -418,6 +418,7 @@ const OrderProcess: NextPage = () => {
 					)}
 					<Button
 						variant="contained"
+						className="checkout-submit"
 						type="submit"
 						disabled={
 							loading ||
@@ -428,6 +429,9 @@ const OrderProcess: NextPage = () => {
 						}
 					>
 						{loading ? t('Preparing order...') : t('Save order')}
+						{estimatedTotal !== undefined && (
+							<span className="mobile-checkout-total">{formatKrw(estimatedTotal, i18n.language)}</span>
+						)}
 					</Button>
 					<Link href="/product">{t('Continue shopping')}</Link>
 				</Stack>
