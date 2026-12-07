@@ -12,7 +12,7 @@ const Advertisement = () => {
 				preload="auto"
 				style={{ width: '100%', height: '100%', objectFit: 'cover' }}
 			>
-				<source src="/video/Home%20Video%204.mp4" type="video/mp4" />
+				<source src="/video/Home%20Video%204.mp4" media="(min-width: 801px)" type="video/mp4" />
 			</video>
 		</Stack>
 	);

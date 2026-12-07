@@ -205,7 +205,15 @@ const ProductDetail: NextPage = () => {
 										<Typography>{product?.productViews}</Typography>
 									</Stack>
 									<Stack className="button-box">
-										{product?.meLiked && product?.meLiked[0]?.myFavorite ? (
+										{device === 'mobile' ? (
+											<IconButton
+												aria-label={t('Like product')}
+												aria-pressed={Boolean(product?.meLiked?.[0]?.myFavorite)}
+												onClick={() => product && likeProductHandler(user, product._id)}
+											>
+												{product?.meLiked?.[0]?.myFavorite ? <FavoriteIcon color="primary" /> : <FavoriteBorderIcon />}
+											</IconButton>
+										) : product?.meLiked && product?.meLiked[0]?.myFavorite ? (
 											<FavoriteIcon
 												color="primary"
 												fontSize={'medium'}
@@ -224,32 +232,56 @@ const ProductDetail: NextPage = () => {
 								<Typography>{formatProductPrice(product, i18n.language, t('KRW repricing required'))}</Typography>
 							</Stack>
 						</Stack>
-						<Stack className={'images'}>
-							<Stack
-								component="button"
-								ref={mainImageRef}
-								type="button"
-								className={'main-image'}
-								aria-label={t('Open product image')}
-								disabled={!productImages.length}
-								onClick={() => setImageViewerOpen(true)}
-							>
-								<img
-									src={slideImage ? imageUrl(slideImage) : '/img/product/bigImage.png'}
-									alt={product?.productName ?? ''}
-								/>
+						{device === 'mobile' && productImages.length ? (
+							<div className="mobile-product-gallery" aria-label={t('Product images')}>
+								{productImages.map((src, index) => (
+									<button
+										type="button"
+										key={src}
+										onClick={() => {
+											setSlideImage(src);
+											setImageViewerOpen(true);
+										}}
+									>
+										<img
+											src={imageUrl(src)}
+											alt={`${product?.productName ?? ''} ${index + 1}`}
+											loading={index ? 'lazy' : undefined}
+										/>
+										<span>
+											{index + 1} / {productImages.length}
+										</span>
+									</button>
+								))}
+							</div>
+						) : (
+							<Stack className={'images'}>
+								<Stack
+									component="button"
+									ref={mainImageRef}
+									type="button"
+									className={'main-image'}
+									aria-label={t('Open product image')}
+									disabled={!productImages.length}
+									onClick={() => setImageViewerOpen(true)}
+								>
+									<img
+										src={slideImage ? imageUrl(slideImage) : '/img/product/bigImage.png'}
+										alt={product?.productName ?? ''}
+									/>
+								</Stack>
+								<Stack className={'sub-images'}>
+									{productImages.map((subImg: string) => {
+										const imagePath: string = imageUrl(subImg);
+										return (
+											<Stack className={'sub-img-box'} onClick={() => changeImageHandler(subImg)} key={subImg}>
+												<img src={imagePath} alt={t('sub-image')} />
+											</Stack>
+										);
+									})}
+								</Stack>
 							</Stack>
-							<Stack className={'sub-images'}>
-								{productImages.map((subImg: string) => {
-									const imagePath: string = imageUrl(subImg);
-									return (
-										<Stack className={'sub-img-box'} onClick={() => changeImageHandler(subImg)} key={subImg}>
-											<img src={imagePath} alt={t('sub-image')} />
-										</Stack>
-									);
-								})}
-							</Stack>
-						</Stack>
+						)}
 					</Stack>
 					<Dialog
 						open={imageViewerOpen && productImages.length > 0}
@@ -290,7 +322,23 @@ const ProductDetail: NextPage = () => {
 							</Stack>
 						)}
 					</Dialog>
-					{product && <AddToBasket product={product} />}
+					{product && (
+						<AddToBasket
+							key={product._id}
+							product={product}
+							onBuyNow={
+								device === 'mobile'
+									? () => void router.push(user._id ? '/orders/process' : '/account/join?referrer=/orders/process')
+									: undefined
+							}
+						/>
+					)}
+					{device === 'mobile' && product && (
+						<Stack className="mobile-product-delivery">
+							<Typography>{product.productLeftCount > 0 ? t('In stock') : t('Unavailable')}</Typography>
+							<Typography variant="body2">{t('Delivery or pickup options are shown at checkout.')}</Typography>
+						</Stack>
+					)}
 					<Stack className={'product-desc-config'}>
 						<Stack className={'left-config'}>
 							<Stack className={'options-config'}>

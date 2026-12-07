@@ -38,11 +38,13 @@ export default function ProductCategories({
 	onChange,
 	onTypeSelect,
 	layout = 'horizontal',
+	compact = false,
 }: {
 	types?: ProductType[];
 	onChange: (types: ProductType[]) => void;
 	onTypeSelect?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 	layout?: 'horizontal' | 'sidebar';
+	compact?: boolean;
 }) {
 	const { t } = useTranslation('common');
 	const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
@@ -145,12 +147,12 @@ export default function ProductCategories({
 			}}
 		>
 			<Tabs
-				value={group?.id ?? false}
+				value={group?.id ?? (compact && !types.length ? 'all' : false)}
 				variant="scrollable"
 				scrollButtons="auto"
 				allowScrollButtonsMobile
 				aria-label={t('Product categories')}
-				onChange={(_, id) => onChange(PRODUCT_GROUPS.find((item) => item.id === id)!.types)}
+				onChange={(_, id) => onChange(PRODUCT_GROUPS.find((item) => item.id === id)?.types ?? [])}
 				sx={{
 					'& .MuiTab-root': {
 						color: 'var(--color-muted, #62666b)',
@@ -162,63 +164,68 @@ export default function ProductCategories({
 					'& .MuiTabs-indicator': { bgcolor: '#00b8ee' },
 				}}
 			>
+				{compact && <Tab value="all" label={t('All products')} />}
 				{PRODUCT_GROUPS.map((item) => (
 					<Tab key={item.id} value={item.id} label={t(item.label)} />
 				))}
 			</Tabs>
-			<Stack direction="row" flexWrap="wrap" gap={1} sx={{ mt: 2 }}>
-				<Button
-					size="small"
-					onClick={() => onChange(group?.types ?? [])}
-					aria-pressed={group ? types.length === group.types.length : types.length === 0}
-					sx={{ color: 'var(--color-text, #202124)', textTransform: 'none' }}
-				>
-					{group ? t('All in this category') : t('All products')}
-				</Button>
-				{group && (
-					<Button
-						size="small"
-						onClick={() => onChange([])}
-						sx={{ color: 'var(--color-muted, #62666b)', textTransform: 'none' }}
-					>
-						{t('All products')}{' '}
-					</Button>
-				)}
-			</Stack>
-			<div
-				role="group"
-				aria-label={t('Product types')}
-				style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}
-			>
-				{displayedTypes.map((type) => {
-					const Icon = ICONS[type];
-					const selected = types.length === 1 && types[0] === type;
-					return (
+			{!compact && (
+				<>
+					<Stack direction="row" flexWrap="wrap" gap={1} sx={{ mt: 2 }}>
 						<Button
-							key={type}
-							aria-pressed={selected}
-							onClick={() => onChange([type])}
-							sx={{
-								flexDirection: 'column',
-								gap: 1,
-								minWidth: { xs: 88, md: 105 },
-								minHeight: 82,
-								border: '1px solid',
-								borderColor: selected ? '#00b8ee' : '#c8ccd0',
-								borderRadius: 2,
-								bgcolor: selected ? 'var(--color-accent-soft, #dff6fc)' : '#eceeef',
-								color: selected ? 'var(--color-text, #202124)' : 'var(--color-muted, #62666b)',
-								textTransform: 'none',
-								'&:hover': { bgcolor: 'var(--color-accent-soft, #dff6fc)', borderColor: '#00b8ee' },
-								'&.Mui-focusVisible': { outline: '2px solid #00b8ee', outlineOffset: 2 },
-							}}
+							size="small"
+							onClick={() => onChange(group?.types ?? [])}
+							aria-pressed={group ? types.length === group.types.length : types.length === 0}
+							sx={{ color: 'var(--color-text, #202124)', textTransform: 'none' }}
 						>
-							<Icon aria-hidden="true" fontSize="medium" />
-							{t(PRODUCT_TYPE_LABELS[type])}
+							{group ? t('All in this category') : t('All products')}
 						</Button>
-					);
-				})}
-			</div>
+						{group && (
+							<Button
+								size="small"
+								onClick={() => onChange([])}
+								sx={{ color: 'var(--color-muted, #62666b)', textTransform: 'none' }}
+							>
+								{t('All products')}{' '}
+							</Button>
+						)}
+					</Stack>
+					<div
+						role="group"
+						aria-label={t('Product types')}
+						style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}
+					>
+						{displayedTypes.map((type) => {
+							const Icon = ICONS[type];
+							const selected = types.length === 1 && types[0] === type;
+							return (
+								<Button
+									key={type}
+									aria-pressed={selected}
+									onClick={() => onChange([type])}
+									sx={{
+										flexDirection: 'column',
+										gap: 1,
+										minWidth: { xs: 88, md: 105 },
+										minHeight: 82,
+										border: '1px solid',
+										borderColor: selected ? '#00b8ee' : '#c8ccd0',
+										borderRadius: 2,
+										bgcolor: selected ? 'var(--color-accent-soft, #dff6fc)' : '#eceeef',
+										color: selected ? 'var(--color-text, #202124)' : 'var(--color-muted, #62666b)',
+										textTransform: 'none',
+										'&:hover': { bgcolor: 'var(--color-accent-soft, #dff6fc)', borderColor: '#00b8ee' },
+										'&.Mui-focusVisible': { outline: '2px solid #00b8ee', outlineOffset: 2 },
+									}}
+								>
+									<Icon aria-hidden="true" fontSize="medium" />
+									{t(PRODUCT_TYPE_LABELS[type])}
+								</Button>
+							);
+						})}
+					</div>
+				</>
+			)}
 		</div>
 	);
 }

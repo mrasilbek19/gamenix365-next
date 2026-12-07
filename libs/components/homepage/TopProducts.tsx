@@ -15,11 +15,12 @@ import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../sweetAler
 
 interface TopProductsProps {
 	initialInput: ProductsInquiry;
+	newArrivals?: boolean;
 }
 
 const TopProducts = (props: TopProductsProps) => {
 	const { t } = useTranslation('common');
-	const { initialInput } = props;
+	const { initialInput, newArrivals } = props;
 
 	/** APOLLO REQUESTS **/
 	const [likeTargetProduct] = useMutation(LIKE_TARGET_PRODUCT);
@@ -60,9 +61,9 @@ const TopProducts = (props: TopProductsProps) => {
 			<Stack className={'container'}>
 				<Stack className={'info-box'}>
 					<Box component={'div'} className={'left'}>
-						<span className={'section-label'}>{t('TOP PRODUCTS')}</span>
-						<h2>{t("Editor's Picks")}</h2>
-						<p>{t("A closer look at the marketplace's highest-ranked equipment.")}</p>
+						{!newArrivals && <span className={'section-label'}>{t('TOP PRODUCTS')}</span>}
+						<h2>{t(newArrivals ? 'New arrivals' : "Editor's Picks")}</h2>
+						{!newArrivals && <p>{t("A closer look at the marketplace's highest-ranked equipment.")}</p>}
 					</Box>
 					<Link href={'/product'} className={'view-all'}>
 						{t('Explore All Equipment →')}{' '}

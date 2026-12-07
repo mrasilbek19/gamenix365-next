@@ -20,6 +20,7 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded';
 import { useTranslation } from 'next-i18next';
 import { ProductType } from '../../enums/product.enum';
+import { mobileQuery } from '../../hooks/useDeviceDetect';
 import { maximumPriceInput, setProductPriceBound } from '../../productPrices';
 
 interface FilterType {
@@ -33,8 +34,10 @@ const Filter = (props: FilterType) => {
 	const { searchFilter, setSearchFilter, initialInput, updateUrl = true } = props;
 	const router = useRouter();
 	const { t } = useTranslation('common');
-	const mobile = useMediaQuery('(max-width:800px)');
+	const mobile = useMediaQuery(mobileQuery);
 	const [filtersOpen, setFiltersOpen] = useState(false);
+	const [draft, setDraft] = useState(searchFilter);
+	const options = mobile && updateUrl && filtersOpen ? draft : searchFilter;
 	const [searchText, setSearchText] = useState<string>('');
 	const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -76,7 +79,18 @@ const Filter = (props: FilterType) => {
 		async (e: any) => {
 			try {
 				const isChecked = e.target.checked;
-				const value = e.target.value;
+				const value = e.target.value as ProductType;
+				if (mobile && filtersOpen) {
+					const types = draft.search.typeList ?? [];
+					setDraft({
+						...draft,
+						search: {
+							...draft.search,
+							typeList: isChecked ? [...types, value] : types.filter((type) => type !== value),
+						},
+					});
+					return;
+				}
 				if (isChecked) {
 					await router.push(
 						`/product?input=${JSON.stringify({
@@ -113,10 +127,31 @@ const Filter = (props: FilterType) => {
 				console.log('ERROR, productTypeSelectHandler:', err);
 			}
 		},
-		[searchFilter],
+		[searchFilter, mobile, filtersOpen, draft],
 	);
 
 	const productTypesChangeHandler = async (types: ProductType[]) => {
+		if (mobile && filtersOpen) {
+			setDraft({ ...draft, search: { ...draft.search, typeList: types } });
+			return;
+		}
+		if (mobile) {
+			await router.push(
+				{
+					pathname: '/product',
+					query: {
+						input: JSON.stringify({
+							...searchFilter,
+							page: 1,
+							search: { ...searchFilter.search, typeList: types },
+						}),
+					},
+				},
+				undefined,
+				{ scroll: false },
+			);
+			return;
+		}
 		await router.push(
 			`/product?input=${JSON.stringify({
 				...searchFilter,
@@ -132,6 +167,10 @@ const Filter = (props: FilterType) => {
 
 	const productPriceHandler = useCallback(
 		async (value: string, type: 'start' | 'end') => {
+			if (mobile && updateUrl && filtersOpen) {
+				setDraft(setProductPriceBound(draft, type, value));
+				return;
+			}
 			const inputObj = setProductPriceBound(searchFilter, type, value);
 			if (inputObj === searchFilter) return;
 			setSearchFilter(inputObj);
@@ -144,10 +183,14 @@ const Filter = (props: FilterType) => {
 				},
 			);
 		},
-		[searchFilter, setSearchFilter, updateUrl, router],
+		[searchFilter, setSearchFilter, updateUrl, router, mobile, filtersOpen, draft],
 	);
 
 	const refreshHandler = async () => {
+		if (mobile && updateUrl && filtersOpen) {
+			setDraft(initialInput);
+			return;
+		}
 		try {
 			setSearchText('');
 			if (!updateUrl) {
@@ -169,7 +212,7 @@ const Filter = (props: FilterType) => {
 			{updateUrl && (
 				<ProductCategories
 					layout="sidebar"
-					types={searchFilter.search.typeList}
+					types={options.search.typeList}
 					onChange={productTypesChangeHandler}
 					onTypeSelect={productTypeSelectHandler}
 				/>
@@ -181,7 +224,8 @@ const Filter = (props: FilterType) => {
 						type="number"
 						placeholder={t('₩ min')}
 						min={0}
-						value={searchFilter?.search?.pricesRange?.start ?? 0}
+						aria-label={t('₩ min')}
+						value={options?.search?.pricesRange?.start ?? 0}
 						onChange={(e: any) => {
 							if (e.target.value >= 0) {
 								productPriceHandler(e.target.value, 'start');
@@ -192,7 +236,8 @@ const Filter = (props: FilterType) => {
 					<input
 						type="number"
 						placeholder={t('₩ max')}
-						value={maximumPriceInput(searchFilter)}
+						aria-label={t('₩ max')}
+						value={maximumPriceInput(options)}
 						onChange={(e: any) => {
 							if (e.target.value >= 0) {
 								productPriceHandler(e.target.value, 'end');
@@ -255,13 +300,17 @@ const Filter = (props: FilterType) => {
 			</Stack>
 			{mobile && updateUrl ? (
 				<>
+					<ProductCategories compact types={searchFilter.search.typeList} onChange={productTypesChangeHandler} />
 					<Button
 						className="mobile-filter-trigger"
 						variant="outlined"
 						startIcon={<FilterListRoundedIcon />}
 						aria-haspopup="dialog"
 						aria-expanded={filtersOpen}
-						onClick={() => setFiltersOpen(true)}
+						onClick={() => {
+							setDraft(searchFilter);
+							setFiltersOpen(true);
+						}}
 					>
 						{t('Filters')}
 					</Button>
@@ -283,7 +332,18 @@ const Filter = (props: FilterType) => {
 							</IconButton>
 						</Stack>
 						{filterOptions}
-						<Button className="filter-drawer-done" variant="contained" onClick={() => setFiltersOpen(false)}>
+						<Button
+							className="filter-drawer-done"
+							variant="contained"
+							onClick={async () => {
+								setFiltersOpen(false);
+								await router.push(
+									{ pathname: '/product', query: { input: JSON.stringify({ ...draft, page: 1 }) } },
+									undefined,
+									{ scroll: false },
+								);
+							}}
+						>
 							{t('Show products')}
 						</Button>
 					</Drawer>

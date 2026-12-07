@@ -43,10 +43,15 @@ const ProductCard = (props: ProductCardType) => {
 							query: { id: product?._id },
 						}}
 					>
-						<img src={imagePath} alt={product.productName} />
+						<img src={imagePath} alt={product.productName} loading={device === 'mobile' ? 'lazy' : undefined} />
 					</Link>
 				</Stack>
 				<Stack className="bottom">
+					{device === 'mobile' && (
+						<Typography className="mobile-product-badge">
+							{t(product.productLeftCount > 0 ? 'enum.ProductType.' + product.productType : 'Unavailable')}
+						</Typography>
+					)}
 					<Stack className="name-address">
 						<Stack className="name">
 							<Link
@@ -76,6 +81,8 @@ const ProductCard = (props: ProductCardType) => {
 							<IconButton
 								color={'default'}
 								aria-label={t('Like product')}
+								className="product-favorite"
+								aria-pressed={Boolean(product?.meLiked?.[0]?.myFavorite)}
 								onClick={() => likeProductHandler(user, product?._id)}
 							>
 								{product?.meLiked && product?.meLiked[0]?.myFavorite ? (
