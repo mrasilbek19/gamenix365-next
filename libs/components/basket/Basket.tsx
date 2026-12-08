@@ -68,7 +68,7 @@ export default function Basket({
 	const content = (
 		<Stack
 			role={mobile ? undefined : 'dialog'}
-			aria-label={mobile ? undefined : t('Shopping basket')}
+			aria-label={mobile ? undefined : String(t('Shopping basket'))}
 			className={mobile ? 'mobile-basket-content' : undefined}
 			spacing={2}
 			sx={{ p: 2 }}

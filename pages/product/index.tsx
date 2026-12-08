@@ -116,7 +116,6 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 
 			await sweetTopSmallSuccessAlert('success', 800);
 		} catch (err: any) {
-			console.log('ERROR, likeProductHandler:', err.message);
 			sweetMixinErrorAlert(err.message).then();
 		}
 	};

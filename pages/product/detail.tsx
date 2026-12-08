@@ -10,7 +10,7 @@ import Reviews from '../../libs/components/product/Reviews';
 import Comments from '../../libs/components/product/Comments';
 import { ReviewGroup } from '../../libs/enums/review.enum';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import SwiperCore, { Autoplay, Navigation, Pagination } from 'swiper';
+import { Autoplay, Navigation, Pagination } from 'swiper/modules';
 import ProductBigCard from '../../libs/components/common/ProductBigCard';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
@@ -38,8 +38,6 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { imageUrl } from '../../libs/uploads';
 
 import AddToBasket from '../../libs/components/basket/AddToBasket';
-
-SwiperCore.use([Autoplay, Navigation, Pagination]);
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -148,7 +146,6 @@ const ProductDetail: NextPage = () => {
 
 			await sweetTopSmallSuccessAlert('success', 800);
 		} catch (err: any) {
-			console.log('ERROR, likeProductHandler:', err.message);
 			sweetMixinErrorAlert(err.message).then();
 		}
 	};
@@ -261,7 +258,7 @@ const ProductDetail: NextPage = () => {
 									ref={mainImageRef}
 									type="button"
 									className={'main-image'}
-									aria-label={t('Open product image')}
+									aria-label={String(t('Open product image'))}
 									disabled={!productImages.length}
 									onClick={() => setImageViewerOpen(true)}
 								>

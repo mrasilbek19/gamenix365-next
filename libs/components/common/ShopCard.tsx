@@ -44,7 +44,7 @@ const ShopCard = (props: ShopCardProps) => {
 			<Stack className={'shop-card-footer'} direction={'row'}>
 				<Box component={'div'} className={'buttons'}>
 					<RemoveRedEyeIcon fontSize={'small'} />
-					<Typography className="view-cnt" aria-label={t('Views: {{count}}', { count: shop.memberViews ?? 0 })}>
+					<Typography className="view-cnt" aria-label={String(t('Views: {{count}}', { count: shop.memberViews ?? 0 }))}>
 						{shop.memberViews ?? 0}
 					</Typography>
 					<IconButton
@@ -59,7 +59,7 @@ const ShopCard = (props: ShopCardProps) => {
 							<FavoriteBorderIcon />
 						)}
 					</IconButton>
-					<Typography className="view-cnt" aria-label={t('Likes: {{count}}', { count: shop.memberLikes ?? 0 })}>
+					<Typography className="view-cnt" aria-label={String(t('Likes: {{count}}', { count: shop.memberLikes ?? 0 }))}>
 						{shop.memberLikes ?? 0}
 					</Typography>
 				</Box>

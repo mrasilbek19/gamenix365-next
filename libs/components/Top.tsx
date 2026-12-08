@@ -290,7 +290,7 @@ const Top = () => {
 					</form>
 				)}
 				{!checkout && path !== '/product/detail' && (
-					<nav className="mobile-bottom-navigation" aria-label={t('Main navigation')}>
+					<nav className="mobile-bottom-navigation" aria-label={String(t('Main navigation'))}>
 						{links.map(({ href, label, Icon, active }, index) => (
 							<React.Fragment key={label}>
 								{index === 2 && <Basket mobile />}
@@ -317,7 +317,7 @@ const Top = () => {
 					</Stack>
 					<Stack
 						component="nav"
-						aria-label={t('Main navigation')}
+						aria-label={String(t('Main navigation'))}
 						onClick={(event: React.MouseEvent<HTMLElement>) => {
 							if ((event.target as HTMLElement).closest('a')) setMobileMenuOpen(false);
 						}}

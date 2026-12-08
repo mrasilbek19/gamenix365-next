@@ -160,7 +160,7 @@ const ShoppingAssistant = () => {
 						<CloseRounded fontSize="small" />
 					</IconButton>
 				</Stack>
-				<Stack className="assistant-messages" role="log" aria-label={t('Assistant messages')} ref={history}>
+				<Stack className="assistant-messages" role="log" aria-label={String(t('Assistant messages'))} ref={history}>
 					{!messages.length && !pending && (
 						<>
 							<Stack className="assistant-row">

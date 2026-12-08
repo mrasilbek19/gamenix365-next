@@ -400,7 +400,7 @@ const EventBoard = ({
 				spacing={mode === 'shop' ? 0 : 2}
 				justifyContent="flex-end"
 				role={mode === 'shop' ? 'group' : undefined}
-				aria-label={mode === 'shop' ? t('Event list filters') : undefined}
+				aria-label={mode === 'shop' ? String(t('Event list filters')) : undefined}
 			>
 				{mode !== 'public' && (
 					<FormControlLabel

@@ -46,3 +46,14 @@ next-env.d.ts
 .env.development
 .env.local
 .env
+
+# Private configuration and local artifacts
+.env.*
+!.env.example
+!.env.production.example
+/dist/
+/logs/
+*.log
+*.bak
+*.swp
+*~

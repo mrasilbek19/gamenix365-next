@@ -142,7 +142,7 @@ const TuiEditor = () => {
 			</div>
 			<Box
 				role="group"
-				aria-label={t('Article content')}
+				aria-label={String(t('Article content'))}
 				aria-describedby="article-content-count"
 				onKeyDown={(event) => {
 					if ((event.key === 'Enter' || event.key === ' ') && event.target instanceof HTMLElement) {

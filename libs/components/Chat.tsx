@@ -55,7 +55,6 @@ const Chat = ({ open, onClose }: ChatProps) => {
 				onClickHandler();
 			}
 		} catch (err: any) {
-			console.log(err);
 		}
 	};
 

@@ -106,7 +106,6 @@ const AdminProducts: NextPage = ({ initialInquiry, ...props }: any) => {
 
 	const updateProductHandler = async (updateData: ProductUpdate) => {
 		try {
-			console.log('+updateData: ', updateData);
 			await updateProductByAdmin({
 				variables: {
 					input: updateData,

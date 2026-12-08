@@ -124,7 +124,6 @@ const Filter = (props: FilterType) => {
 					);
 				}
 			} catch (err: any) {
-				console.log('ERROR, productTypeSelectHandler:', err);
 			}
 		},
 		[searchFilter, mobile, filtersOpen, draft],
@@ -203,7 +202,6 @@ const Filter = (props: FilterType) => {
 				{ scroll: false },
 			);
 		} catch (err: any) {
-			console.log('ERROR, refreshHandler:', err);
 		}
 	};
 

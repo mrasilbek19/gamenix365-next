@@ -31,15 +31,13 @@ function createIsomorphicLink() {
 			uri: process.env.REACT_APP_API_GRAPHQL_URL,
 		});
 
-		const errorLink = onError(({ graphQLErrors, networkError, operation }) => {
+		const errorLink = onError(({ graphQLErrors, operation }) => {
 			if (operation.getContext().handleErrorsLocally) return;
 			if (graphQLErrors) {
-				graphQLErrors.map(({ message, locations, path, extensions }) => {
-					console.log(`[GraphQL error]: Message: ${message}, Location: ${locations}, Path: ${path}`);
+				graphQLErrors.map(({ message }) => {
 					if (!message.includes('input')) sweetErrorAlert(message);
 				});
 			}
-			if (networkError) console.log(`[Network error]: ${networkError}`);
 		});
 
 		return from([errorLink, authLink, link]);
