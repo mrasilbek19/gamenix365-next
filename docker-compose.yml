@@ -1,37 +1,25 @@
-name: gamenix365
-
-x-backend: &backend
-  image: gamenix-backend
-  build: .
-  restart: unless-stopped
-  init: true
-  env_file: ${GAMENIX_ENV_FILE:-.env}
-
 services:
-  gamenix-api:
-    <<: *backend
-    container_name: gamenix-api
-    environment:
-      NODE_ENV: production
-      HOST_API: 0.0.0.0
-      PORT_API: '3007'
-      UPLOADS_DIR: /var/lib/gamenix/uploads
+  gamenix-next:
+    container_name: gamenix-next
+    restart: always
+    image: node:20.10.0
     ports:
-      - '127.0.0.1:4001:3007'
+      - 4000:3000
+    environment:
+      - PORT=3000
+
     volumes:
-      - uploads:/var/lib/gamenix/uploads
-    command: ['node', 'dist/apps/gamenix-api/main.js']
+      - ./:/usr/src/gamenix-next
+      - /usr/src/gamenix-next/node_modules
+      - /usr/src/gamenix-next/.next
+    working_dir: /usr/src/gamenix-next
 
-  gamenix-batch:
-    <<: *backend
-    container_name: gamenix-batch
-    environment:
-      NODE_ENV: production
-      HOST_BATCH: 0.0.0.0
-      PORT_BATCH: '3008'
-    ports:
-      - '127.0.0.1:4002:3008'
-    command: ['node', 'dist/apps/gamenix-batch/main.js']
+    networks:
+      - client-network
 
-volumes:
-  uploads:
+    # FOR PRODUCTION
+    command: bash -c "corepack yarn install --frozen-lockfile && corepack yarn build && corepack yarn start --hostname 0.0.0.0"
+
+networks:
+  client-network:
+    driver: bridge
