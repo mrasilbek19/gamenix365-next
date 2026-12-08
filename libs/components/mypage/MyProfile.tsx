@@ -6,7 +6,7 @@ import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 import { imageUrl, uploadImages } from '../../uploads';
 import { Messages } from '../../config';
-import { updateStorage, updateUserInfo } from '../../auth';
+import { adoptLogin, getSessionRevision, getValidAccessToken, updateUserInfo, withSessionLock } from '../../auth';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { MemberUpdate } from '../../types/member/member.update';
@@ -136,17 +136,23 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 			}
 			if (userVar()._id !== ownerId) return;
 
-			const result = await updateMember({
-				variables: {
-					input,
-				},
-			});
-
-			if (userVar()._id !== ownerId) return;
-			const jwtToken = result.data?.updateMember?.accessToken;
-			if (!jwtToken) throw new Error(Messages.error1);
-			updateStorage({ jwtToken });
-			updateUserInfo(jwtToken);
+			const revision = getSessionRevision();
+			const save = async () => {
+				if (revision !== getSessionRevision()) return false;
+				const result = await updateMember({
+					variables: { input },
+					context: { skipAuthRefresh: Boolean(input.memberPassword) },
+					fetchPolicy: 'no-cache',
+				});
+				if (revision !== getSessionRevision()) return false;
+				const token = result.data?.updateMember?.accessToken;
+				if (!token) throw new Error(Messages.error1);
+				if (input.memberPassword) adoptLogin(token);
+				else updateUserInfo(token);
+				return true;
+			};
+			if (input.memberPassword && !(await getValidAccessToken())) throw new Error(Messages.error2);
+			if (!(await (input.memberPassword ? withSessionLock(save) : save()))) return;
 			setSelectedImage(null);
 			setPassword('');
 			await refetch();

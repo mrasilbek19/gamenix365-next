@@ -7,7 +7,6 @@ import { ApolloProvider, useReactiveVar } from '@apollo/client';
 import { useApollo } from '../apollo/client';
 import { appWithTranslation } from 'next-i18next';
 import { themeVar, userVar } from '../apollo/store';
-import { getJwtToken, updateUserInfo } from '../libs/auth';
 import { basketStorageKey, restoreCart } from '../libs/cart';
 import Session from '../libs/components/Session';
 import Head from 'next/head';
@@ -107,15 +106,10 @@ const App = ({ Component, pageProps }: AppProps) => {
 
 	/** LIFECYCLES **/
 	useEffect(() => {
-		const jwt = getJwtToken();
-		if (jwt) updateUserInfo(jwt);
 		restoreCart();
 
 		const storageHandler = (event: StorageEvent) => {
-			if (event.key === null || ['accessToken', 'login', 'logout'].includes(event.key)) {
-				window.removeEventListener('storage', storageHandler);
-				window.location.reload();
-			} else if (event.key === basketStorageKey) {
+			if (event.key === basketStorageKey) {
 				restoreCart(userVar()._id);
 			} else if (event.key === 'gamenix365.theme') {
 				const nextMode = event.newValue === 'dark' ? 'dark' : 'light';

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getJwtToken } from './auth';
+import { getJwtToken, getSessionRevision, refreshAccessToken } from './auth';
 import { REACT_APP_API_URL } from './config';
 
 export function imageUrl(path?: string | null): string {
@@ -31,9 +31,17 @@ export async function uploadImages(
 		JSON.stringify(Object.fromEntries(files.map((_, index) => [index, [`variables.files.${index}`]]))),
 	);
 	files.forEach((file, index) => form.append(String(index), file));
-	const { data } = await axios.post(process.env.REACT_APP_API_GRAPHQL_URL ?? `${REACT_APP_API_URL}/graphql`, form, {
-		headers: { 'apollo-require-preflight': 'true', Authorization: `Bearer ${getJwtToken()}` },
-	});
+	const revision = getSessionRevision();
+	const token = getJwtToken();
+	const upload = (accessToken: string) =>
+		axios.post(process.env.REACT_APP_API_GRAPHQL_URL ?? `${REACT_APP_API_URL}/graphql`, form, {
+			headers: { 'apollo-require-preflight': 'true', Authorization: `Bearer ${accessToken}` },
+		});
+	let { data } = await upload(token);
+	if (token && data.errors?.some((error: any) => error.extensions?.code === 'UNAUTHENTICATED')) {
+		const renewed = await refreshAccessToken(token);
+		if (renewed && revision === getSessionRevision()) ({ data } = await upload(renewed));
+	}
 	if (data.errors?.length) throw new Error(data.errors.map((entry: any) => entry.message).join('; '));
 	const paths = data.data?.imagesUploader;
 	if (!Array.isArray(paths) || paths.length !== files.length || paths.some((path) => !path))

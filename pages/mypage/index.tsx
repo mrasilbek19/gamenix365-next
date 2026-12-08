@@ -3,7 +3,6 @@ import { useTranslation } from 'next-i18next';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { NextPage } from 'next';
-import { getJwtToken } from '../../libs/auth';
 import { Alert, Stack } from '@mui/material';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
@@ -58,8 +57,7 @@ const MyPage: NextPage = () => {
 	useEffect(() => {
 		if (!router.isReady) return;
 		if (communityHidden) void router.replace('/');
-		else if (!user._id && !getJwtToken()) void router.push('/account/join?referrer=/mypage');
-	}, [user._id, router, communityHidden]);
+	}, [router, communityHidden]);
 
 	/** HANDLERS **/
 	const subscribeHandler = async (id: string, refetch: any, query: any) => {

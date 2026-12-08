@@ -2,6 +2,8 @@ import { JwtPayload } from 'jwt-decode';
 
 export interface CustomJwtPayload extends JwtPayload {
 	_id: string;
+	sessionId?: string;
+	sessionExpiresAt?: number;
 	memberType: string;
 	memberStatus: string;
 	memberAuthType: string;

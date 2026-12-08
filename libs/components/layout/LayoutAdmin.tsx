@@ -16,7 +16,7 @@ import Typography from '@mui/material/Typography';
 import Tooltip from '@mui/material/Tooltip';
 import { logOut } from '../../auth';
 import { useReactiveVar } from '@apollo/client';
-import { userVar } from '../../../apollo/store';
+import { sessionReadyVar, userVar } from '../../../apollo/store';
 import { REACT_APP_API_URL } from '../../config';
 import { MemberType } from '../../enums/member.enum';
 import LanguageSelect from '../common/LanguageSelect';
@@ -30,21 +30,15 @@ const withAdminLayout = (Component: ComponentType) => {
 		const router = useRouter();
 		const user = useReactiveVar(userVar);
 		const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(null);
-		const [loading, setLoading] = useState(true);
+		const ready = useReactiveVar(sessionReadyVar);
 		const mobile = useDeviceDetect() === 'mobile';
 		const [menuOpen, setMenuOpen] = useState(false);
 		useEffect(() => setMenuOpen(false), [router.asPath]);
 
 		/** LIFECYCLES **/
 		useEffect(() => {
-			setLoading(false);
-		}, []);
-
-		useEffect(() => {
-			if (!loading && user.memberType !== MemberType.ADMIN) {
-				router.push('/').then();
-			}
-		}, [loading, user, router]);
+			if (ready && user._id && user.memberType !== MemberType.ADMIN) void router.replace('/');
+		}, [ready, user._id, user.memberType, router]);
 
 		/** HANDLERS **/
 		const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => {
@@ -56,8 +50,7 @@ const withAdminLayout = (Component: ComponentType) => {
 		};
 
 		const logoutHandler = () => {
-			logOut();
-			router.push('/').then();
+			void logOut();
 		};
 
 		if (!user || user?.memberType !== MemberType.ADMIN) return null;

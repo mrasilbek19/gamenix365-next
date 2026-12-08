@@ -1,47 +1,63 @@
 import { useMemo } from 'react';
-import { ApolloClient, ApolloLink, InMemoryCache, from, NormalizedCacheObject } from '@apollo/client';
+import {
+	ApolloClient,
+	HttpLink,
+	InMemoryCache,
+	Observable,
+	from,
+	NormalizedCacheObject,
+} from '@apollo/client';
 import createUploadLink from 'apollo-upload-client/public/createUploadLink.js';
+import { setContext } from '@apollo/client/link/context';
 import { onError } from '@apollo/client/link/error';
-import { getJwtToken } from '../libs/auth';
+import { getJwtToken, getSessionRevision, getValidAccessToken, refreshAccessToken } from '../libs/auth';
 import { sweetErrorAlert } from '../libs/sweetAlert';
 let apolloClient: ApolloClient<NormalizedCacheObject>;
 
-function getHeaders() {
-	const headers = {} as HeadersInit;
-	const token = getJwtToken();
-	// @ts-ignore
-	if (token) headers['Authorization'] = `Bearer ${token}`;
-	return headers;
-}
-
 function createIsomorphicLink() {
-	if (typeof window !== 'undefined') {
-		const authLink = new ApolloLink((operation, forward) => {
-			operation.setContext(({ headers = {} }) => ({
-				headers: {
-					...headers,
-					...getHeaders(),
-				},
-			}));
-			return forward(operation);
-		});
+	const uri = process.env.REACT_APP_API_GRAPHQL_URL;
+	if (typeof window === 'undefined') return new HttpLink({ uri });
 
-		// @ts-ignore
-		const link = new createUploadLink({
-			uri: process.env.REACT_APP_API_GRAPHQL_URL,
-		});
+	const authLink = setContext(async (_, { anonymousAuth, skipAuthRefresh, headers = {} }) => {
+		const revision = getSessionRevision();
+		let token = anonymousAuth ? '' : getJwtToken();
+		if (token && !skipAuthRefresh) {
+			token = await getValidAccessToken();
+			if (revision !== getSessionRevision() || !token) throw new Error('Session expired');
+		}
+		const { Authorization, authorization, ...nextHeaders } = headers;
+		if (token) nextHeaders.Authorization = `Bearer ${token}`;
+		return { headers: nextHeaders, accessToken: token, revision };
+	});
 
-		const errorLink = onError(({ graphQLErrors, operation }) => {
-			if (operation.getContext().handleErrorsLocally) return;
-			if (graphQLErrors) {
-				graphQLErrors.map(({ message }) => {
-					if (!message.includes('input')) sweetErrorAlert(message);
+	const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) => {
+		const { accessToken, revision, handleErrorsLocally, skipAuthRefresh } = operation.getContext();
+		const unauthorized = graphQLErrors?.some(({ extensions }) => extensions?.code === 'UNAUTHENTICATED');
+		if (unauthorized && accessToken && !skipAuthRefresh && revision === getSessionRevision()) {
+			return new Observable((observer) => {
+				let active = true;
+				let subscription: { unsubscribe(): void } | undefined;
+				void refreshAccessToken(accessToken).then((token) => {
+					if (!active) return;
+					if (token && revision === getSessionRevision()) subscription = forward(operation).subscribe(observer);
+					else observer.error(new Error(graphQLErrors?.[0]?.message ?? 'Session expired'));
 				});
-			}
-		});
+				return () => {
+					active = false;
+					subscription?.unsubscribe();
+				};
+			});
+		}
+		if (!handleErrorsLocally && !unauthorized && !networkError) {
+			graphQLErrors?.forEach(({ message }) => {
+				if (!message.includes('input')) sweetErrorAlert(message);
+			});
+		}
+	});
 
-		return from([errorLink, authLink, link]);
-	}
+	// @ts-ignore
+	const link = new createUploadLink({ uri, credentials: 'include' });
+	return from([errorLink, authLink, link]);
 }
 
 function createApolloClient() {

@@ -12,7 +12,7 @@ export function toggleTheme() {
 	} catch {}
 }
 
-export const userVar = makeVar<CustomJwtPayload>({
+export const guestUser: CustomJwtPayload = {
 	_id: '',
 	memberType: '',
 	memberStatus: '',
@@ -32,7 +32,11 @@ export const userVar = makeVar<CustomJwtPayload>({
 	memberViews: 0,
 	memberWarnings: 0,
 	memberBlocks: 0,
-});
+};
+
+export const userVar = makeVar(guestUser);
+export const accessTokenVar = makeVar('');
+export const sessionReadyVar = makeVar(false);
 
 // @ts-ignore
 export const socketVar = makeVar<WebSocket | undefined>(undefined);
