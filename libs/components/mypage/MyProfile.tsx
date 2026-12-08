@@ -6,6 +6,7 @@ import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 import { imageUrl, uploadImages } from '../../uploads';
 import { Messages } from '../../config';
+import GoogleConnection from './GoogleConnection';
 import { adoptLogin, getSessionRevision, getValidAccessToken, updateUserInfo, withSessionLock } from '../../auth';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
@@ -20,6 +21,7 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
 	const isShop = user.memberType === MemberType.SHOP;
+	const pendingShop = isShop && user.memberStatus === 'PENDING';
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
 	const [updateData, setUpdateData] = useState<MemberUpdate>(initialValues);
@@ -104,32 +106,35 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 			const ownerId = user._id;
 			if (!ownerId) throw new Error(Messages.error2);
 
-			const input: MemberUpdate = { ...updateData, _id: ownerId };
-			if (!input.memberFullName?.trim()) delete input.memberFullName;
-			else if (input.memberFullName.trim().length < 3 || input.memberFullName.trim().length > 100)
-				throw new Error('Full name must contain 3–100 characters.');
-			const normalizedEmail = email.trim().toLowerCase();
-			if (normalizedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail))
-				throw new Error('Enter a valid email address.');
-			if (normalizedEmail !== (memberData?.getMember?.memberEmail ?? '')) input.memberEmail = normalizedEmail || null;
-			if (password) {
-				if (password.length < 5 || password.length > 12 || !password.trim())
-					throw new Error('Use 5–12 characters for your password.');
-				input.memberPassword = password;
-			}
-			if (isShop) {
-				if (input.shopName === '' && !user.shopName) {
-					delete input.shopName;
-				} else if (!input.shopName?.trim() || input.shopName.trim().length > 100) {
-					throw new Error('Shop Name must contain 1–100 characters.');
-				} else {
-					input.shopName = input.shopName.trim();
+			const input: MemberUpdate = { _id: ownerId };
+			if (!pendingShop) {
+				Object.assign(input, updateData, { _id: ownerId });
+				if (user.memberAuthType === 'GOOGLE' && !input.memberPhone?.trim()) delete input.memberPhone;
+				if (!input.memberFullName?.trim()) delete input.memberFullName;
+				else if (input.memberFullName.trim().length < 3 || input.memberFullName.trim().length > 100)
+					throw new Error('Full name must contain 3–100 characters.');
+				const normalizedEmail = email.trim().toLowerCase();
+				if (normalizedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail))
+					throw new Error('Enter a valid email address.');
+				if (normalizedEmail !== (memberData?.getMember?.memberEmail ?? '')) input.memberEmail = normalizedEmail || null;
+				if (password) {
+					if (password.length < 5 || password.length > 12 || !password.trim())
+						throw new Error('Use 5–12 characters for your password.');
+					input.memberPassword = password;
 				}
-				delete input.memberNick;
-			} else {
-				delete input.shopName;
+				if (isShop) {
+					if (input.shopName === '' && !user.shopName) {
+						delete input.shopName;
+					} else if (!input.shopName?.trim() || input.shopName.trim().length > 100) {
+						throw new Error('Shop Name must contain 1–100 characters.');
+					} else {
+						input.shopName = input.shopName.trim();
+					}
+					delete input.memberNick;
+				} else {
+					delete input.shopName;
+				}
 			}
-
 			if (selectedImage) {
 				const [memberImage] = await uploadImages([selectedImage.file], 'member');
 				input.memberImage = memberImage;
@@ -164,18 +169,33 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 			saveBusyRef.current = false;
 			setSaving(false);
 		}
-	}, [updateData, user._id, isShop, email, password, memberData, refetch, updateMember, user.shopName, selectedImage]);
+	}, [
+		updateData,
+		user._id,
+		user.memberAuthType,
+		isShop,
+		pendingShop,
+		email,
+		password,
+		memberData,
+		refetch,
+		updateMember,
+		user.shopName,
+		selectedImage,
+	]);
 
 	const doDisabledCheck = () =>
-		loading ||
-		saving ||
-		!!error ||
-		user.memberStatus !== 'ACTIVE' ||
-		!updateData.memberNick?.trim() ||
-		!updateData.memberPhone?.trim() ||
-		(isShop &&
-			(!!updateData.shopName || !!user.shopName) &&
-			(!updateData.shopName?.trim() || updateData.shopName.trim().length > 100));
+		pendingShop
+			? saving || !selectedImage
+			: loading ||
+			  saving ||
+			  !!error ||
+			  user.memberStatus !== 'ACTIVE' ||
+			  !updateData.memberNick?.trim() ||
+			  (user.memberAuthType !== 'GOOGLE' && !updateData.memberPhone?.trim()) ||
+			  (isShop &&
+					(!!updateData.shopName || !!user.shopName) &&
+					(!updateData.shopName?.trim() || updateData.shopName.trim().length > 100));
 
 	return (
 		<div id="my-profile-page">
@@ -186,6 +206,11 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 				</Stack>
 			</Stack>
 			{error && <Alert severity="error">{translateMessage(error.message)}</Alert>}
+			{user.memberAuthType === 'GOOGLE' && !user.memberPhone && (
+				<Alert severity="info">
+					{t('Add a phone number in your profile if you want to save it for future orders.')}
+				</Alert>
+			)}
 			<Stack className="top-box">
 				{isShop && (
 					<Typography className="shop-info-title" variant="h6">
@@ -204,7 +229,7 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 								hidden
 								id="hidden-input"
 								onChange={selectImage}
-								disabled={saving || user.memberStatus !== 'ACTIVE'}
+								disabled={saving || (!pendingShop && user.memberStatus !== 'ACTIVE')}
 								accept="image/jpg, image/jpeg, image/png"
 							/>
 							<label htmlFor="hidden-input" className="labeler">
@@ -214,100 +239,104 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 						</Stack>
 					</Stack>
 				</Stack>
-				<Stack className="small-input-box">
-					<Stack className="input-box">
-						<Typography className="title">{t('Username')}</Typography>
-						<input
-							type="text"
-							placeholder={t('Your username')}
-							aria-label={t('Username')}
-							readOnly={isShop}
-							value={updateData.memberNick}
-							onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberNick: value })}
-						/>
-					</Stack>
-					{isShop && (
-						<>
+				{!pendingShop && (
+					<>
+						<Stack className="small-input-box">
 							<Stack className="input-box">
-								<Typography className="title">{t('Shop Name')}</Typography>
+								<Typography className="title">{t('Username')}</Typography>
 								<input
 									type="text"
-									aria-label={t('Shop Name')}
-									placeholder={t('Your public shop name')}
-									value={updateData.shopName ?? ''}
-									maxLength={100}
-									required
-									onChange={({ target: { value } }) => setUpdateData({ ...updateData, shopName: value })}
+									placeholder={t('Your username')}
+									aria-label={t('Username')}
+									readOnly={isShop}
+									value={updateData.memberNick}
+									onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberNick: value })}
 								/>
-								<Typography className="shop-name-help">
-									{t('Public business name. Your login username stays the same.')}{' '}
-								</Typography>
 							</Stack>
-						</>
-					)}
-					<Stack className="input-box">
-						<Typography className="title">{t('Phone')}</Typography>
-						<input
-							type="text"
-							placeholder={t('Your Phone')}
-							value={updateData.memberPhone}
-							onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberPhone: value })}
-						/>
-					</Stack>
-				</Stack>
-				<Stack className="small-input-box">
-					<Stack className="input-box">
-						<Typography className="title">{t('Private email (password recovery)')}</Typography>
-						<input
-							type="email"
-							aria-label={t('Private email')}
-							value={email}
-							maxLength={254}
-							onChange={(e) => setEmail(e.target.value)}
-							disabled={loading}
-						/>
-					</Stack>
-					<Stack className="input-box">
-						<Typography className="title">{t('Full name')}</Typography>
-						<input
-							aria-label={t('Full name')}
-							value={updateData.memberFullName ?? ''}
-							onChange={(e) => setUpdateData({ ...updateData, memberFullName: e.target.value })}
-						/>
-					</Stack>
-					<Stack className="input-box">
-						<Typography className="title">{t('New password (optional)')}</Typography>
-						<input
-							type="password"
-							aria-label={t('New password')}
-							autoComplete="new-password"
-							placeholder={t('Leave blank to keep current password')}
-							value={password}
-							maxLength={12}
-							onChange={(e) => setPassword(e.target.value)}
-						/>
-					</Stack>
-				</Stack>
-				<Stack className="address-box">
-					<Typography className="title">{t('About me / shop')}</Typography>
-					<input
-						aria-label={t('About me')}
-						value={updateData.memberDesc ?? ''}
-						onChange={(e) => setUpdateData({ ...updateData, memberDesc: e.target.value })}
-					/>
-				</Stack>
-				<Stack className="address-box">
-					<Typography className="title">{t('Address')}</Typography>
-					<input
-						type="text"
-						placeholder={t('Your address')}
-						value={updateData.memberAddress}
-						onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberAddress: value })}
-					/>
-				</Stack>
+							{isShop && (
+								<>
+									<Stack className="input-box">
+										<Typography className="title">{t('Shop Name')}</Typography>
+										<input
+											type="text"
+											aria-label={t('Shop Name')}
+											placeholder={t('Your public shop name')}
+											value={updateData.shopName ?? ''}
+											maxLength={100}
+											required
+											onChange={({ target: { value } }) => setUpdateData({ ...updateData, shopName: value })}
+										/>
+										<Typography className="shop-name-help">
+											{t('Public business name. Your login username stays the same.')}{' '}
+										</Typography>
+									</Stack>
+								</>
+							)}
+							<Stack className="input-box">
+								<Typography className="title">{t('Phone')}</Typography>
+								<input
+									type="text"
+									placeholder={t('Your Phone')}
+									value={updateData.memberPhone}
+									onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberPhone: value })}
+								/>
+							</Stack>
+						</Stack>
+						<Stack className="small-input-box">
+							<Stack className="input-box">
+								<Typography className="title">{t('Private email (password recovery)')}</Typography>
+								<input
+									type="email"
+									aria-label={t('Private email')}
+									value={email}
+									maxLength={254}
+									onChange={(e) => setEmail(e.target.value)}
+									disabled={loading}
+								/>
+							</Stack>
+							<Stack className="input-box">
+								<Typography className="title">{t('Full name')}</Typography>
+								<input
+									aria-label={t('Full name')}
+									value={updateData.memberFullName ?? ''}
+									onChange={(e) => setUpdateData({ ...updateData, memberFullName: e.target.value })}
+								/>
+							</Stack>
+							<Stack className="input-box">
+								<Typography className="title">{t('New password (optional)')}</Typography>
+								<input
+									type="password"
+									aria-label={t('New password')}
+									autoComplete="new-password"
+									placeholder={t('Leave blank to keep current password')}
+									value={password}
+									maxLength={12}
+									onChange={(e) => setPassword(e.target.value)}
+								/>
+							</Stack>
+						</Stack>
+						<Stack className="address-box">
+							<Typography className="title">{t('About me / shop')}</Typography>
+							<input
+								aria-label={t('About me')}
+								value={updateData.memberDesc ?? ''}
+								onChange={(e) => setUpdateData({ ...updateData, memberDesc: e.target.value })}
+							/>
+						</Stack>
+						<Stack className="address-box">
+							<Typography className="title">{t('Address')}</Typography>
+							<input
+								type="text"
+								placeholder={t('Your address')}
+								value={updateData.memberAddress}
+								onChange={({ target: { value } }) => setUpdateData({ ...updateData, memberAddress: value })}
+							/>
+						</Stack>
+					</>
+				)}
 				<Stack className="about-me-box">
 					<Button className="update-button" onClick={updateProductHandler} disabled={doDisabledCheck()}>
-						<Typography>{t('Update Profile')}</Typography>
+						<Typography>{t(pendingShop ? 'Save shop photo' : 'Update Profile')}</Typography>
 						<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 13 13" fill="none">
 							<g clipPath="url(#clip0_7065_6985)">
 								<path
@@ -324,6 +353,7 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 					</Button>
 				</Stack>
 			</Stack>
+			{user.memberStatus === 'ACTIVE' && <GoogleConnection key={user._id} />}
 		</div>
 	);
 };

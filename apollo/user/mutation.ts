@@ -123,6 +123,12 @@ export const LOGIN_WITH_GOOGLE = gql`
 	}
 `;
 
+export const LINK_GOOGLE_ACCOUNT = gql`
+	mutation LinkGoogleAccount($input: LinkGoogleInput!) {
+		linkGoogleAccount(input: $input)
+	}
+`;
+
 export const UPDATE_MEMBER = gql`
 	mutation UpdateMember($input: MemberUpdate!) {
 		updateMember(input: $input) {

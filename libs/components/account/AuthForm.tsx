@@ -1,97 +1,146 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import Link from 'next/link';
+import { useQuery } from '@apollo/client';
 import { useTranslation } from 'next-i18next';
 import {
 	Alert,
 	Button,
+	Checkbox,
+	CircularProgress,
+	Divider,
+	FormControlLabel,
 	IconButton,
 	InputAdornment,
-	Stack,
-	TextField,
 	ToggleButton,
 	ToggleButtonGroup,
 	Typography,
 } from '@mui/material';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
-import SportsEsportsOutlinedIcon from '@mui/icons-material/SportsEsportsOutlined';
-import { logIn, signUp } from '../../auth';
-import { translateMessage } from '../../i18n';
+import { GET_AUTHENTICATION_OPTIONS } from '../../../apollo/user/query';
+import { logIn, loginWithGoogle, signUp } from '../../auth';
 import PasswordRecovery from './PasswordRecovery';
 import GoogleLogin from './GoogleLogin';
+import AuthField from './AuthField';
+import { acceptPoliciesMessage, authMessage } from './authMessages';
 
-export default function AuthForm({ onComplete }: { onComplete: () => void | Promise<void> }) {
+export default function AuthForm({
+	onComplete,
+	page = false,
+}: {
+	onComplete: () => void | Promise<void>;
+	page?: boolean;
+}) {
 	const { t } = useTranslation('common');
-	const [input, setInput] = useState({ nick: '', shopName: '', password: '', phone: '', email: '', type: 'USER' });
+	const { data, loading: optionsLoading } = useQuery(GET_AUTHENTICATION_OPTIONS, {
+		context: { handleErrorsLocally: true },
+	});
+	const options = data?.authenticationOptions;
+	const policies = Boolean(options?.termsUrl && options?.privacyUrl);
+	const google = Boolean(options?.googleEnabled && process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
+	const [input, setInput] = useState({ nick: '', phone: '', email: '', shopName: '', password: '', confirm: '' });
 	const [loginView, setLoginView] = useState(true);
+	const [shop, setShop] = useState(false);
+	const [accepted, setAccepted] = useState(false);
+	const [googleCredential, setGoogleCredential] = useState('');
 	const [busy, setBusy] = useState(false);
 	const [message, setMessage] = useState('');
 	const [showPassword, setShowPassword] = useState(false);
 	const [recoveryOpen, setRecoveryOpen] = useState(false);
 	const [touched, setTouched] = useState<Partial<Record<keyof typeof input, boolean>>>({});
+	const form = useRef<HTMLFormElement>(null);
+
 	const validation = {
-		nick: !input.nick.trim()
-			? 'Required field'
-			: !loginView && (input.nick.trim().length < 3 || input.nick.trim().length > 12)
-			? 'Username must contain 3–12 characters.'
-			: '',
-		password: !input.password.trim()
-			? 'Required field'
-			: !loginView && (input.password.length < 5 || input.password.length > 12)
-			? 'Password must contain 5–12 characters.'
-			: '',
-		phone: !loginView && !input.phone.trim() ? 'Required field' : '',
-		shopName:
-			!loginView && input.type === 'SHOP' && (!input.shopName.trim() || input.shopName.trim().length > 100)
-				? 'Shop Name must contain 1–100 characters.'
+		nick: input.nick.trim().length < 3 || input.nick.trim().length > 12 ? 'Username must contain 3–12 characters.' : '',
+		phone:
+			!loginView && (!/^\+?\d[\d ()-]{5,23}$/.test(input.phone.trim()) || input.phone.replace(/\D/g, '').length < 6)
+				? 'Enter a valid phone number.'
 				: '',
+		shopName: !loginView && shop && !input.shopName.trim() ? 'Required field' : '',
 		email:
 			!loginView && input.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim())
 				? 'Enter a valid email address.'
 				: '',
+		password:
+			input.password.length < 5 || input.password.length > 12 || !input.password.trim()
+				? 'Use 5–12 characters for your password.'
+				: '',
+		confirm: !loginView && (!input.confirm || input.confirm !== input.password) ? 'Passwords do not match.' : '',
 	};
-	const validationMessage = Object.values(validation).find(Boolean);
-	const markTouched = (name: keyof typeof input) => setTouched((prev) => ({ ...prev, [name]: true }));
-
-	const handleInput = (name: keyof typeof input, value: string) => {
-		setInput((prev) => ({ ...prev, [name]: value }));
-		setMessage('');
-	};
-
-	const changeView = (login: boolean) => {
-		setLoginView(login);
-		setMessage('');
-		setShowPassword(false);
+	const field = (name: keyof typeof input) => ({
+		value: input[name],
+		disabled: busy,
+		onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
+			setInput((prev) => ({ ...prev, [name]: event.target.value }));
+			setMessage('');
+		},
+		onBlur: () => setTouched((prev) => ({ ...prev, [name]: true })),
+		error: Boolean(touched[name] && validation[name]),
+		helperText: touched[name] && validation[name] ? t(validation[name]) : undefined,
+	});
+	const changeView = () => {
+		setLoginView(!loginView);
 		setTouched({});
+		setInput((prev) => ({ ...prev, password: '', confirm: '' }));
+		setShowPassword(false);
+		setGoogleCredential('');
+		setAccepted(false);
+		setMessage('');
 	};
 
 	const submit = async (event: React.FormEvent) => {
 		event.preventDefault();
 		if (busy) return;
-		if (validationMessage) {
-			setTouched({ nick: true, password: true, phone: true, shopName: true, email: true });
-			setMessage(validationMessage);
+		setMessage('');
+		if (Object.values(validation).some(Boolean)) {
+			setTouched({ nick: true, phone: true, shopName: true, email: true, password: true, confirm: true });
+			requestAnimationFrame(() => form.current?.querySelector<HTMLInputElement>('input[aria-invalid="true"]')?.focus());
+			return;
+		}
+		if (!loginView && !accepted) {
+			setMessage(acceptPoliciesMessage);
 			return;
 		}
 		setBusy(true);
-		setMessage('');
 		try {
 			if (loginView) await logIn(input.nick, input.password);
-			else {
+			else
 				await signUp(
 					input.nick,
 					input.password,
 					input.phone,
-					input.type,
-					input.type === 'SHOP' ? input.shopName : undefined,
+					shop ? 'SHOP' : 'USER',
+					shop ? input.shopName : undefined,
 					input.email,
+					accepted,
 				);
-			}
 			await onComplete();
-		} catch (err: any) {
-			setMessage(err.message || 'Unable to continue. Please try again.');
+		} catch (error) {
+			setMessage(
+				authMessage(
+					error,
+					loginView ? 'Unable to sign in. Please try again.' : 'Unable to create your account. Please try again.',
+				),
+			);
 		} finally {
 			setBusy(false);
+		}
+	};
+
+	const completeGoogle = async (credential: string) => {
+		setMessage('');
+		try {
+			await loginWithGoogle(credential, accepted);
+			setGoogleCredential('');
+			await onComplete();
+		} catch (error) {
+			const text = authMessage(error, 'Google sign-in failed. Please try again.');
+			if (policies && text === acceptPoliciesMessage) {
+				setGoogleCredential(credential);
+				return;
+			}
+			setGoogleCredential('');
+			setMessage(text);
 		}
 	};
 
@@ -100,195 +149,231 @@ export default function AuthForm({ onComplete }: { onComplete: () => void | Prom
 			<PasswordRecovery
 				open={recoveryOpen}
 				onClose={() => setRecoveryOpen(false)}
-				onComplete={() => {
-					setRecoveryOpen(false);
-					changeView(true);
-					handleInput('password', '');
-				}}
+				onComplete={() => setRecoveryOpen(false)}
 			/>
-			<section className={'auth-shell'}>
-				<aside className={'auth-visual'}>
-					<div className={'auth-brand'}>
-						<SportsEsportsOutlinedIcon /> GAMENIX<span>365</span>
-					</div>
-					<div className={'auth-visual-copy'}>
-						<span className={'auth-eyebrow'}>{t('YOUR NEXT LEVEL STARTS HERE')}</span>
-						<h2>{t('Your setup. Your community.')}</h2>
-						<p>{t('Great equipment. Independent shops. One gaming community.')}</p>
+			<section className="auth-shell" aria-labelledby="auth-title">
+				<aside className="auth-visual">
+					<Link href="/" className="auth-brand" aria-label="Gamenix365">
+						GAMENIX<span>365</span>
+					</Link>
+					<div className="auth-photo" />
+					<div className="auth-visual-copy">
+						<h2>{t('Build your next setup.')}</h2>
+						<p>{t('Shop gaming gear from independent sellers.')}</p>
 					</div>
 				</aside>
-				<div className={'auth-form-panel'}>
-					<div className={'auth-mode-switch'} aria-label={t('Login/Signup')}>
-						<Button
-							className={loginView ? 'selected' : ''}
-							aria-pressed={loginView}
-							disabled={busy}
-							onClick={() => changeView(true)}
-						>
-							{t('Log in')}
-						</Button>
-						<Button
-							className={!loginView ? 'selected' : ''}
-							aria-pressed={!loginView}
-							disabled={busy}
-							onClick={() => changeView(false)}
-						>
-							{t('Sign up')}
-						</Button>
-					</div>
-					<Stack className={'auth-heading'} spacing={1}>
-						<Typography component="h2" id="auth-title">
-							{t(loginView ? 'Welcome back' : 'Join the community')}
-						</Typography>
-						<Typography>
-							{t(loginView ? 'Welcome back to your gaming community.' : 'Create your Gamenix365 account.')}
-						</Typography>
-					</Stack>
-					<form className={'auth-form'} onSubmit={submit}>
-						{message && <Alert severity="error">{translateMessage(message)}</Alert>}
-						{!loginView && (
-							<Stack spacing={1}>
-								<Typography className={'auth-field-label'}>{t('Register as')}</Typography>
-								<ToggleButtonGroup
-									exclusive
-									fullWidth
-									value={input.type}
+				<div className="auth-form-panel">
+					<div className="auth-panel-content">
+						<Link href="/" className="auth-brand auth-mobile-brand" aria-label="Gamenix365">
+							GAMENIX<span>365</span>
+						</Link>
+						<div className="auth-heading">
+							<Typography component={page ? 'h1' : 'h2'} id="auth-title">
+								{t(loginView ? 'Sign in to Gamenix365' : 'Create your account')}
+							</Typography>
+							<Typography>
+								{t(loginView ? 'Manage your orders and saved gear.' : 'Shop gaming gear and track your orders.')}
+							</Typography>
+						</div>
+						{message && <Alert severity="error">{t(message)}</Alert>}
+						{google && (loginView || !shop) && !googleCredential && (
+							<>
+								<GoogleLogin disabled={busy} onBusyChange={setBusy} onCredential={completeGoogle} />
+								<Divider>{t('or use your username')}</Divider>
+							</>
+						)}
+						{googleCredential ? (
+							<div className="auth-form">
+								<Typography>{t('Review the policies to create your Google account.')}</Typography>
+								<PolicyAcceptance
+									accepted={accepted}
+									onChange={setAccepted}
 									disabled={busy}
-									aria-label={t('Account type')}
-									onChange={(_, value) => {
-										if (value) handleInput('type', value);
+									termsUrl={options.termsUrl}
+									privacyUrl={options.privacyUrl}
+								/>
+								<Button
+									className="auth-submit"
+									disabled={!accepted || busy}
+									onClick={async () => {
+										setBusy(true);
+										try {
+											await completeGoogle(googleCredential);
+										} finally {
+											setBusy(false);
+										}
 									}}
 								>
-									<ToggleButton value="USER">{t('User')}</ToggleButton>
-									<ToggleButton value="SHOP">{t('Shop')}</ToggleButton>
-								</ToggleButtonGroup>
-							</Stack>
-						)}
-						<div className={!loginView ? 'auth-field-grid' : ''}>
-							<TextField
-								fullWidth
-								required
-								autoFocus
-								label={t('Username')}
-								autoComplete="username"
-								value={input.nick}
-								disabled={busy}
-								onChange={(event) => handleInput('nick', event.target.value)}
-								onBlur={() => markTouched('nick')}
-								error={Boolean(touched.nick && validation.nick)}
-								helperText={touched.nick && validation.nick ? t(validation.nick) : undefined}
-								inputProps={!loginView ? { minLength: 3, maxLength: 12 } : {}}
-							/>
-							{!loginView && (
-								<TextField
-									fullWidth
-									required
-									label={t('Phone')}
-									type="tel"
-									autoComplete="tel"
-									value={input.phone}
-									disabled={busy}
-									onChange={(event) => handleInput('phone', event.target.value)}
-									onBlur={() => markTouched('phone')}
-									error={Boolean(touched.phone && validation.phone)}
-									helperText={touched.phone && validation.phone ? t(validation.phone) : undefined}
-								/>
-							)}
-						</div>
-						{!loginView && input.type === 'SHOP' && (
-							<TextField
-								fullWidth
-								required
-								label={t('Shop Name')}
-								value={input.shopName}
-								disabled={busy}
-								inputProps={{ maxLength: 100 }}
-								onChange={(event) => handleInput('shopName', event.target.value)}
-								onBlur={() => markTouched('shopName')}
-								error={Boolean(touched.shopName && validation.shopName)}
-								helperText={touched.shopName && validation.shopName ? t(validation.shopName) : undefined}
-							/>
-						)}
-						{!loginView && (
-							<TextField
-								fullWidth
-								type="email"
-								label={t('Email (optional, for password recovery)')}
-								autoComplete="email"
-								value={input.email}
-								disabled={busy}
-								onChange={(event) => handleInput('email', event.target.value)}
-								onBlur={() => markTouched('email')}
-								error={Boolean(touched.email && validation.email)}
-								helperText={touched.email && validation.email ? t(validation.email) : undefined}
-							/>
-						)}
-						<TextField
-							fullWidth
-							required
-							label={t('Password')}
-							type={showPassword ? 'text' : 'password'}
-							value={input.password}
-							disabled={busy}
-							autoComplete={loginView ? 'current-password' : 'new-password'}
-							onChange={(event) => handleInput('password', event.target.value)}
-							onBlur={() => markTouched('password')}
-							error={Boolean(touched.password && validation.password)}
-							helperText={
-								touched.password && validation.password
-									? t(validation.password)
-									: !loginView
-									? t('Use 5–12 characters for your password.')
-									: undefined
-							}
-							inputProps={!loginView ? { minLength: 5, maxLength: 12 } : {}}
-							InputProps={{
-								endAdornment: (
-									<InputAdornment position="end">
-										<IconButton
-											type="button"
-											edge="end"
+									{t('Create account')}
+								</Button>
+								<Button onClick={() => setGoogleCredential('')} disabled={busy}>
+									{t('Cancel')}
+								</Button>
+							</div>
+						) : (
+							<form ref={form} className="auth-form" onSubmit={submit} noValidate>
+								{!loginView && (
+									<>
+										<ToggleButtonGroup
+											exclusive
+											fullWidth
+											value={shop ? 'SHOP' : 'USER'}
 											disabled={busy}
-											aria-label={t(showPassword ? 'Hide password' : 'Show password')}
-											onClick={() => setShowPassword(!showPassword)}
+											aria-label={t('Account type')}
+											onChange={(_, value) => {
+												if (value) setShop(value === 'SHOP');
+											}}
 										>
-											{showPassword ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
-										</IconButton>
-									</InputAdornment>
-								),
-							}}
-						/>
-						{loginView && (
-							<Button className={'auth-forgot'} type="button" disabled={busy} onClick={() => setRecoveryOpen(true)}>
-								{t('Forgot Password?')}
+											<ToggleButton value="USER">{t('Shopper')}</ToggleButton>
+											<ToggleButton value="SHOP">{t('Shop')}</ToggleButton>
+										</ToggleButtonGroup>
+										{!policies && !optionsLoading && (
+											<Alert severity="info">{t('Registration is temporarily unavailable.')}</Alert>
+										)}
+									</>
+								)}
+								<AuthField
+									required
+									label={t('Username')}
+									autoComplete="username"
+									inputProps={{ autoCapitalize: 'none', maxLength: 12 }}
+									{...field('nick')}
+								/>
+								{!loginView && (
+									<>
+										{shop && (
+											<AuthField
+												required
+												label={t('Shop Name')}
+												inputProps={{ maxLength: 100 }}
+												{...field('shopName')}
+											/>
+										)}
+										<AuthField
+											required
+											label={t('Phone')}
+											type="tel"
+											autoComplete="tel"
+											inputProps={{ maxLength: 24 }}
+											{...field('phone')}
+										/>
+										<AuthField
+											label={t('Email (optional, for password recovery)')}
+											type="email"
+											autoComplete="email"
+											inputProps={{ maxLength: 254 }}
+											{...field('email')}
+										/>
+									</>
+								)}
+								<AuthField
+									required
+									label={t('Password')}
+									type={showPassword ? 'text' : 'password'}
+									autoComplete={loginView ? 'current-password' : 'new-password'}
+									inputProps={{ maxLength: 12 }}
+									{...field('password')}
+									InputProps={{
+										endAdornment: (
+											<InputAdornment position="end">
+												<IconButton
+													type="button"
+													disabled={busy}
+													aria-label={t(showPassword ? 'Hide password' : 'Show password')}
+													onClick={() => setShowPassword(!showPassword)}
+												>
+													{showPassword ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
+												</IconButton>
+											</InputAdornment>
+										),
+									}}
+								/>
+								{loginView && options?.passwordRecoveryEnabled && (
+									<Button className="auth-forgot" type="button" disabled={busy} onClick={() => setRecoveryOpen(true)}>
+										{t('Forgot Password?')}
+									</Button>
+								)}
+								{!loginView && (
+									<>
+										<AuthField
+											required
+											label={t('Confirm password')}
+											type={showPassword ? 'text' : 'password'}
+											autoComplete="new-password"
+											inputProps={{ maxLength: 12 }}
+											{...field('confirm')}
+										/>
+										{shop && (
+											<Typography className="auth-shop-note">
+												{t('An administrator reviews each shop. You can add your shop photo after signing up.')}
+											</Typography>
+										)}
+										{policies && (
+											<PolicyAcceptance
+												accepted={accepted}
+												onChange={setAccepted}
+												disabled={busy}
+												termsUrl={options.termsUrl}
+												privacyUrl={options.privacyUrl}
+											/>
+										)}
+									</>
+								)}
+								<Button
+									className="auth-submit"
+									type="submit"
+									variant="contained"
+									disabled={busy || (!loginView && !policies)}
+									aria-busy={busy}
+									startIcon={busy ? <CircularProgress color="inherit" size={16} /> : undefined}
+								>
+									{t(busy ? 'Please wait...' : loginView ? 'Log in' : 'Create account')}
+								</Button>
+							</form>
+						)}
+						<div className="auth-switch-footer">
+							<span>{t(loginView ? 'Not registered yet?' : 'Already have an account?')}</span>
+							<Button disabled={busy} onClick={changeView}>
+								{t(loginView ? 'Sign up' : 'Log in')}
 							</Button>
-						)}
-						{!loginView && input.type === 'SHOP' && (
-							<Alert severity="info">
-								{t('Your shop will be reviewed by an administrator before you can sell or organize events.')}
-							</Alert>
-						)}
-						<Button
-							className={'auth-submit'}
-							type="submit"
-							variant="contained"
-							fullWidth
-							endIcon={<ArrowForwardRoundedIcon />}
-							disabled={busy || Boolean(validationMessage)}
-							aria-busy={busy}
-						>
-							{t(busy ? 'Please wait...' : loginView ? 'Log in' : 'Create account')}
-						</Button>
-					</form>
-					<div className={'auth-switch-footer'}>
-						<Typography component="span">{t(loginView ? 'Not registered yet?' : 'Have account?')}</Typography>
-						<Button disabled={busy} onClick={() => changeView(!loginView)}>
-							{t(loginView ? 'Sign up' : 'Log in')}
-						</Button>
+						</div>
 					</div>
-					<GoogleLogin disabled={busy} onBusyChange={setBusy} onComplete={onComplete} />
 				</div>
 			</section>
 		</>
+	);
+}
+
+function PolicyAcceptance({
+	accepted,
+	onChange,
+	disabled,
+	termsUrl,
+	privacyUrl,
+}: {
+	accepted: boolean;
+	onChange: (value: boolean) => void;
+	disabled: boolean;
+	termsUrl: string;
+	privacyUrl: string;
+}) {
+	const { t } = useTranslation('common');
+	return (
+		<div className="auth-policies">
+			<FormControlLabel
+				control={
+					<Checkbox checked={accepted} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
+				}
+				label={t('I accept the Terms of Service and Privacy Policy.')}
+			/>
+			<div className="auth-policy-links">
+				<a href={termsUrl} target="_blank" rel="noreferrer">
+					{t('Terms of Service')}
+				</a>
+				<a href={privacyUrl} target="_blank" rel="noreferrer">
+					{t('Privacy Policy')}
+				</a>
+			</div>
+		</div>
 	);
 }

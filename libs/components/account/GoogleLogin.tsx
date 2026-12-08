@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
-import { Alert, Button, Divider, Typography } from '@mui/material';
+import { Alert, Typography } from '@mui/material';
 import { useTranslation } from 'next-i18next';
-import { loginWithGoogle } from '../../auth';
-import { translateMessage } from '../../i18n';
+import { authMessage } from './authMessages';
 
 interface GoogleIdentity {
 	accounts: {
@@ -25,18 +24,18 @@ interface GoogleIdentity {
 export default function GoogleLogin({
 	disabled,
 	onBusyChange,
-	onComplete,
+	onCredential,
 }: {
 	disabled: boolean;
 	onBusyChange: (busy: boolean) => void;
-	onComplete: () => void | Promise<void>;
+	onCredential: (credential: string) => Promise<void>;
 }) {
 	const { t, i18n } = useTranslation('common');
 	const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
 	const container = useRef<HTMLDivElement>(null);
 	const pending = useRef(false);
-	const callbacks = useRef({ disabled, onBusyChange, onComplete });
-	callbacks.current = { disabled, onBusyChange, onComplete };
+	const callbacks = useRef({ disabled, onBusyChange, onCredential });
+	callbacks.current = { disabled, onBusyChange, onCredential };
 	const [ready, setReady] = useState(false);
 	const [message, setMessage] = useState('');
 
@@ -58,10 +57,9 @@ export default function GoogleLogin({
 				callbacks.current.onBusyChange(true);
 				setMessage('');
 				try {
-					await loginWithGoogle(credential);
-					if (!disposed) await callbacks.current.onComplete();
+					await callbacks.current.onCredential(credential);
 				} catch (err: any) {
-					if (!disposed) setMessage(err.message || 'Google sign-in failed. Please try again.');
+					if (!disposed) setMessage(authMessage(err, 'Google sign-in failed. Please try again.'));
 				} finally {
 					pending.current = false;
 					if (!disposed) callbacks.current.onBusyChange(false);
@@ -86,41 +84,31 @@ export default function GoogleLogin({
 		};
 		render();
 		const observer = new ResizeObserver(render);
-		observer.observe(container.current);
+		if (container.current) observer.observe(container.current);
 		return () => {
 			disposed = true;
 			observer.disconnect();
 		};
 	}, [ready, clientId, i18n.language]);
 
+	if (!clientId) return null;
+
 	return (
-		<div className={'auth-google'}>
-			<Divider>{t('or continue with')}</Divider>
-			{clientId ? (
-				<>
-					<Script
-						src="https://accounts.google.com/gsi/client"
-						strategy="afterInteractive"
-						onReady={() => setReady(true)}
-						onError={() => setMessage('Google sign-in could not load. Please check your connection.')}
-					/>
-					<div
-						className={'auth-google-button'}
-						ref={container}
-						aria-disabled={disabled}
-						style={{ pointerEvents: disabled ? 'none' : undefined }}
-					/>
-					{!ready && !message && <Typography role="status">{t('Loading Google sign-in...')}</Typography>}
-				</>
-			) : (
-				<>
-					<Button fullWidth variant="outlined" disabled>
-						{t('Continue with Google')}
-					</Button>
-					<Typography variant="caption">{t('Google sign-in is not configured yet.')}</Typography>
-				</>
-			)}
-			{message && <Alert severity="error">{translateMessage(message)}</Alert>}
+		<div className="auth-google">
+			<Script
+				src="https://accounts.google.com/gsi/client"
+				strategy="afterInteractive"
+				onReady={() => setReady(true)}
+				onError={() => setMessage('Google sign-in could not load. Please check your connection.')}
+			/>
+			<div
+				className="auth-google-button"
+				ref={container}
+				aria-disabled={disabled}
+				style={{ pointerEvents: disabled ? 'none' : undefined }}
+			/>
+			{!ready && !message && <Typography role="status">{t('Loading Google sign-in...')}</Typography>}
+			{message && <Alert severity="error">{t(message)}</Alert>}
 		</div>
 	);
 }

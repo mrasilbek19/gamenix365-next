@@ -1,4 +1,3 @@
-import { translateMessage } from '../../i18n';
 import { useTranslation } from 'next-i18next';
 import React, { useEffect, useState } from 'react';
 import { useMutation } from '@apollo/client';
@@ -11,10 +10,11 @@ import {
 	DialogTitle,
 	IconButton,
 	Stack,
-	TextField,
 	Typography,
 } from '@mui/material';
 import { REQUEST_PASSWORD_RESET, VERIFY_PASSWORD_RESET_CODE, RESET_PASSWORD } from '../../../apollo/user/mutation';
+import AuthField from './AuthField';
+import { authMessage } from './authMessages';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { sweetMixinSuccessAlert } from '../../sweetAlert';
 
@@ -89,7 +89,7 @@ export default function PasswordRecovery({
 				await sweetMixinSuccessAlert('Password updated. Log in with your new password.');
 			}
 		} catch (err: any) {
-			setMessage(err.message || 'Unable to continue. Please try again.');
+			setMessage(authMessage(err));
 		}
 	};
 	return (
@@ -114,13 +114,13 @@ export default function PasswordRecovery({
 							{step === 0
 								? t('Use your username and the email saved in your profile.')
 								: step === 1
-								? t('If the account and email match, a six-digit code has been sent. Check your spam folder too.')
+								? t('If your details match an account, check your email for a six-digit code.')
 								: t('Choose a password with 5–12 characters.')}
 						</Typography>
-						{translateMessage(message) && <Alert severity="error">{translateMessage(message)}</Alert>}
+						{message && <Alert severity="error">{t(message)}</Alert>}
 						{step === 0 && (
 							<>
-								<TextField
+								<AuthField
 									autoFocus
 									required
 									label={t('Username')}
@@ -129,7 +129,7 @@ export default function PasswordRecovery({
 									onChange={(e) => setNick(e.target.value)}
 									disabled={busy}
 								/>
-								<TextField
+								<AuthField
 									required
 									type="email"
 									label={t('Account email')}
@@ -142,7 +142,7 @@ export default function PasswordRecovery({
 						)}
 						{step === 1 && (
 							<>
-								<TextField
+								<AuthField
 									autoFocus
 									required
 									label={t('Six-digit code')}
@@ -169,7 +169,7 @@ export default function PasswordRecovery({
 						)}
 						{step === 2 && (
 							<>
-								<TextField
+								<AuthField
 									autoFocus
 									required
 									type="password"
@@ -180,7 +180,7 @@ export default function PasswordRecovery({
 									onChange={(e) => setPassword(e.target.value)}
 									disabled={busy}
 								/>
-								<TextField
+								<AuthField
 									required
 									type="password"
 									label={t('Confirm password')}

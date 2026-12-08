@@ -2,7 +2,9 @@ import React from 'react';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
+import Head from 'next/head';
+import { useTranslation } from 'next-i18next';
+import { userVar } from '../../apollo/store';
 import AuthForm from '../../libs/components/account/AuthForm';
 
 export const getStaticProps = async ({ locale }: any) => ({
@@ -13,18 +15,39 @@ export const getStaticProps = async ({ locale }: any) => ({
 
 const Join: NextPage = () => {
 	const router = useRouter();
+	const { t } = useTranslation('common');
 	return (
-		<div className={'auth-page'}>
+		<main className="auth-page">
+			<Head>
+				<title>{t('Sign in to Gamenix365')}</title>
+			</Head>
 			<AuthForm
+				page
 				onComplete={async () => {
+					const { memberType, memberAuthType, memberPhone, memberStatus } = userVar();
 					const referrer = router.query.referrer;
-					await router.push(
-						typeof referrer === 'string' && referrer.startsWith('/') && !referrer.startsWith('//') ? referrer : '/',
+					if (memberType === 'SHOP' && memberStatus === 'PENDING') {
+						await router.replace('/mypage?category=myProfile');
+						return;
+					}
+					if (typeof referrer === 'string' && /^\/(?![/\\])/.test(referrer)) {
+						const destination = new URL(referrer, window.location.origin);
+						if (destination.origin === window.location.origin && destination.pathname !== '/account/join') {
+							await router.replace(destination.pathname + destination.search + destination.hash);
+							return;
+						}
+					}
+					await router.replace(
+						memberType === 'ADMIN'
+							? '/_admin/users'
+							: memberType === 'SHOP' || (memberAuthType === 'GOOGLE' && !memberPhone)
+							? '/mypage'
+							: '/',
 					);
 				}}
 			/>
-		</div>
+		</main>
 	);
 };
 
-export default withLayoutBasic(Join);
+export default Join;

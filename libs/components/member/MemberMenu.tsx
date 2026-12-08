@@ -1,10 +1,10 @@
+import { imageUrl } from '../../uploads';
 import { useTranslation } from 'next-i18next';
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
 import { Stack, Typography, Box, List, ListItem, Button } from '@mui/material';
 import Link from 'next/link';
 import { Member } from '../../types/member/member';
-import { REACT_APP_API_URL } from '../../config';
 import { userVar } from '../../../apollo/store';
 import { useQuery, useReactiveVar } from '@apollo/client';
 import { GET_MEMBER } from '../../../apollo/user/query';
@@ -46,10 +46,7 @@ const MemberMenu = (props: MemberMenuProps) => {
 		<Stack width={'100%'}>
 			<Stack className={'profile'}>
 				<Box component={'div'} className={'profile-img'}>
-					<img
-						src={member?.memberImage ? `${REACT_APP_API_URL}/${member?.memberImage}` : '/img/profile/defaultUser.svg'}
-						alt={t('Member')}
-					/>
+					<img src={imageUrl(member?.memberImage)} alt={t('Member')} />
 				</Box>
 				<Stack className={'user-info'}>
 					<Typography className={'user-name'}>

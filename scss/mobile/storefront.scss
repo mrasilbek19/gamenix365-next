@@ -848,15 +848,6 @@
 }
 
 @media (max-width: 800px) {
-	.auth-dialog .auth-dialog-paper {
-		width: calc(100% - 16px);
-		max-width: 100%;
-		max-height: calc(100dvh - 16px);
-		margin: 8px;
-	}
-
-	.auth-shell input,
-	.auth-recovery input,
 	.mobile-admin :is(input, textarea) {
 		font-size: 16px;
 	}

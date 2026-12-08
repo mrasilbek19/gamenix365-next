@@ -207,13 +207,13 @@ export const logIn = (nick: string, password: string): Promise<void> =>
 		adoptLogin(token);
 	});
 
-export const loginWithGoogle = (idToken: string): Promise<void> =>
+export const loginWithGoogle = (idToken: string, acceptPolicies = false): Promise<void> =>
 	withSessionLock(async () => {
 		const { data } = await initializeApollo().mutate({
 			mutation: LOGIN_WITH_GOOGLE,
 			context: loginContext,
 			fetchPolicy: 'no-cache',
-			variables: { input: { idToken } },
+			variables: { input: { idToken, acceptPolicies } },
 		});
 		const token = data?.loginAndSignupWithGoogle?.accessToken;
 		if (!token) throw new Error('Google sign-in failed. Please try again.');
@@ -228,6 +228,7 @@ export const signUp = (
 	type: string,
 	shopName?: string,
 	memberEmail?: string,
+	acceptPolicies = false,
 ): Promise<void> =>
 	withSessionLock(async () => {
 		const { data } = await initializeApollo().mutate({
@@ -240,6 +241,7 @@ export const signUp = (
 					memberPassword: password,
 					memberPhone: phone.trim(),
 					memberType: type,
+					acceptPolicies,
 					...(type === 'SHOP' && shopName !== undefined ? { shopName: shopName.trim() } : {}),
 					...(memberEmail?.trim() ? { memberEmail: memberEmail.trim().toLowerCase() } : {}),
 				},

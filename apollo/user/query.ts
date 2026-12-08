@@ -801,3 +801,20 @@ export const GET_REVIEWS = gql`
 		}
 	}
 `;
+
+export const GET_AUTHENTICATION_OPTIONS = gql`
+	query AuthenticationOptions {
+		authenticationOptions {
+			googleEnabled
+			passwordRecoveryEnabled
+			termsUrl
+			privacyUrl
+		}
+	}
+`;
+
+export const GET_GOOGLE_CONNECTED = gql`
+	query GoogleConnected {
+		googleConnected
+	}
+`;

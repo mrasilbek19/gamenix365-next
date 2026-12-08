@@ -1,3 +1,4 @@
+import { imageUrl } from '../../uploads';
 import { useTranslation } from 'next-i18next';
 import React from 'react';
 import { useRouter } from 'next/router';
@@ -8,7 +9,6 @@ import { useReactiveVar } from '@apollo/client';
 import { userVar, themeVar, toggleTheme } from '../../../apollo/store';
 import PortraitIcon from '@mui/icons-material/Portrait';
 import IconButton from '@mui/material/IconButton';
-import { REACT_APP_API_URL } from '../../config';
 import { logOut } from '../../auth';
 import { sweetConfirmAlert } from '../../sweetAlert';
 import { communityEnabled } from '../../community';
@@ -43,8 +43,7 @@ const MyMenu = () => {
 	const logoutHandler = async () => {
 		try {
 			if (await sweetConfirmAlert('Do you want to logout?')) logOut();
-		} catch (err: any) {
-		}
+		} catch (err: any) {}
 	};
 
 	if (device === 'mobile') {
@@ -93,10 +92,7 @@ const MyMenu = () => {
 		return (
 			<Stack className="mobile-account-menu">
 				<div className="mobile-account-identity">
-					<img
-						src={user.memberImage ? `${REACT_APP_API_URL}/${user.memberImage}` : '/img/profile/defaultUser.svg'}
-						alt=""
-					/>
+					<img src={imageUrl(user.memberImage)} alt="" />
 					<div>
 						<strong>{user.shopName || user.memberNick}</strong>
 						<p>
@@ -149,10 +145,7 @@ const MyMenu = () => {
 		return (
 			<Stack className={'shop-menu'}>
 				<Stack className={'shop-identity'}>
-					<img
-						src={user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'}
-						alt={t('Shop profile')}
-					/>
+					<img src={imageUrl(user?.memberImage)} alt={t('Shop profile')} />
 					<Stack className={'shop-info'}>
 						<Typography className={'shop-label'}>{t('Seller account')}</Typography>
 						{user.memberStatus === 'PENDING' && (
@@ -371,10 +364,7 @@ const MyMenu = () => {
 		<Stack width={'100%'}>
 			<Stack className={'profile'}>
 				<Box component={'div'} className={'profile-img'}>
-					<img
-						src={user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'}
-						alt={t('Member')}
-					/>
+					<img src={imageUrl(user?.memberImage)} alt={t('Member')} />
 				</Box>
 				<Stack className={'user-info'}>
 					<Typography className={'user-name'}>{user?.memberNick}</Typography>

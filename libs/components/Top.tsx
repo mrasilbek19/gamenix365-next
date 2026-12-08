@@ -1,3 +1,4 @@
+import { imageUrl } from '../uploads';
 import React, { useEffect } from 'react';
 import { useState } from 'react';
 import { useRouter, withRouter } from 'next/router';
@@ -28,7 +29,6 @@ import Tooltip from '@mui/material/Tooltip';
 import { useReactiveVar } from '@apollo/client';
 import { themeVar, toggleTheme, userVar } from '../../apollo/store';
 import { Logout } from '@mui/icons-material';
-import { REACT_APP_API_URL } from '../config';
 import { communityEnabled } from '../community';
 
 import Basket from './basket/Basket';
@@ -374,12 +374,7 @@ const Top = () => {
 							{user?._id ? (
 								<>
 									<div className={'login-user'} onClick={(event: any) => setLogoutAnchor(event.currentTarget)}>
-										<img
-											src={
-												user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'
-											}
-											alt=""
-										/>
+										<img src={imageUrl(user?.memberImage)} alt="" />
 									</div>
 
 									<Menu
