@@ -3,9 +3,14 @@ import { formatDateTime } from '../../../date';
 import { useRouter } from 'next/router';
 import React from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import {
 	Box,
 	Button,
+	Dialog,
+	DialogActions,
+	DialogContent,
+	DialogTitle,
 	Fade,
 	Menu,
 	MenuItem,
@@ -26,6 +31,11 @@ import { REACT_APP_API_URL } from '../../../config';
 import DeleteIcon from '@mui/icons-material/Delete';
 import Typography from '@mui/material/Typography';
 import { BoardArticleStatus } from '../../../enums/board-article.enum';
+import { communityEnabled } from '../../../community';
+
+import Comments from '../../product/Comments';
+
+const ArticleViewer = dynamic(() => import('../../community/TViewer'), { ssr: false });
 
 interface Data {
 	category: string;
@@ -134,6 +144,7 @@ interface CommunityArticleListProps {
 const CommunityArticleList = (props: CommunityArticleListProps) => {
 	const { t } = useTranslation('common');
 	const router = useRouter();
+	const [previewArticle, setPreviewArticle] = React.useState<BoardArticle | null>(null);
 	const { articles, anchorEl, menuIconClickHandler, menuIconCloseHandler, updateArticleHandler, removeArticleHandler } =
 		props;
 
@@ -159,18 +170,27 @@ const CommunityArticleList = (props: CommunityArticleListProps) => {
 									<TableCell align="left">
 										<Box component={'div'}>
 											{article.articleTitle}
-											{article.articleStatus === BoardArticleStatus.ACTIVE && (
-												<Link
-													href={`/community/detail?articleCategory=${article.articleCategory}&id=${article._id}`}
-													className={'img_box'}
-												>
-													<IconButton className="btn_window">
-														<Tooltip title={t('Open window')}>
-															<OpenInBrowserRoundedIcon />
-														</Tooltip>
+											{article.articleStatus === BoardArticleStatus.ACTIVE &&
+												(communityEnabled ? (
+													<Link
+														href={`/community/detail?articleCategory=${article.articleCategory}&id=${article._id}`}
+														className={'img_box'}
+													>
+														<IconButton className="btn_window">
+															<Tooltip title={t('Open window')}>
+																<OpenInBrowserRoundedIcon />
+															</Tooltip>
+														</IconButton>
+													</Link>
+												) : (
+													<IconButton
+														className="btn_window"
+														aria-label={t('Open window')}
+														onClick={() => setPreviewArticle(article)}
+													>
+														<OpenInBrowserRoundedIcon />
 													</IconButton>
-												</Link>
-											)}
+												))}
 										</Box>
 									</TableCell>
 									<TableCell align="left">{t('enum.BoardArticleCategory.' + article.articleCategory)}</TableCell>
@@ -240,6 +260,18 @@ const CommunityArticleList = (props: CommunityArticleListProps) => {
 					</TableBody>
 				</Table>
 			</TableContainer>
+			{previewArticle && (
+				<Dialog open onClose={() => setPreviewArticle(null)} fullWidth maxWidth="md">
+					<DialogTitle>{previewArticle.articleTitle}</DialogTitle>
+					<DialogContent dividers>
+						<ArticleViewer markdown={previewArticle.articleContent} />
+						<Comments targetId={previewArticle._id} group="ARTICLE" moderationOnly />
+					</DialogContent>
+					<DialogActions>
+						<Button onClick={() => setPreviewArticle(null)}>{t('Close')}</Button>
+					</DialogActions>
+				</Dialog>
+			)}
 		</Stack>
 	);
 };

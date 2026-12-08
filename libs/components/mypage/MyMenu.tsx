@@ -11,6 +11,7 @@ import IconButton from '@mui/material/IconButton';
 import { REACT_APP_API_URL } from '../../config';
 import { logOut } from '../../auth';
 import { sweetConfirmAlert } from '../../sweetAlert';
+import { communityEnabled } from '../../community';
 
 import AddBoxOutlinedIcon from '@mui/icons-material/AddBoxOutlined';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
@@ -61,10 +62,14 @@ const MyMenu = () => {
 				],
 			},
 			{
-				title: 'Community',
+				title: communityEnabled ? 'Community' : 'Activity',
 				links: [
-					{ href: '/mypage?category=myArticles', label: 'My Articles', Icon: ArticleOutlinedIcon },
-					{ href: '/mypage?category=writeArticle', label: 'Write Article', Icon: EditNoteOutlinedIcon },
+					...(communityEnabled
+						? [
+								{ href: '/mypage?category=myArticles', label: 'My Articles', Icon: ArticleOutlinedIcon },
+								{ href: '/mypage?category=writeArticle', label: 'Write Article', Icon: EditNoteOutlinedIcon },
+						  ]
+						: []),
 					{ href: '/mypage?category=followers', label: 'My Followers', Icon: PeopleOutlineIcon },
 					{ href: '/mypage?category=followings', label: 'My Followings', Icon: PeopleOutlineIcon },
 					...(user.memberType === 'USER'
@@ -301,37 +306,39 @@ const MyMenu = () => {
 							</ListItem>
 						</List>
 					</Stack>
-					<Stack className={'shop-section'}>
-						<Typography className={'shop-section-title'}>{t('COMMUNITY')}</Typography>
-						<List className={'shop-nav'}>
-							<ListItem className={pathname === 'myArticles' ? 'focus' : ''}>
-								<Link
-									href={{
-										pathname: '/mypage',
-										query: { category: 'myArticles' },
-									}}
-									scroll={false}
-									aria-current={pathname === 'myArticles' ? 'page' : undefined}
-								>
-									<ArticleOutlinedIcon />
-									<Typography>{t('Articles')}</Typography>
-								</Link>
-							</ListItem>
-							<ListItem className={pathname === 'writeArticle' ? 'focus' : ''}>
-								<Link
-									href={{
-										pathname: '/mypage',
-										query: { category: 'writeArticle' },
-									}}
-									scroll={false}
-									aria-current={pathname === 'writeArticle' ? 'page' : undefined}
-								>
-									<EditNoteOutlinedIcon />
-									<Typography>{t('Write Article')}</Typography>
-								</Link>
-							</ListItem>
-						</List>
-					</Stack>
+					{communityEnabled && (
+						<Stack className={'shop-section'}>
+							<Typography className={'shop-section-title'}>{t('COMMUNITY')}</Typography>
+							<List className={'shop-nav'}>
+								<ListItem className={pathname === 'myArticles' ? 'focus' : ''}>
+									<Link
+										href={{
+											pathname: '/mypage',
+											query: { category: 'myArticles' },
+										}}
+										scroll={false}
+										aria-current={pathname === 'myArticles' ? 'page' : undefined}
+									>
+										<ArticleOutlinedIcon />
+										<Typography>{t('Articles')}</Typography>
+									</Link>
+								</ListItem>
+								<ListItem className={pathname === 'writeArticle' ? 'focus' : ''}>
+									<Link
+										href={{
+											pathname: '/mypage',
+											query: { category: 'writeArticle' },
+										}}
+										scroll={false}
+										aria-current={pathname === 'writeArticle' ? 'page' : undefined}
+									>
+										<EditNoteOutlinedIcon />
+										<Typography>{t('Write Article')}</Typography>
+									</Link>
+								</ListItem>
+							</List>
+						</Stack>
+					)}
 					<Stack className={'shop-section'}>
 						<Typography className={'shop-section-title'}>{t('ACCOUNT')}</Typography>
 						<List className={'shop-nav'}>
@@ -594,56 +601,58 @@ const MyMenu = () => {
 						)}
 					</List>
 				</Stack>
-				<Stack className={'section'} sx={{ marginTop: '10px' }}>
-					<div>
-						<Typography className="title" variant={'h5'}>
-							{t('Community')}{' '}
-						</Typography>
-						<List className={'sub-section'}>
-							<ListItem className={pathname === 'myArticles' ? 'focus' : ''}>
-								<Link
-									href={{
-										pathname: '/mypage',
-										query: { category: 'myArticles' },
-									}}
-									scroll={false}
-								>
-									<div className={'flex-box'}>
-										{category === 'myArticles' ? (
-											<img className={'com-icon'} src={'/img/icons/discoveryWhite.svg'} alt="" />
-										) : (
-											<img className={'com-icon'} src={'/img/icons/discovery.svg'} alt="" />
-										)}
+				{communityEnabled && (
+					<Stack className={'section'} sx={{ marginTop: '10px' }}>
+						<div>
+							<Typography className="title" variant={'h5'}>
+								{t('Community')}{' '}
+							</Typography>
+							<List className={'sub-section'}>
+								<ListItem className={pathname === 'myArticles' ? 'focus' : ''}>
+									<Link
+										href={{
+											pathname: '/mypage',
+											query: { category: 'myArticles' },
+										}}
+										scroll={false}
+									>
+										<div className={'flex-box'}>
+											{category === 'myArticles' ? (
+												<img className={'com-icon'} src={'/img/icons/discoveryWhite.svg'} alt="" />
+											) : (
+												<img className={'com-icon'} src={'/img/icons/discovery.svg'} alt="" />
+											)}
 
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											{t('Articles')}{' '}
-										</Typography>
-									</div>
-								</Link>
-							</ListItem>
-							<ListItem className={pathname === 'writeArticle' ? 'focus' : ''}>
-								<Link
-									href={{
-										pathname: '/mypage',
-										query: { category: 'writeArticle' },
-									}}
-									scroll={false}
-								>
-									<div className={'flex-box'}>
-										{category === 'writeArticle' ? (
-											<img className={'com-icon'} src={'/img/icons/whiteTab.svg'} alt="" />
-										) : (
-											<img className={'com-icon'} src={'/img/icons/newTab.svg'} alt="" />
-										)}
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											{t('Write Article')}{' '}
-										</Typography>
-									</div>
-								</Link>
-							</ListItem>
-						</List>
-					</div>
-				</Stack>
+											<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
+												{t('Articles')}{' '}
+											</Typography>
+										</div>
+									</Link>
+								</ListItem>
+								<ListItem className={pathname === 'writeArticle' ? 'focus' : ''}>
+									<Link
+										href={{
+											pathname: '/mypage',
+											query: { category: 'writeArticle' },
+										}}
+										scroll={false}
+									>
+										<div className={'flex-box'}>
+											{category === 'writeArticle' ? (
+												<img className={'com-icon'} src={'/img/icons/whiteTab.svg'} alt="" />
+											) : (
+												<img className={'com-icon'} src={'/img/icons/newTab.svg'} alt="" />
+											)}
+											<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
+												{t('Write Article')}{' '}
+											</Typography>
+										</div>
+									</Link>
+								</ListItem>
+							</List>
+						</div>
+					</Stack>
+				)}
 				<Stack className={'section'} sx={{ marginTop: '30px' }}>
 					<Typography className="title" variant={'h5'}>
 						{t('MANAGE ACCOUNT')}{' '}

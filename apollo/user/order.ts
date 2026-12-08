@@ -11,11 +11,14 @@ export const GET_ORDER_CENTER = gql`
 				lifecycleStatus
 				paymentStatus
 				fulfillmentStatus
+				orderDeliveryType
+				estimatedDeliveryAt
+				deliveredAt
 				createdAt
 				currency
 				orderTotal
+				shopId
 				shopName
-				shopPhone
 				canCancel
 				canPay
 				canConfirmOrder
@@ -27,6 +30,8 @@ export const GET_ORDER_CENTER = gql`
 					itemName
 					itemImage
 					itemQuantity
+					itemPrice
+					currency
 				}
 				productData {
 					_id

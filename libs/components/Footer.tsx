@@ -7,6 +7,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { Stack, Box } from '@mui/material';
 import Link from 'next/link';
 import moment from 'moment';
+import { communityEnabled } from '../community';
 
 const Footer = () => {
 	const { t } = useTranslation('common');
@@ -21,7 +22,7 @@ const Footer = () => {
 					<Link href={'/product'}>
 						{t('Explore gaming equipment')} <ArrowForwardIcon />
 					</Link>
-					<span>{t('Equipment. Shops. Community.')}</span>
+					{communityEnabled && <span>{t('Equipment. Shops. Community.')}</span>}
 				</div>
 			</Stack>
 			<Stack className={'footer-container'}>
@@ -32,8 +33,8 @@ const Footer = () => {
 						<Link href={'/shop'}>{t('Independent shops')}</Link>
 					</Box>
 					<Box component={'div'} className={'footer-column'}>
-						<strong>{t('Gaming community')}</strong>
-						<Link href={'/community?articleCategory=FREE'}>{t('Community boards')}</Link>
+						<strong>{t(communityEnabled ? 'Gaming community' : 'Events')}</strong>
+						{communityEnabled && <Link href={'/community?articleCategory=FREE'}>{t('Community boards')}</Link>}
 						<Link href={'/events'}>{t('Tournaments & giveaways')}</Link>
 					</Box>
 					<Box component={'div'} className={'footer-column'}>

@@ -6,6 +6,7 @@ import { GET_BOARD_ARTICLES, GET_SHOPS } from '../../../apollo/user/query';
 import { Member } from '../../types/member/member';
 import { BoardArticle } from '../../types/board-article/board-article';
 import { imageUrl } from '../../uploads';
+import { communityEnabled } from '../../community';
 
 export default function MobileHomeHighlights() {
 	const { t } = useTranslation('common');
@@ -14,6 +15,7 @@ export default function MobileHomeHighlights() {
 		context: { handleErrorsLocally: true },
 	});
 	const articles = useQuery(GET_BOARD_ARTICLES, {
+		skip: !communityEnabled,
 		variables: { input: { page: 1, limit: 4, sort: 'createdAt', direction: 'DESC', search: {} } },
 		context: { handleErrorsLocally: true },
 	});
@@ -40,21 +42,23 @@ export default function MobileHomeHighlights() {
 					))}
 				</div>
 			</section>
-			<section aria-labelledby="mobile-home-community">
-				<div className="mobile-highlight-heading">
-					<h2 id="mobile-home-community">{t('Community')}</h2>
-					<Link href="/community?articleCategory=FREE">{t('Community')}</Link>
-				</div>
-				{articles.loading && <Typography role="status">{t('Loading...')}</Typography>}
-				{articles.error && <Alert severity="error">{t('Could not load articles.')}</Alert>}
-				<div className="mobile-highlight-list">
-					{articles.data?.getBoardArticles?.list?.map((article: BoardArticle) => (
-						<Link href={{ pathname: '/community/detail', query: { id: article._id } }} key={article._id}>
-							<span>{article.articleTitle}</span>
-						</Link>
-					))}
-				</div>
-			</section>
+			{communityEnabled && (
+				<section aria-labelledby="mobile-home-community">
+					<div className="mobile-highlight-heading">
+						<h2 id="mobile-home-community">{t('Community')}</h2>
+						<Link href="/community?articleCategory=FREE">{t('Community')}</Link>
+					</div>
+					{articles.loading && <Typography role="status">{t('Loading...')}</Typography>}
+					{articles.error && <Alert severity="error">{t('Could not load articles.')}</Alert>}
+					<div className="mobile-highlight-list">
+						{articles.data?.getBoardArticles?.list?.map((article: BoardArticle) => (
+							<Link href={{ pathname: '/community/detail', query: { id: article._id } }} key={article._id}>
+								<span>{article.articleTitle}</span>
+							</Link>
+						))}
+					</div>
+				</section>
+			)}
 		</Stack>
 	);
 }

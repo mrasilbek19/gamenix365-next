@@ -563,8 +563,8 @@ export const UPDATE_NOTIFICATION = gql`
 	}
 `;
 export const MARK_ALL_NOTIFICATIONS_READ = gql`
-	mutation MarkAllNotificationsRead {
-		markAllNotificationsRead
+	mutation MarkAllNotificationsRead($excludeCommunity: Boolean) {
+		markAllNotificationsRead(excludeCommunity: $excludeCommunity)
 	}
 `;
 

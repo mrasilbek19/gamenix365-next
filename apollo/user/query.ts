@@ -734,8 +734,8 @@ export const GET_EVENT_PARTICIPANTS = gql`
 
 /** NOTIFICATIONS **/
 export const GET_NOTIFICATIONS = gql`
-	query GetNotifications($input: NotificationsInquiry!) {
-		getNotifications(input: $input) {
+	query GetNotifications($input: NotificationsInquiry!, $excludeCommunity: Boolean) {
+		getNotifications(input: $input, excludeCommunity: $excludeCommunity) {
 			list {
 				_id
 				notificationType
@@ -758,8 +758,8 @@ export const GET_NOTIFICATIONS = gql`
 	}
 `;
 export const GET_UNREAD_NOTIFICATIONS_COUNT = gql`
-	query GetUnreadNotificationsCount {
-		getUnreadNotificationsCount
+	query GetUnreadNotificationsCount($excludeCommunity: Boolean) {
+		getUnreadNotificationsCount(excludeCommunity: $excludeCommunity)
 	}
 `;
 

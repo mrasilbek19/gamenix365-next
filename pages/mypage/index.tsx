@@ -25,6 +25,7 @@ import MemberFollowings from '../../libs/components/member/MemberFollowings';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { LIKE_TARGET_MEMBER, SUBSCRIBE, UNSUBSCRIBE } from '../../apollo/user/mutation';
 import { Messages } from '../../libs/config';
+import { communityEnabled, isCommunityPage } from '../../libs/community';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -37,7 +38,9 @@ const MyPage: NextPage = () => {
 	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
 	const router = useRouter();
-	const category: any = router.query?.category ?? 'myProfile';
+	const category = router.query.category ?? 'myProfile';
+	const communityHidden =
+		!communityEnabled && isCommunityPage(router.pathname, Array.isArray(category) ? category : [category]);
 	const accountOverview = device === 'mobile' && !router.query.category;
 	const [isReady, setIsReady] = useState(false);
 
@@ -53,8 +56,10 @@ const MyPage: NextPage = () => {
 	}, []);
 
 	useEffect(() => {
-		if (!user._id && !getJwtToken()) router.push('/account/join?referrer=/mypage').then();
-	}, [user._id, router]);
+		if (!router.isReady) return;
+		if (communityHidden) void router.replace('/');
+		else if (!user._id && !getJwtToken()) void router.push('/account/join?referrer=/mypage');
+	}, [user._id, router, communityHidden]);
 
 	/** HANDLERS **/
 	const subscribeHandler = async (id: string, refetch: any, query: any) => {
@@ -124,6 +129,8 @@ const MyPage: NextPage = () => {
 		}
 	};
 
+	if (communityHidden) return null;
+
 	return (
 		<div
 			id="my-page"
@@ -162,8 +169,8 @@ const MyPage: NextPage = () => {
 									)}
 									{category === 'myFavorites' && <MyFavorites />}
 									{category === 'recentlyVisited' && <RecentlyVisited />}
-									{category === 'myArticles' && <MyArticles />}
-									{category === 'writeArticle' && <WriteArticle />}
+									{communityEnabled && category === 'myArticles' && <MyArticles />}
+									{communityEnabled && category === 'writeArticle' && <WriteArticle />}
 									{category === 'myProfile' && <MyProfile key={user._id} />}
 									{category === 'notifications' && <Notifications />}
 									{category === 'followers' && (

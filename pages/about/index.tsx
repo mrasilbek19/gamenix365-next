@@ -4,6 +4,7 @@ import { NextPage } from 'next';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import { Stack, Box } from '@mui/material';
+import { communityEnabled } from '../../libs/community';
 
 const About: NextPage = () => {
 	const { t } = useTranslation('common');
@@ -22,7 +23,9 @@ const About: NextPage = () => {
 							<br />
 							<br />
 							{t(
-								'Explore products, share your setup, and connect with other gamers through community boards, tournaments and giveaways.',
+								communityEnabled
+									? 'Explore products, share your setup, and connect with other gamers through community boards, tournaments and giveaways.'
+									: 'Explore products and discover tournaments and giveaways.',
 							)}{' '}
 						</p>
 						<Stack className={'boxes'}>

@@ -15,6 +15,7 @@ import { userVar } from '../../apollo/store';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { LIKE_TARGET_MEMBER, SUBSCRIBE, UNSUBSCRIBE } from '../../apollo/user/mutation';
 import { Messages } from '../../libs/config';
+import { communityEnabled, isCommunityPage } from '../../libs/community';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -25,7 +26,9 @@ export const getStaticProps = async ({ locale }: any) => ({
 const MemberPage: NextPage = () => {
 	const device = useDeviceDetect();
 	const router = useRouter();
-	const category: any = router.query?.category;
+	const category = router.query.category ?? '';
+	const communityHidden =
+		!communityEnabled && isCommunityPage(router.pathname, Array.isArray(category) ? category : [category]);
 	const user = useReactiveVar(userVar);
 
 	/** APOLLO REQUESTS **/
@@ -36,7 +39,8 @@ const MemberPage: NextPage = () => {
 	/** LIFECYCLES **/
 	useEffect(() => {
 		if (!router.isReady) return;
-		if (!category) {
+		if (communityHidden) void router.replace('/');
+		else if (!category) {
 			router.replace(
 				{
 					pathname: router.pathname,
@@ -46,7 +50,7 @@ const MemberPage: NextPage = () => {
 				{ shallow: true },
 			);
 		}
-	}, [category, router]);
+	}, [category, router, communityHidden]);
 
 	/** HANDLERS **/
 	const subscribeHandler = async (id: string, refetch: any, query: any) => {
@@ -116,6 +120,8 @@ const MemberPage: NextPage = () => {
 		}
 	};
 
+	if (communityHidden) return null;
+
 	return (
 		<div id="member-page" style={{ position: 'relative' }}>
 			<div className="container">
@@ -143,7 +149,7 @@ const MemberPage: NextPage = () => {
 										redirectToMemberPageHandler={redirectToMemberPageHandler}
 									/>
 								)}
-								{category === 'articles' && <MemberArticles />}
+								{communityEnabled && category === 'articles' && <MemberArticles />}
 							</Stack>
 						</Stack>
 					</Stack>

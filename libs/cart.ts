@@ -110,7 +110,7 @@ export const addToCart = (product: Product, quantity = 1) => {
 	}
 
 	if (existing) {
-		saveCart(cart.map((item) => (item.product._id === product._id ? { ...item, itemQuantity } : item)));
+		saveCart(cart.map((item) => (item.product._id === product._id ? { ...item, product, itemQuantity } : item)));
 	} else {
 		saveCart([...cart, { product, itemQuantity: quantity }]);
 	}
@@ -134,14 +134,54 @@ export const clearCart = () => {
 	saveCart([]);
 };
 
-export const clearPurchasedCart = (items: CartItem[], memberId: string) => {
+interface PurchasedItem {
+	productId: string;
+	itemQuantity: number;
+}
+
+interface CheckoutCart {
+	items: PurchasedItem[];
+	checkoutKey: string;
+	storageKey: string;
+}
+
+const checkoutCarts = new Map<string, CheckoutCart>();
+
+export const rememberCheckoutCart = (memberId: string, orderId: string, checkout: CheckoutCart) => {
+	const key = `gamenix-checkout-cart:${memberId}:${orderId}`;
+	try {
+		localStorage.setItem(key, JSON.stringify(checkout));
+	} catch {
+		checkoutCarts.set(key, checkout);
+	}
+};
+
+export const finishCheckoutCart = (memberId: string, orderId: string, paid: boolean) => {
+	if (userVar()._id !== memberId) return;
+	const key = `gamenix-checkout-cart:${memberId}:${orderId}`;
+	let checkout = checkoutCarts.get(key);
+	checkoutCarts.delete(key);
+	try {
+		checkout ??= JSON.parse(localStorage.getItem(key) ?? 'null');
+		localStorage.removeItem(key);
+		if (
+			checkout?.storageKey?.startsWith(`gamenix-checkout:${memberId}:`) &&
+			localStorage.getItem(checkout.storageKey) === checkout.checkoutKey
+		) {
+			localStorage.removeItem(checkout.storageKey);
+		}
+	} catch {}
+	if (paid && checkout && Array.isArray(checkout.items)) clearPurchasedCart(checkout.items, memberId);
+};
+
+export const clearPurchasedCart = (items: PurchasedItem[], memberId: string) => {
 	if (userVar()._id !== memberId) return;
 	saveCart(
 		cartVar()
 			.map((item) => ({
 				...item,
 				itemQuantity:
-					item.itemQuantity - (items.find((line) => line.product._id === item.product._id)?.itemQuantity ?? 0),
+					item.itemQuantity - (items.find((line) => line.productId === item.product._id)?.itemQuantity ?? 0),
 			}))
 			.filter((item) => item.itemQuantity > 0),
 	);

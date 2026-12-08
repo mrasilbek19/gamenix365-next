@@ -216,9 +216,7 @@
 					width: 50%;
 					height: 80%;
 					padding: 10px;
-					font-size: 14px;
-					border: 1px solid var(--color-border, #d4d7da);
-					border-radius: 4px;
+					@include native-form-control;
 					resize: none;
 				}
 			}
@@ -468,11 +466,6 @@
 			justify-content: flex-end;
 			img {
 				cursor: pointer;
-			}
-			.MuiOutlinedInput-root {
-				height: 48px;
-				background: var(--color-surface, #eceeef);
-				font-size: 14px;
 			}
 			.MuiTableCell-root {
 				padding: 12px 20px;

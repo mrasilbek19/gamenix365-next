@@ -1,54 +1,171 @@
-#pc-wrap,
-#mobile-wrap {
-	.article-editor {
-		width: 100%;
+.article-editor {
+	gap: 20px;
+	width: 100%;
+	min-width: 0;
+
+	.article-fields {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		align-items: start;
+		gap: 16px;
+	}
+
+	.article-field {
+		display: grid;
 		min-width: 0;
-		margin-top: 32px;
-		.article-fields {
-			flex-direction: row;
-			gap: 24px;
-			margin-bottom: 24px;
-			padding: 24px;
-			border-radius: 10px;
-			background: var(--color-surface, #eceeef);
-			.form_row {
-				flex: 1;
-				min-width: 0;
-			}
-		}
-		.toastui-editor-defaultUI {
-			border-radius: 16px;
-			overflow: hidden;
-		}
+		gap: 7px;
 	}
-}
 
-@media (max-width: 700px) {
-	#pc-wrap,
-	#mobile-wrap {
-		.article-editor .article-fields {
-			flex-direction: column;
+	.toastui-editor-defaultUI {
+		border: 1px solid var(--form-border);
+		border-radius: var(--form-radius);
+		background: var(--color-paper, #fff);
+		color: var(--color-text, #202124);
+		font-family: $font;
+
+		&:focus-within {
+			border-color: var(--form-focus);
 		}
-	}
-}
-
-#pc-wrap,
-#mobile-wrap {
-	.article-editor .toastui-editor-dark {
-		border-color: var(--color-border, #d4d7da);
-		background: var(--color-surface-soft, #f7f7f8);
 
 		.toastui-editor-defaultUI-toolbar,
 		.toastui-editor-md-tab-container,
 		.toastui-editor-mode-switch {
-			background: var(--color-surface, #eceeef);
+			background: var(--color-surface-soft, #f7f7f8);
 			border-color: var(--color-border, #d4d7da);
 		}
 
-		.toastui-editor-main-container,
-		.toastui-editor-ww-container,
-		.toastui-editor-md-container {
-			background: var(--color-surface-soft, #f7f7f8);
+		.toastui-editor-defaultUI-toolbar {
+			border-radius: 7px 7px 0 0;
+
+			.toastui-editor-toolbar-icons {
+				border-color: transparent;
+
+				&:hover:not(:disabled) {
+					border-color: var(--form-border);
+					background-color: var(--color-paper, #fff);
+				}
+			}
+		}
+
+		.toastui-editor-toolbar-divider,
+		.toastui-editor-md-splitter {
+			background: var(--color-border, #d4d7da);
+		}
+
+		.toastui-editor-md-container,
+		.toastui-editor-ww-container {
+			background: var(--color-paper, #fff);
+		}
+
+		.ProseMirror {
+			padding: 18px 20px;
+			color: var(--color-text, #202124);
+			font-family: inherit;
+			font-size: var(--form-font-size);
+			line-height: 1.6;
+		}
+
+		.toastui-editor-contents-placeholder::before {
+			color: var(--color-muted, #62666b);
+		}
+
+		.toastui-editor-mode-switch {
+			height: auto;
+			padding: 5px 8px;
+			border-radius: 0 0 7px 7px;
+		}
+
+		.toastui-editor-mode-switch,
+		.toastui-editor-md-tab-container {
+			.tab-item {
+				width: auto;
+				min-width: 72px;
+				height: auto;
+				margin: 0;
+				padding: 5px 10px;
+				border: 0;
+				border-radius: 6px;
+				background: transparent;
+				color: var(--color-muted, #62666b);
+				line-height: 1.5;
+
+				&:hover {
+					color: var(--color-text, #202124);
+				}
+
+				&:focus-visible {
+					outline: 2px solid var(--form-focus);
+					outline-offset: -2px;
+				}
+
+				&.active {
+					background: var(--color-accent-soft, #def7fe);
+					color: var(--color-accent-text, #007e9e);
+					font-weight: 650;
+				}
+			}
+
+			.tab-item + .tab-item {
+				margin-inline-start: 4px;
+			}
+		}
+
+		.toastui-editor-md-tab-container .toastui-editor-tabs {
+			display: flex;
+			align-items: center;
+			margin-inline-start: 8px;
+		}
+
+		.toastui-editor-popup,
+		.toastui-editor-dropdown-toolbar,
+		.toastui-editor-context-menu {
+			max-width: calc(100% - 16px);
+			border-color: var(--form-border);
+			border-radius: var(--form-radius);
+			background: var(--color-paper, #fff);
+		}
+
+		.toastui-editor-popup-body input[type='text'] {
+			border: 1px solid var(--form-border);
+			border-radius: var(--form-radius);
+			background: var(--color-paper, #fff);
+			color: var(--color-text, #202124);
+			font-size: var(--form-font-size);
+
+			&:focus {
+				border-color: var(--form-focus);
+			}
+		}
+	}
+
+	.article-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 12px;
+	}
+}
+
+@media (max-width: 700px) {
+	.article-editor {
+		gap: 16px;
+
+		.article-fields {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.article-footer {
+			flex-direction: column;
+			align-items: stretch;
+
+			> span {
+				align-self: flex-end;
+			}
+
+			.writing-actions .MuiButton-root {
+				flex: 1;
+			}
 		}
 	}
 }

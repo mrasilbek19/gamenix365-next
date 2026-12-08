@@ -118,7 +118,7 @@ export const light = {
 					fontWeight: 600,
 					textTransform: 'none',
 					boxShadow: 'none',
-					'&.MuiButton-containedPrimary, &.MuiButton-containedSecondary': {
+					'&.MuiButton-containedPrimary:not(.Mui-disabled), &.MuiButton-containedSecondary:not(.Mui-disabled)': {
 						color: '#202124',
 						backgroundColor: '#00b8ee',
 						backgroundImage: 'none',
@@ -187,18 +187,47 @@ export const light = {
 				},
 			},
 		},
+		MuiInputLabel: {
+			styleOverrides: {
+				outlined: {
+					fontSize: 'var(--form-font-size)',
+					'&.Mui-focused:not(.Mui-error)': { color: 'var(--color-accent-text, #007e9e)' },
+					'&:not(.MuiInputLabel-shrink)': {
+						transform: 'translate(14px, 14px) scale(1)',
+						'&.MuiInputLabel-sizeSmall': { transform: 'translate(14px, 10px) scale(1)' },
+					},
+				},
+			},
+		},
 		MuiOutlinedInput: {
 			styleOverrides: {
 				root: {
-					height: '48px',
 					width: '100%',
-					backgroundColor: 'var(--color-paper, #ffffff)',
-					input: {},
+					minHeight: 'var(--form-control-height)',
+					borderRadius: 'var(--form-radius)',
+					backgroundColor: 'var(--color-paper, #fff)',
+					fontSize: 'var(--form-font-size)',
+					'&.MuiInputBase-sizeSmall': { minHeight: 40 },
+					'&.MuiInputBase-multiline': { padding: '11px 14px' },
+					'&.Mui-disabled': { backgroundColor: 'var(--color-surface-soft, #f7f7f8)' },
+					'&:hover:not(:focus-within):not(.Mui-focused):not(.Mui-error):not(.Mui-disabled) .MuiOutlinedInput-notchedOutline':
+						{
+							borderColor: 'var(--form-hover-border)',
+						},
+					'&:is(.Mui-focused, :focus-within) .MuiOutlinedInput-notchedOutline': { borderWidth: 1 },
+					'&:is(.Mui-focused, :focus-within):not(.Mui-error) .MuiOutlinedInput-notchedOutline': {
+						borderColor: 'var(--form-focus)',
+					},
+					'&.Mui-disabled .MuiOutlinedInput-notchedOutline': {
+						borderColor: 'var(--form-border)',
+					},
+				},
+				input: {
+					'&:not(.MuiInputBase-inputMultiline)': { paddingBlock: '12px' },
+					'&.MuiInputBase-inputSizeSmall:not(.MuiInputBase-inputMultiline)': { paddingBlock: '8px' },
 				},
 				notchedOutline: {
-					padding: '8px',
-					top: '-9px',
-					border: '1px solid var(--color-border, #d4d7da)',
+					borderColor: 'var(--form-border)',
 				},
 			},
 		},

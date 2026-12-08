@@ -222,29 +222,6 @@
 			padding: 12px 16px;
 			border-top: 1px solid var(--color-border, #e1e3e6);
 
-			.MuiOutlinedInput-root {
-				min-height: 44px;
-				padding: 10px 12px;
-				border-radius: 14px;
-				background: var(--color-surface, #eceeef);
-				color: var(--color-text, #202124);
-				font-size: 14px;
-
-				fieldset {
-					border-color: transparent;
-				}
-
-				&:hover fieldset,
-				&.Mui-focused fieldset {
-					border-color: var(--color-accent-text, #007b9f);
-				}
-
-				textarea::placeholder {
-					color: inherit;
-					opacity: 0.72;
-				}
-			}
-
 			.assistant-send {
 				width: 44px;
 				height: 44px;
@@ -285,6 +262,12 @@
 			bottom: calc(16px + env(safe-area-inset-bottom));
 		}
 
+		&:has(#write-article-page) .shopping-assistant-button {
+			position: static;
+			align-self: flex-end;
+			margin: 0 16px 16px;
+		}
+
 		.shopping-assistant {
 			.assistant-header .MuiIconButton-root,
 			.assistant-prompts button {
@@ -293,10 +276,6 @@
 
 			.assistant-header .MuiIconButton-root {
 				min-width: 44px;
-			}
-
-			.assistant-compose .MuiOutlinedInput-root {
-				font-size: 16px;
 			}
 		}
 	}

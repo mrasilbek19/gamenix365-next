@@ -676,17 +676,6 @@
 		.order-list-layout .order-account {
 			display: none;
 		}
-		.order-tabs {
-			display: flex;
-			overflow-x: auto;
-			flex-wrap: nowrap;
-			scroll-snap-type: x proximity;
-			button {
-				flex: 0 0 auto;
-				min-height: 44px;
-				scroll-snap-align: start;
-			}
-		}
 		.track-order-button {
 			min-height: 44px;
 		}
@@ -877,7 +866,7 @@
 		overflow-wrap: anywhere;
 	}
 
-	#mobile-wrap #main :is(#community-detail-page, #write-article-page, #member-page) button {
+	#mobile-wrap #main :is(#community-detail-page, #member-page) button {
 		min-height: 44px;
 	}
 }

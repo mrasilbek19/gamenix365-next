@@ -108,8 +108,9 @@ for (const value of [
 }
 cart.saveCart([line]);
 assert.deepEqual(saved(), { memberId: '', items: [line] });
-cart.addToCart(product);
+cart.addToCart({ ...product, productPrice: product.productPrice + 1000 });
 assert.equal(saved().items[0].itemQuantity, 3);
+assert.equal(saved().items[0].product.productPrice, product.productPrice + 1000);
 cart.removeFromCart(product._id);
 assert.equal(saved().items[0].itemQuantity, 2);
 cart.saveCart([{ product, itemQuantity: 4 }]);
@@ -159,6 +160,7 @@ let componentState,
 	evictions,
 	collections,
 	listedOrders,
+	orderCenterInput,
 	readProfile,
 	failLogin = false;
 const hooks = {
@@ -206,6 +208,7 @@ Module._load = function (request, parent, ...args) {
 			'libs/components/basket/AddToBasket.tsx',
 			'pages/orders/index.tsx',
 			'libs/components/order/OrderActions.tsx',
+			'libs/components/order/OrderCard.tsx',
 			'pages/orders/process.tsx',
 			'pages/_app.tsx',
 		].some((name) => filename === path.join(root, name))
@@ -215,6 +218,7 @@ Module._load = function (request, parent, ...args) {
 			return Object.fromEntries(
 				[
 					'Alert',
+					'Avatar',
 					'Badge',
 					'Button',
 					'Divider',
@@ -274,6 +278,7 @@ Module._load = function (request, parent, ...args) {
 				useApolloClient: () => ({ query: readProfile }),
 				useQuery: (_document, { variables } = {}) => {
 					const input = variables?.input;
+					if (variables?.manage === false) orderCenterInput = input;
 					const subtotal = cart
 						.cartVar()
 						.reduce((total, line) => total + line.itemQuantity * line.product.productPrice, 0);
@@ -285,7 +290,13 @@ Module._load = function (request, parent, ...args) {
 							: 30000;
 					return {
 						data: {
-							getOrderCenter: { list: listedOrders, total: listedOrders.length },
+							getOrderCenter: {
+								list:
+									variables?.manage === false
+										? listedOrders.slice((input.page - 1) * input.limit, input.page * input.limit)
+										: [],
+								total: listedOrders.length,
+							},
 							getShippingPolicy: {
 								currency: 'KRW',
 								freeDeliveryThreshold: 50000,
@@ -551,7 +562,7 @@ function select(tree, label, value) {
 			orderItems: [{ productId: product._id, itemQuantity: 2 }],
 		},
 	);
-	assert.equal(saved(), null);
+	assert.equal(saved().items[0].itemQuantity, 2);
 	assert.deepEqual(routes, []);
 	assert.equal(render(OrderProcess).type, 'PortOneCheckout');
 
@@ -568,8 +579,7 @@ function select(tree, label, value) {
 			orderItems: [{ productId: product._id, itemQuantity: 2 }],
 		},
 	);
-	assert.deepEqual(cart.cartVar(), []);
-	assert.equal(saved(), null);
+	assert.equal(saved().items[0].itemQuantity, 2);
 	assert.deepEqual(routes, []);
 	assert.equal(render(OrderProcess).type, 'PortOneCheckout');
 	assert.deepEqual(evictions, [
@@ -603,7 +613,7 @@ function select(tree, label, value) {
 	fail = false;
 	await order(render(OrderProcess), OrderProcess)();
 	assert.equal(requests[1].input.checkoutKey, requests[0].input.checkoutKey);
-	assert.equal(saved(), null);
+	assert.equal(saved().items[0].itemQuantity, 2);
 	reset();
 	waitForOrder = true;
 	tree = render(OrderProcess);
@@ -615,6 +625,10 @@ function select(tree, label, value) {
 	cart.addToCart({ ...product, _id: 'new-product', productName: 'New mouse', productType: 'MOUSE' });
 	resolveOrder();
 	await pending;
+	assert.equal(cart.cartVar()[0].itemQuantity, 3);
+	const orderId = '507f1f77bcf86cd799439018';
+	cart.finishCheckoutCart('buyer', orderId, true);
+	cart.finishCheckoutCart('buyer', orderId, true);
 	assert.deepEqual(
 		cart.cartVar().map((item) => [item.product._id, item.itemQuantity]),
 		[
@@ -654,8 +668,57 @@ function select(tree, label, value) {
 		canCancel: true,
 	};
 	const renderActions = (order) => render(() => OrderActions({ order, refresh: async () => {} }));
-	listedOrders = [placedOrder];
-	assert(text(render(Orders)).includes('Awaiting Payment'));
+	const shippedOrder = { ...placedOrder, _id: 'shipped-order', paymentStatus: 'PAID', fulfillmentStatus: 'SHIPPED' };
+	const cancelledOrder = { ...placedOrder, _id: 'cancelled-order', orderStatus: 'CANCELLED' };
+	listedOrders = [
+		shippedOrder,
+		placedOrder,
+		...Array.from({ length: 8 }, (_, index) => ({ ...placedOrder, _id: 'order-' + index })),
+		cancelledOrder,
+	];
+	const OrderCard = require('../libs/components/order/OrderCard.tsx').default;
+	const orderNodes = nodes(render(Orders));
+	const visibleOrders = orderNodes.filter((node) => node.type === OrderCard);
+	assert(orderNodes.some((node) => node.props?.component === 'h1' && text(node) === 'All Orders'));
+	assert(!orderNodes.some((node) => node.type === 'button' || node.props?.['aria-pressed'] !== undefined));
+	assert.deepEqual(orderCenterInput, { page: 1, limit: 10 });
+	assert.deepEqual(
+		visibleOrders.map((node) => node.props.order),
+		listedOrders.slice(0, 10),
+	);
+	orderNodes.find((node) => node.type === 'Button' && text(node) === 'Next').props.onClick();
+	const nextPage = nodes(render(Orders));
+	assert.deepEqual(orderCenterInput, { page: 2, limit: 10 });
+	assert.deepEqual(
+		nextPage.filter((node) => node.type === OrderCard).map((node) => node.props.order),
+		[cancelledOrder],
+	);
+	assert(nextPage.find((node) => node.type === 'Button' && text(node) === 'Next').props.disabled);
+	const placedCard = visibleOrders.find((node) => node.props.order === placedOrder);
+	assert(placedCard);
+	const renderPlacedCard = () =>
+		OrderCard({
+			...placedCard.props,
+			order: {
+				...placedOrder,
+				shopId: product.memberId,
+				orderItems: [{ _id: 'item', productId: product._id, itemPrice: product.productPrice, itemQuantity: 1 }],
+				productData: [product],
+			},
+		});
+	const placedCardNodes = nodes(render(renderPlacedCard));
+	assert(placedCardNodes.some((node) => text(node) === 'Awaiting Payment'));
+	assert(!placedCardNodes.some((node) => node.props?.href === '/orders/pending-order'));
+	const renderShippedCard = () => OrderCard({ ...placedCard.props, order: shippedOrder });
+	assert(nodes(render(renderShippedCard)).some((node) => node.props?.href === '/orders/shipped-order#tracking'));
+	assert(!placedCardNodes.some((node) => node.type === 'Button' && text(node) === 'Add to Cart'));
+	placedCardNodes.find((node) => node.type === 'IconButton').props.onClick({ currentTarget: {} });
+	const openMenu = nodes(render(renderPlacedCard)).find((node) => node.type === 'Menu');
+	assert.equal(openMenu.props.open, true);
+	const visitShop = nodes(openMenu).find((node) => node.type === 'MenuItem' && text(node) === 'Visit shop');
+	assert.deepEqual(visitShop.props.href, { pathname: '/shop/detail', query: { shopId: product.memberId } });
+	visitShop.props.onClick();
+	assert.equal(nodes(render(renderPlacedCard)).find((node) => node.type === 'Menu').props.open, false);
 	let actions = renderActions(placedOrder);
 	assert(nodes(actions).some((node) => node.props?.href === '/orders/process?orderId=pending-order'));
 	assert(!nodes(actions).some((node) => node.type === 'Button' && text(node) === 'Confirm order'));
@@ -693,7 +756,7 @@ function select(tree, label, value) {
 	assert.equal(userVar()._id, 'another-buyer');
 	assert.equal(userVar().memberPoints, 10);
 	console.log(
-		'PASS order filters, eligible payment actions, legacy order confirmation and private points refresh isolation',
+		'PASS all-orders list, pagination, eligible payment actions, legacy order confirmation and private points refresh isolation',
 	);
 
 	reset();

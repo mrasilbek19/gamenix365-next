@@ -29,6 +29,7 @@ import { useReactiveVar } from '@apollo/client';
 import { themeVar, toggleTheme, userVar } from '../../apollo/store';
 import { Logout } from '@mui/icons-material';
 import { REACT_APP_API_URL } from '../config';
+import { communityEnabled } from '../community';
 
 import Basket from './basket/Basket';
 import AuthDialog from './account/AuthDialog';
@@ -173,12 +174,14 @@ const Top = () => {
 			<Link href={'/events'} aria-current={router.pathname === '/events' ? 'page' : undefined}>
 				<div>{t('Events')}</div>
 			</Link>
-			<Link
-				href={'/community?articleCategory=FREE'}
-				aria-current={router.pathname === '/community' ? 'page' : undefined}
-			>
-				<div> {t('Community')} </div>
-			</Link>
+			{communityEnabled && (
+				<Link
+					href={'/community?articleCategory=FREE'}
+					aria-current={router.pathname === '/community' ? 'page' : undefined}
+				>
+					<div> {t('Community')} </div>
+				</Link>
+			)}
 			{user?._id && (
 				<Link href={'/mypage'} aria-current={router.pathname === '/mypage' ? 'page' : undefined}>
 					<div> {t('My Page')} </div>
@@ -204,7 +207,7 @@ const Top = () => {
 				'/events/registrations': '/mypage',
 				'/community/detail': '/community',
 				'/account/join': '/',
-				'/member': '/community',
+				'/member': communityEnabled ? '/community' : '/',
 				'/about': '/',
 				'/cs': '/',
 			} as Record<string, string>

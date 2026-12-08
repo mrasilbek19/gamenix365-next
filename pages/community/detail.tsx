@@ -7,7 +7,7 @@ import { useRouter } from 'next/router';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import Chat from '../../libs/components/Chat';
-import { Button, Stack, Typography, Tab, Tabs, IconButton, Backdrop, Pagination } from '@mui/material';
+import { Button, Stack, Typography, Tab, Tabs, IconButton, Backdrop, Pagination, TextField } from '@mui/material';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
@@ -388,13 +388,13 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 							</Stack>
 							<Stack
 								className="second-box-config"
-								sx={{ borderBottom: total > 0 ? 'none' : '1px solid #d4d7da', border: '1px solid #d4d7da' }}
+								sx={{ border: '1px solid var(--color-border, #d4d7da)', borderBottom: total > 0 ? 'none' : undefined }}
 							>
 								<Typography className="title-text">{t('Comments ({{count}})', { count: total })}</Typography>
 								<Stack className="leave-comment">
-									<input
-										type="text"
+									<TextField
 										placeholder={t('Leave a comment')}
+										inputProps={{ 'aria-label': t('Leave a comment'), maxLength: 100 }}
 										value={comment}
 										onChange={(e) => {
 											if (e.target.value.length > 100) return;
@@ -473,47 +473,27 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 														>
 															<EditIcon sx={{ color: '#757575' }} />
 														</IconButton>
-														<Backdrop
-															sx={{
-																top: '40%',
-																right: '25%',
-																left: '25%',
-																width: '1000px',
-																height: 'fit-content',
-																borderRadius: '10px',
-																color: 'var(--color-text, #202124)',
-																zIndex: 999,
-															}}
-															open={openBackdrop}
-														>
+														<Backdrop open={openBackdrop} sx={{ zIndex: 999 }}>
 															<Stack
 																sx={{
-																	width: '100%',
-																	height: '100%',
-																	background: 'white',
-																	border: '1px solid #b9b9b9',
-																	padding: '15px',
-																	gap: '10px',
+																	width: 'min(calc(100% - 32px), 560px)',
+																	background: 'var(--color-paper, #fff)',
+																	color: 'var(--color-text, #202124)',
+																	border: '1px solid var(--form-border)',
 																	borderRadius: '10px',
-																	boxShadow: 'rgba(99, 99, 99, 0.2) 0px 2px 8px 0px',
+																	padding: '20px',
+																	gap: '12px',
 																}}
 															>
 																<Typography variant="h4" color={'var(--color-muted, #62666b)'}>
 																	{t('Update comment')}{' '}
 																</Typography>
 																<Stack gap={'20px'}>
-																	<input
+																	<TextField
 																		autoFocus
 																		value={updatedComment}
 																		onChange={(e) => updateCommentInputHandler(e.target.value)}
-																		type="text"
-																		style={{
-																			border: '1px solid #b9b9b9',
-																			outline: 'none',
-																			height: '40px',
-																			padding: '0px 10px',
-																			borderRadius: '5px',
-																		}}
+																		inputProps={{ 'aria-label': t('Update comment'), maxLength: 100 }}
 																	/>
 																	<Stack width={'100%'} flexDirection={'row'} justifyContent={'space-between'}>
 																		<Typography variant="subtitle1" color={'var(--color-muted, #62666b)'}>

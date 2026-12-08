@@ -9,7 +9,8 @@ import { GET_ORDER_PAYMENT } from '../../../apollo/user/query';
 import { userVar } from '../../../apollo/store';
 import { formatMoney } from '../../money';
 import { asPhoneNumber, portoneConfigured, requestKakaoPayment } from '../../payment/portone';
-import { sweetConfirmAlert } from '../../sweetAlert';
+import { sweetConfirmAlert, sweetTopSmallSuccessAlert } from '../../sweetAlert';
+import { finishCheckoutCart } from '../../cart';
 import { translateMessage } from '../../i18n';
 import { refreshOrderPoints } from '../../order';
 import { Order } from '../../types/order/order';
@@ -40,6 +41,7 @@ const PortOneCheckout = ({
 	const [message, setMessage] = useState('');
 	const active = useRef(false);
 	const handledReturn = useRef(false);
+	const redirected = useRef(false);
 	const freeOrder = order.currency === 'KRW' && order.orderTotal === 0;
 	const variables = { orderId: order._id };
 	const context = { handleErrorsLocally: true };
@@ -53,6 +55,33 @@ const PortOneCheckout = ({
 	const [verify] = useMutation(VERIFY_ORDER_PAYMENT, { context });
 	const [cancel] = useMutation(CANCEL_ORDER_PAYMENT, { context });
 	const payment: OrderPayment | undefined = updated ?? initialPayment ?? data?.getOrderPayment;
+
+	const paid = payment?.status === 'PAID' && payment.verifiedSuccess;
+	const cancelled = payment?.order.orderStatus === 'CANCELLED';
+	const confirmed =
+		paid &&
+		!payment.cancellationPending &&
+		['CONFIRMED', 'PROCESS', 'COMPLETED', 'FINISHED'].includes(payment.order.orderStatus);
+
+	useEffect(() => {
+		if (
+			payment?.order._id !== order._id ||
+			payment.order.memberId !== order.memberId ||
+			userVar()._id !== order.memberId
+		)
+			return;
+		if (cancelled) finishCheckoutCart(order.memberId, order._id, false);
+		if (!confirmed || redirected.current) return;
+		redirected.current = true;
+		finishCheckoutCart(order.memberId, order._id, true);
+		void router
+			.replace('/orders')
+			.then((navigated) => {
+				if (navigated && userVar()._id === order.memberId)
+					void sweetTopSmallSuccessAlert('Payment successful! Your order has been placed.');
+			})
+			.catch(() => undefined);
+	}, [cancelled, confirmed, order._id, order.memberId, payment, router]);
 
 	const stillOwner = () => userVar()._id === order.memberId;
 	const accept = (result: OrderPayment | undefined) => {
@@ -85,6 +114,7 @@ const PortOneCheckout = ({
 	useEffect(() => {
 		if (
 			freeOrder ||
+			confirmed ||
 			handledReturn.current ||
 			(!paymentReturn &&
 				initialPayment?.status !== 'READY' &&
@@ -94,11 +124,11 @@ const PortOneCheckout = ({
 			return;
 		handledReturn.current = true;
 		void run(check);
-	}, [freeOrder, paymentReturn, initialPayment?.status]);
+	}, [confirmed, freeOrder, paymentReturn, initialPayment?.status]);
 
 	const pay = () =>
 		run(async () => {
-			if (!payment?.checkoutAvailable || !portoneConfigured) return;
+			if (paid || !payment?.checkoutAvailable || !portoneConfigured) return;
 			const prepared = (await prepare({ variables })).data?.prepareOrderPayment;
 			if (!stillOwner() || !prepared) return;
 			const locale = router.locale && router.locale !== router.defaultLocale ? `/${router.locale}` : '';
@@ -171,7 +201,7 @@ const PortOneCheckout = ({
 					<span>{t('Total payment amount')}</span>
 					<strong>{formatMoney(order.orderTotal, order.currency, i18n.language)}</strong>
 				</div>
-				{!freeOrder && payment?.checkoutAvailable && portoneConfigured && (
+				{!freeOrder && !paid && payment?.checkoutAvailable && portoneConfigured && (
 					<Button
 						variant="contained"
 						disabled={busy}
@@ -195,7 +225,7 @@ const PortOneCheckout = ({
 							{t('Cancel payment')}
 						</Button>
 					)}
-				{!freeOrder && payment?.status !== 'REVIEW_REQUIRED' && (
+				{!freeOrder && !confirmed && payment?.status !== 'REVIEW_REQUIRED' && (
 					<Button
 						disabled={busy || loading}
 						onClick={() => {

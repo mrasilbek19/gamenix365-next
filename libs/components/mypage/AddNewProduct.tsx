@@ -237,8 +237,6 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 										))}
 									</>
 								</select>
-								<div className={'divider'}></div>
-								<img src={'/img/icons/Vector.svg'} className={'arrow-down'} />
 							</Stack>
 						</Stack>
 

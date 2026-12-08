@@ -71,9 +71,24 @@ Module._load = function (request, parent, ...args) {
 		if (request === '@mui/material')
 			return Object.fromEntries(['Alert', 'Button', 'Stack', 'Typography'].map((x) => [x, x]));
 		if (request === 'next/link') return { __esModule: true, default: 'Link' };
-		if (request === 'next/router') return { useRouter: () => ({ locale: 'kr', defaultLocale: 'en', basePath: '' }) };
+		if (request === 'next/router')
+			return {
+				useRouter: () => ({
+					locale: 'kr',
+					defaultLocale: 'en',
+					basePath: '',
+					replace: async (route) => {
+						calls.push(['replace', route]);
+						return true;
+					},
+				}),
+			};
 		if (request === 'next-i18next') return { useTranslation: () => ({ t: (key) => key, i18n: { language: 'en' } }) };
-		if (request.includes('sweetAlert')) return { sweetConfirmAlert: async () => true };
+		if (request.includes('sweetAlert'))
+			return {
+				sweetConfirmAlert: async () => true,
+				sweetTopSmallSuccessAlert: async (message) => calls.push(['success', message]),
+			};
 		if (request === '@apollo/client')
 			return {
 				useApolloClient: () => ({ query: async () => ({}) }),
@@ -114,7 +129,13 @@ function reset() {
 	state = [];
 	refs = [];
 	sdkResult = { paymentId: 'untrusted-browser-id' };
-	verified = { ...ready, status: 'PAID', verifiedSuccess: true, checkoutAvailable: false };
+	verified = {
+		...ready,
+		status: 'PAID',
+		order: { ...order, orderStatus: 'CONFIRMED' },
+		verifiedSuccess: true,
+		checkoutAvailable: false,
+	};
 	global.window = { location: { origin: 'http://localhost:3000' } };
 	userVar({ ...userVar(), _id: 'buyer' });
 }
@@ -146,10 +167,16 @@ function render(props = { order }) {
 	assert.equal(calls[1][1].payMethod, 'EASY_PAY');
 	assert.equal(calls[1][1].redirectUrl, `http://localhost:3000/kr/orders/process?orderId=${order._id}`);
 	assert.deepEqual(calls[2][1], { orderId: order._id });
-	assert(labels(render()).includes('Payment confirmed by the payment provider.'));
-	button(render(), 'Cancel payment').props.onClick();
+	const completed = render();
+	assert.equal(button(completed, 'Check payment status'), undefined);
+	effects.forEach((effect) => effect());
+	render();
+	effects.forEach((effect) => effect());
 	await tick();
-	assert(labels(render()).includes('Payment cancelled.'));
+	assert.deepEqual(calls.slice(3), [
+		['replace', '/orders'],
+		['success', 'Payment successful! Your order has been placed.'],
+	]);
 
 	reset();
 	verified = ready;
@@ -160,6 +187,7 @@ function render(props = { order }) {
 	assert(!labels(render()).includes('Payment confirmed by the payment provider.'));
 
 	reset();
+	verified = { ...ready, status: 'PENDING', checkoutAvailable: false };
 	render({ order, paymentReturn: true, initialPayment: ready });
 	effects.forEach((effect) => effect());
 	await tick();
@@ -170,10 +198,37 @@ function render(props = { order }) {
 	assert.equal(button(render(), 'Pay with KakaoPay'), undefined);
 
 	reset();
+	render({ order, paymentReturn: true, initialPayment: ready });
+	effects.forEach((effect) => effect());
+	await tick();
+	render({ order, paymentReturn: true, initialPayment: ready });
+	effects.forEach((effect) => effect());
+	await tick();
+	assert.deepEqual(
+		calls.map(([name]) => name),
+		['VerifyOrderPayment', 'replace', 'success'],
+	);
+
+	for (const response of [
+		{ ...ready, status: 'PENDING' },
+		{ ...ready, status: 'FAILED' },
+		{ ...ready, status: 'CANCELLED', order: { ...order, orderStatus: 'CANCELLED' } },
+		{ ...ready, status: 'PAID', order: { ...order, orderStatus: 'CONFIRMED' } },
+		{ ...ready, status: 'PAID', verifiedSuccess: true, cancellationPending: true },
+	]) {
+		reset();
+		const tree = render({ order, initialPayment: response });
+		effects.forEach((effect) => effect());
+		await tick();
+		assert(calls.every(([name]) => name !== 'replace' && name !== 'success'));
+		assert(button(tree, 'Check payment status'));
+	}
+
+	reset();
 	assert.equal(button(render({ order: { ...order, orderTotal: 0 } }), 'Pay with KakaoPay'), undefined);
 	assert.equal(render({ order: { ...order, memberId: 'another-buyer' } }), null);
 	console.log(
-		'PASS PortOne SDK request, server-only success, failure, cancellation, same-order redirects and owner boundaries',
+		'PASS PortOne SDK request, server-only success, failure, cancellation, paid redirects, retry states and owner boundaries',
 	);
 })().catch((error) => {
 	console.error(error);

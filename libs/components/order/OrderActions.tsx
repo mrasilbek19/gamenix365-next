@@ -27,10 +27,12 @@ const OrderActions = ({
 	order,
 	manage = false,
 	refresh,
+	orderCard = false,
 }: {
 	order: Order;
 	manage?: boolean;
 	refresh: () => Promise<unknown>;
+	orderCard?: boolean;
 }) => {
 	const { t } = useTranslation('common');
 	const client = useApolloClient();
@@ -74,17 +76,23 @@ const OrderActions = ({
 			)}
 			<div className="order-actions">
 				{order.canPay && (
-					<Button component={Link} href={`/orders/process?orderId=${order._id}`} variant="contained">
+					<Button
+						component={Link}
+						href={`/orders/process?orderId=${order._id}`}
+						variant={orderCard ? 'outlined' : 'contained'}
+					>
 						{t(
 							order.paymentStatus === 'PAID' || order.paymentStatus === 'PENDING'
 								? 'Check payment status'
+								: orderCard
+								? 'Pay now'
 								: 'Complete Payment',
 						)}
 					</Button>
 				)}
 				{order.canConfirmOrder && (
 					<Button
-						variant="contained"
+						variant={orderCard ? 'outlined' : 'contained'}
 						disabled={busy}
 						onClick={() =>
 							void run(
@@ -98,7 +106,7 @@ const OrderActions = ({
 				)}
 				{order.canConfirmReceipt && (
 					<Button
-						variant="contained"
+						variant={orderCard ? 'outlined' : 'contained'}
 						disabled={busy}
 						onClick={() =>
 							void run(() => receipt({ variables: { orderId: order._id } }), 'Mark this order as received?')

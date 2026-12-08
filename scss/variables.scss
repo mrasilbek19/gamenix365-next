@@ -3,3 +3,27 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 
 $font: 'Poppins', sans-serif;
+
+@mixin native-form-control {
+	border: 1px solid var(--form-border);
+	border-radius: var(--form-radius);
+	background: var(--color-paper, #fff);
+	color: var(--color-text, #202124);
+	font-family: inherit;
+	font-size: var(--form-font-size);
+
+	&:hover:not(:disabled):not(:focus) {
+		border-color: var(--form-hover-border);
+	}
+
+	&:focus {
+		border-color: var(--form-focus);
+		outline: none;
+	}
+
+	&:disabled,
+	&[readonly] {
+		background: var(--color-surface-soft, #f7f7f8);
+		color: var(--color-muted, #62666b);
+	}
+}

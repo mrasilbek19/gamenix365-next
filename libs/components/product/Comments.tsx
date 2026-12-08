@@ -11,7 +11,15 @@ import { userVar } from '../../../apollo/store';
 import { sweetConfirmAlert } from '../../sweetAlert';
 import { MemberType } from '../../enums/member.enum';
 
-export default function Comments({ targetId, group }: { targetId: string; group: 'PRODUCT' | 'ARTICLE' | 'MEMBER' }) {
+export default function Comments({
+	targetId,
+	group,
+	moderationOnly = false,
+}: {
+	targetId: string;
+	group: 'PRODUCT' | 'ARTICLE' | 'MEMBER';
+	moderationOnly?: boolean;
+}) {
 	const { t } = useTranslation('common');
 	const user = useReactiveVar(userVar);
 	const [page, setPage] = useState(1);
@@ -44,7 +52,7 @@ export default function Comments({ targetId, group }: { targetId: string; group:
 				<Alert severity="error">{translateMessage(message || error?.message)}</Alert>
 			)}
 			{loading && <Typography>{t('Loading comments…')}</Typography>}
-			{user._id && user.memberStatus === 'ACTIVE' && (
+			{!moderationOnly && user._id && user.memberStatus === 'ACTIVE' && (
 				<Stack
 					component="form"
 					spacing={1}
@@ -120,7 +128,7 @@ export default function Comments({ targetId, group }: { targetId: string; group:
 								{t('Remove as ADMIN')}{' '}
 							</Button>
 						)}
-						{comment.memberId === user._id && user.memberStatus === 'ACTIVE' && (
+						{!moderationOnly && comment.memberId === user._id && user.memberStatus === 'ACTIVE' && (
 							<Stack direction="row">
 								<Button
 									onClick={() => {

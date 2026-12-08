@@ -10,7 +10,7 @@ import { Alert, Button, MenuItem, Stack, TextField, Typography } from '@mui/mate
 import { userVar } from '../../apollo/store';
 import { GET_ORDER_PAYMENT, GET_SHIPPING_POLICY } from '../../apollo/user/query';
 import { CREATE_ORDER } from '../../apollo/user/mutation';
-import { cartVar, clearPurchasedCart } from '../../libs/cart';
+import { cartVar, clearPurchasedCart, rememberCheckoutCart } from '../../libs/cart';
 import { OrderDeliveryType } from '../../libs/enums/order.enum';
 import { imageUrl } from '../../libs/uploads';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
@@ -123,7 +123,6 @@ const OrderProcess: NextPage = () => {
 		}
 		ordering.current = true;
 		setMessage('');
-		const orderedItems = [...cart];
 		const memberId = user._id;
 		let orderCreated = false;
 		try {
@@ -164,15 +163,19 @@ const OrderProcess: NextPage = () => {
 				},
 			});
 			orderCreated = true;
-			clearPurchasedCart(orderedItems, memberId);
-			try {
-				localStorage.removeItem(storageKey);
-			} catch {}
-			checkoutAttempt.current = undefined;
 			if (userVar()._id !== memberId) return;
 			if (!data?.createOrder || data.createOrder.memberId !== memberId) {
 				await router.push('/orders');
 				return;
+			}
+			if (data.createOrder.orderTotal === 0) {
+				clearPurchasedCart(orderItems, memberId);
+				try {
+					localStorage.removeItem(storageKey);
+				} catch {}
+				checkoutAttempt.current = undefined;
+			} else {
+				rememberCheckoutCart(memberId, data.createOrder._id, { items: orderItems, checkoutKey: key, storageKey });
 			}
 			setCreatedOrder(data.createOrder);
 			void router

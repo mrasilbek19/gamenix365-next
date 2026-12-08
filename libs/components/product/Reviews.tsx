@@ -1,7 +1,6 @@
-import { intlLocale } from '../../i18n';
-import { translateMessage } from '../../i18n';
+import { intlLocale, translateMessage } from '../../i18n';
 import { useTranslation } from 'next-i18next';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import {
@@ -26,6 +25,8 @@ import { ReviewGroup, ReviewStatus } from '../../enums/review.enum';
 import { imageUrl } from '../../uploads';
 import { sweetConfirmAlert } from '../../sweetAlert';
 
+const reviewLimit = 1000;
+
 interface Review {
 	_id: string;
 	memberId: string;
@@ -48,6 +49,7 @@ export default function Reviews({
 	const { t, i18n } = useTranslation('common');
 	const user = useReactiveVar(userVar);
 	const formRef = useRef<HTMLFormElement>(null);
+	const reviewFieldId = useId();
 	const [page, setPage] = useState(1);
 	const [sort, setSort] = useState('createdAt');
 	const [rating, setRating] = useState<number | null>(0);
@@ -64,8 +66,8 @@ export default function Reviews({
 		fetchPolicy: 'cache-and-network',
 		notifyOnNetworkStatusChange: true,
 	});
-	const [create, { loading: creating }] = useMutation(CREATE_NEW_REVIEW);
-	const [update, { loading: updating }] = useMutation(UPDATE_REVIEW);
+	const [create, { loading: creating }] = useMutation(CREATE_NEW_REVIEW, { context: { handleErrorsLocally: true } });
+	const [update, { loading: updating }] = useMutation(UPDATE_REVIEW, { context: { handleErrorsLocally: true } });
 	const [moderate] = useMutation(UPDATE_REVIEW_BY_ADMIN);
 	const [remove] = useMutation(REMOVE_REVIEW_BY_ADMIN);
 	const reviews: Review[] = data?.getReviews?.list ?? [];
@@ -73,6 +75,7 @@ export default function Reviews({
 	const busy = creating || updating || moderating;
 	const ownReview = reviews.find((item) => item.memberId === user._id);
 	const eligible = !!user._id && user.memberStatus === 'ACTIVE' && ownerId !== user._id;
+	const showForm = eligible && (!ownReview || Boolean(editing));
 	useEffect(() => {
 		if (editing) formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 	}, [editing]);
@@ -140,8 +143,8 @@ export default function Reviews({
 					<MenuItem value="reviewRating">{t('Highest rating')}</MenuItem>
 				</TextField>
 			</Stack>
-			{(translateMessage(message) || error) && (
-				<Alert severity="error">{translateMessage(message || error?.message)}</Alert>
+			{(error || (!showForm && message)) && (
+				<Alert severity="error">{translateMessage(error?.message || message)}</Alert>
 			)}
 			{t(success) && (
 				<Alert severity="success" onClose={() => setSuccess('')}>
@@ -179,35 +182,46 @@ export default function Reviews({
 					</Stack>
 				</Stack>
 			)}
-			{eligible && (!ownReview || editing) && (
-				<Stack component="form" ref={formRef} onSubmit={save} spacing={2} className="rating-form">
-					<Typography variant="h6">{editing ? t('Edit your review') : t('Write a review')}</Typography>
+			{showForm && (
+				<Stack component="form" ref={formRef} onSubmit={save} className="rating-form">
+					<Typography component="h3" className="rating-form-heading">
+						{editing ? t('Edit your review') : t('Write a review')}
+					</Typography>
 					<Rating
-						name={`review-rating-${targetId}`}
+						name={'review-rating-' + targetId}
 						value={rating}
 						onChange={(_, value) => setRating(value)}
 						disabled={busy}
 					/>
-					<TextField
-						fullWidth
-						multiline
-						minRows={3}
-						label={t('Share your experience (optional)')}
-						value={text}
-						onChange={(e) => setText(e.target.value)}
-						inputProps={{ maxLength: 1000 }}
-						disabled={busy}
-					/>
-					<Stack direction="row" gap={1}>
+					<div className="review-field">
+						<label className="form-field-label" htmlFor={reviewFieldId}>
+							{t('Share your experience (optional)')}
+						</label>
+						<TextField
+							id={reviewFieldId}
+							fullWidth
+							multiline
+							minRows={4}
+							value={text}
+							onChange={(e) => setText(e.target.value)}
+							inputProps={{ maxLength: reviewLimit, 'aria-describedby': reviewFieldId + '-count' }}
+							disabled={busy}
+						/>
+						<Typography component="p" id={reviewFieldId + '-count'} className="review-counter">
+							{text.length}/{reviewLimit}
+						</Typography>
+					</div>
+					{message && <Alert severity="error">{translateMessage(message)}</Alert>}
+					<div className="writing-actions review-actions">
+						{editing && (
+							<Button variant="outlined" onClick={clear} disabled={busy}>
+								{t('Cancel')}
+							</Button>
+						)}
 						<Button variant="contained" type="submit" disabled={!rating || busy}>
 							{busy ? t('Saving...') : editing ? t('Save changes') : t('Submit review')}
 						</Button>
-						{editing && (
-							<Button onClick={clear} disabled={busy}>
-								{t('Cancel')}{' '}
-							</Button>
-						)}
-					</Stack>
+					</div>
 				</Stack>
 			)}
 			{!user._id && (

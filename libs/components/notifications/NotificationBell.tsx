@@ -26,6 +26,9 @@ import { socketVar, userVar } from '../../../apollo/store';
 import { GET_NOTIFICATIONS, GET_UNREAD_NOTIFICATIONS_COUNT } from '../../../apollo/user/query';
 import { MARK_ALL_NOTIFICATIONS_READ, UPDATE_NOTIFICATION } from '../../../apollo/user/mutation';
 import { NotificationGroup, NotificationStatus } from '../../enums/notification.enum';
+import { communityEnabled } from '../../community';
+
+const notificationVariables = { excludeCommunity: !communityEnabled };
 
 interface Notification {
 	_id: string;
@@ -52,6 +55,7 @@ export function Notifications({ preview = false, onSelect }: { preview?: boolean
 	const limit = preview ? 5 : 8;
 	const { data, loading, error, refetch } = useQuery(GET_NOTIFICATIONS, {
 		variables: {
+			...notificationVariables,
 			input: {
 				page,
 				limit,
@@ -67,7 +71,10 @@ export function Notifications({ preview = false, onSelect }: { preview?: boolean
 		fetchPolicy: 'cache-and-network',
 		notifyOnNetworkStatusChange: true,
 	});
-	const refresh = { refetchQueries: [{ query: GET_UNREAD_NOTIFICATIONS_COUNT }], awaitRefetchQueries: true };
+	const refresh = {
+		refetchQueries: [{ query: GET_UNREAD_NOTIFICATIONS_COUNT, variables: notificationVariables }],
+		awaitRefetchQueries: true,
+	};
 	const [update] = useMutation(UPDATE_NOTIFICATION, refresh);
 	const [markAll, { loading: marking }] = useMutation(MARK_ALL_NOTIFICATIONS_READ, refresh);
 	const items: Notification[] = data?.getNotifications?.list ?? [];
@@ -85,7 +92,7 @@ export function Notifications({ preview = false, onSelect }: { preview?: boolean
 		}
 	};
 	const destination = (item: Notification) => {
-		if (item.articleId) return `/community/detail?id=${item.articleId}`;
+		if (communityEnabled && item.articleId) return `/community/detail?id=${item.articleId}`;
 		if (item.productId) return `/product/detail?id=${item.productId}`;
 		if (item.eventId)
 			return user.memberType === 'ADMIN'
@@ -112,7 +119,7 @@ export function Notifications({ preview = false, onSelect }: { preview?: boolean
 					onClick={async () => {
 						setMessage('');
 						try {
-							await markAll();
+							await markAll({ variables: notificationVariables });
 							await refetch();
 						} catch (err: any) {
 							setMessage(err.message);
@@ -148,11 +155,13 @@ export function Notifications({ preview = false, onSelect }: { preview?: boolean
 						sx={{ minWidth: 180 }}
 					>
 						<MenuItem value="">{t('All notifications')}</MenuItem>
-						{Object.values(NotificationGroup).map((value) => (
-							<MenuItem key={value} value={value}>
-								{t('enum.NotificationGroup.' + value)}
-							</MenuItem>
-						))}
+						{Object.values(NotificationGroup)
+							.filter((value) => communityEnabled || value !== NotificationGroup.ARTICLE)
+							.map((value) => (
+								<MenuItem key={value} value={value}>
+									{t('enum.NotificationGroup.' + value)}
+								</MenuItem>
+							))}
 					</TextField>
 				</Stack>
 			)}
@@ -236,6 +245,7 @@ export default function NotificationBell() {
 	const client = useApolloClient();
 	const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 	const { data, refetch } = useQuery(GET_UNREAD_NOTIFICATIONS_COUNT, {
+		variables: notificationVariables,
 		skip: !user._id,
 		fetchPolicy: 'cache-and-network',
 		pollInterval: user._id ? 60000 : 0,

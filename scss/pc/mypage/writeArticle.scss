@@ -1,122 +1,15 @@
-#pc-wrap,
-#mobile-wrap {
-	#write-article-page {
-		width: 100%;
-		height: auto;
-		.main-title-box {
-			width: auto;
-			height: auto;
-			flex-direction: row;
-			justify-content: space-between;
-			.right-box {
-				width: 315px;
-				.main-title {
-					color: var(--color-text, #202124);
-					font-family: $font;
-					font-size: 30px;
-					font-style: normal;
-					font-weight: 600;
-					line-height: normal;
-					letter-spacing: 0.6px;
-					text-transform: capitalize;
-				}
-				.sub-title {
-					color: var(--color-text, #202124);
-					font-family: $font;
-					font-size: 14px;
-					font-style: normal;
-					font-weight: 400;
-					line-height: 26px;
-				}
-			}
-		}
+#write-article-page {
+	width: 100%;
+	min-width: 0;
+	max-width: 900px;
+	margin-inline: auto;
+	padding: clamp(12px, 2.5vw, 28px);
 
-		.right-wrap {
-			width: 100%;
-			height: auto;
-			.cont_bd {
-				padding: 30px 0px;
-				.form_hd > div {
-					margin-bottom: 16px;
-				}
-			}
-			.flex-space {
-				.btn-next {
-					background: #87cdf9;
-					color: var(--color-text, #202124);
-				}
-			}
-			.select {
-				width: 214px;
-				height: 40px;
-				font-size: 14px;
-			}
-			.input-tit {
-				font-size: 14px;
-				padding: 0 16px;
-				margin-top: 16px;
-				border: 1px solid var(--color-border, #d4d7da);
-				border-radius: 4px;
-			}
-			.btn-flex {
-				margin-top: 40px;
-			}
-		}
-		.css-guvl2y-MuiButtonBase-root-MuiButton-root {
-			background: #87cdf9;
-			svg {
-				fill: #ffffff;
-			}
-		}
-		.toastui-editor-popup-body {
-			padding: 20px;
-		}
-		.youtube-input {
-			padding: 8px 16px;
-			border: 1px solid var(--color-border, #d4d7da);
-		}
-		.youtube-div {
-			display: flex;
-			flex-direction: column;
-		}
-		.toastui-editor-defaultUI button {
-			padding: 4px;
-		}
-	}
-}
-
-#pc-wrap,
-#mobile-wrap {
-	#write-article-page {
-		.main-title,
-		.title {
-			font-weight: 700;
-		}
-		.list-box {
-			border-radius: 10px;
-			background: var(--color-surface, #eceeef);
-			overflow-x: auto;
-		}
-	}
-}
-
-@media (max-width: 700px) {
-	#pc-wrap,
-	#mobile-wrap {
-		#write-article-page {
-			.main-title-box {
-				flex-wrap: wrap;
-				gap: 16px;
-			}
-			.small-input-box {
-				flex-direction: column;
-				.input-box {
-					width: 100%;
-				}
-			}
-			.buttons-row {
-				flex-wrap: wrap;
-			}
-		}
+	.article-heading {
+		margin-bottom: 24px;
+		color: var(--color-text, #202124);
+		font-size: clamp(24px, 3vw, 30px);
+		font-weight: 650;
+		line-height: 1.25;
 	}
 }

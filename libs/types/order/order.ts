@@ -49,5 +49,12 @@ export interface Order {
 		itemName?: string;
 		itemImage?: string;
 	}[];
-	productData?: { _id: string; productName: string; productImages: string[]; productStatus: string }[];
+	productData?: {
+		_id: string;
+		productName: string;
+		productImages: string[];
+		productStatus: string;
+		productLeftCount?: number;
+		currency?: string;
+	}[];
 }
