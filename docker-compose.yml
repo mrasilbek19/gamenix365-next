@@ -1,0 +1,37 @@
+name: gamenix365
+
+x-backend: &backend
+  image: gamenix-backend
+  build: .
+  restart: unless-stopped
+  init: true
+  env_file: ${GAMENIX_ENV_FILE:-.env}
+
+services:
+  gamenix-api:
+    <<: *backend
+    container_name: gamenix-api
+    environment:
+      NODE_ENV: production
+      HOST_API: 0.0.0.0
+      PORT_API: '3007'
+      UPLOADS_DIR: /var/lib/gamenix/uploads
+    ports:
+      - '127.0.0.1:4001:3007'
+    volumes:
+      - uploads:/var/lib/gamenix/uploads
+    command: ['node', 'dist/apps/gamenix-api/main.js']
+
+  gamenix-batch:
+    <<: *backend
+    container_name: gamenix-batch
+    environment:
+      NODE_ENV: production
+      HOST_BATCH: 0.0.0.0
+      PORT_BATCH: '3008'
+    ports:
+      - '127.0.0.1:4002:3008'
+    command: ['node', 'dist/apps/gamenix-batch/main.js']
+
+volumes:
+  uploads:
