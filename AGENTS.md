@@ -4,6 +4,14 @@ Go outside of this project and read gamenix365/docs/ai first!
 
 This client project is being migrated from nestar-next to gamenix365-next
 
+## Deployment file restriction
+
+**NEVER modify, delete, rename, regenerate, or restructure `deploy.sh` or `docker-compose.yml` without my explicit permission.**
+
+This restriction applies to all future tasks, including bug fixes, dependency updates, security improvements, deployment preparation, and refactoring.
+
+If an application change requires modifying either deployment file, stop and ask for my permission first.
+
 ## Rules
 
 - Preserve current project architecture

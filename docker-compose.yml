@@ -7,7 +7,6 @@ services:
       - 4000:3000
     environment:
       - PORT=3000
-      - GAMENIX_VPS_DEPLOYMENT=${GAMENIX_VPS_DEPLOYMENT:-false}
 
     volumes:
       - ./:/usr/src/gamenix-next
