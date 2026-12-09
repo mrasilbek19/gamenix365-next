@@ -8,7 +8,7 @@ const endpoints = {
 };
 
 function validateEndpoints() {
-	const vps = process.env.GAMENIX_VPS_DEPLOYMENT === 'true';
+	const allowHttp = process.env.GAMENIX_ALLOW_HTTP_ENDPOINTS === 'true';
 	for (const [key, value] of Object.entries(endpoints)) {
 		let url;
 		try {
@@ -21,15 +21,15 @@ function validateEndpoints() {
 		}
 		const websocket = key === 'REACT_APP_API_WS';
 		const secure = websocket ? 'wss:' : 'https:';
-		const loopback = websocket ? 'ws:' : 'http:';
+		const insecure = websocket ? 'ws:' : 'http:';
 		const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-		if (
-			url.username ||
-			url.password ||
-			(vps && local) ||
-			(url.protocol !== secure && !(local && url.protocol === loopback))
-		) {
-			throw new Error(`${key} must use ${secure} for deployed storefronts.`);
+		if (url.username || url.password || (url.protocol !== secure && url.protocol !== insecure)) {
+			throw new Error(`${key} must use ${secure} or ${insecure} without embedded credentials.`);
+		}
+		if (url.protocol === insecure && !local && !allowHttp) {
+			throw new Error(
+				`${key} must use ${secure}. Set GAMENIX_ALLOW_HTTP_ENDPOINTS=true for temporary HTTP/WS testing.`,
+			);
 		}
 	}
 }
