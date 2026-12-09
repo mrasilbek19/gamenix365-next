@@ -1,4 +1,39 @@
-/** @type {import('next').NextConfig} */
+const { PHASE_PRODUCTION_BUILD } = require('next/constants');
+const { i18n } = require('./next-i18next.config');
+
+const endpoints = {
+	REACT_APP_API_URL: process.env.REACT_APP_API_URL,
+	REACT_APP_API_GRAPHQL_URL: process.env.REACT_APP_API_GRAPHQL_URL,
+	REACT_APP_API_WS: process.env.REACT_APP_API_WS,
+};
+
+function validateEndpoints() {
+	const vps = process.env.GAMENIX_VPS_DEPLOYMENT === 'true';
+	for (const [key, value] of Object.entries(endpoints)) {
+		let url;
+		try {
+			url = new URL(value);
+		} catch {
+			throw new Error(`${key} must be an absolute browser-accessible URL before building the storefront.`);
+		}
+		if (key === 'REACT_APP_API_GRAPHQL_URL' && (url.pathname !== '/graphql' || url.search || url.hash)) {
+			throw new Error('REACT_APP_API_GRAPHQL_URL must end in /graphql for the refresh cookie.');
+		}
+		const websocket = key === 'REACT_APP_API_WS';
+		const secure = websocket ? 'wss:' : 'https:';
+		const loopback = websocket ? 'ws:' : 'http:';
+		const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+		if (
+			url.username ||
+			url.password ||
+			(vps && local) ||
+			(url.protocol !== secure && !(local && url.protocol === loopback))
+		) {
+			throw new Error(`${key} must use ${secure} for deployed storefronts.`);
+		}
+	}
+}
+
 const nextConfig = {
 	reactStrictMode: true,
 	async headers() {
@@ -15,14 +50,11 @@ const nextConfig = {
 			{ source: '/agent/detail', destination: '/shop/detail', permanent: false },
 		];
 	},
-	env: {
-		REACT_APP_API_URL: process.env.REACT_APP_API_URL,
-		REACT_APP_API_GRAPHQL_URL: process.env.REACT_APP_API_GRAPHQL_URL,
-		REACT_APP_API_WS: process.env.REACT_APP_API_WS,
-	},
+	env: endpoints,
+	i18n,
 };
 
-const { i18n } = require('./next-i18next.config');
-nextConfig.i18n = i18n;
-
-module.exports = nextConfig;
+module.exports = (phase) => {
+	if (phase === PHASE_PRODUCTION_BUILD) validateEndpoints();
+	return nextConfig;
+};
