@@ -24,14 +24,14 @@
 
 .auth-layout .auth-shell {
 	display: grid;
-	grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	color: var(--color-text, #202124);
 
 	.auth-form-panel {
 		display: grid;
 		align-items: center;
 		min-width: 0;
-		padding: clamp(32px, 5vh, 64px) clamp(24px, 5vw, 80px);
+		padding: clamp(18px, 3vh, 40px) clamp(24px, 5vw, 80px);
 		background: var(--color-paper, #fff);
 	}
 
@@ -42,12 +42,12 @@
 	}
 
 	.auth-tabs {
-		margin-bottom: 28px;
+		margin-bottom: 16px;
 		border-bottom: 1px solid var(--color-border, #dfe4e8);
 
 		.MuiTab-root {
 			min-width: 0;
-			min-height: 48px;
+			min-height: 44px;
 			color: var(--color-muted, #62666b);
 			font-family: inherit;
 			font-size: 15px;
@@ -73,7 +73,7 @@
 	.auth-panel {
 		display: flex;
 		flex-direction: column;
-		gap: 18px;
+		gap: 12px;
 		min-width: 0;
 	}
 
@@ -84,14 +84,14 @@
 
 		h1 {
 			margin: 0;
-			font-size: clamp(32px, 3.2vw, 52px);
+			font-size: clamp(28px, 2.8vw, 40px);
 			font-weight: 750;
 			line-height: 1.08;
 			letter-spacing: -0.045em;
 		}
 
 		p {
-			margin: 10px 0 0;
+			margin: 6px 0 0;
 			color: var(--color-muted, #62666b);
 			font-size: 15px;
 			line-height: 1.6;
@@ -162,7 +162,7 @@
 .auth-form {
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
+	gap: 10px;
 
 	.MuiToggleButton-root {
 		min-height: 44px;
@@ -183,17 +183,30 @@
 	}
 }
 
+@media (min-width: 861px) {
+	.auth-signup {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 12px;
+
+		> :not(.auth-field),
+		> .auth-wide-field {
+			grid-column: 1 / -1;
+		}
+	}
+}
+
 .auth-field {
 	label {
 		display: block;
-		margin-bottom: 6px;
+		margin-bottom: 4px;
 		color: var(--color-text, #202124);
-		font-size: 14px;
+		font-size: 13px;
 		font-weight: 600;
 	}
 
 	.MuiOutlinedInput-root {
-		min-height: 52px;
+		min-height: 46px;
 		border-radius: 8px;
 		background: var(--color-paper, #fff);
 		transition: background-color 160ms ease, box-shadow 160ms ease;
@@ -225,7 +238,7 @@
 
 	.MuiInputBase-input {
 		box-sizing: border-box;
-		min-height: 50px;
+		min-height: 46px;
 		font-size: 16px;
 	}
 
@@ -250,7 +263,7 @@
 
 :is(#pc-wrap, #mobile-wrap).auth-layout #main .auth-page .auth-submit.MuiButton-root {
 	width: 100%;
-	min-height: 52px;
+	min-height: 46px;
 	border: 1px solid transparent;
 	border-radius: 8px;
 	background: #00b8ee;
@@ -310,7 +323,7 @@
 
 :is(#pc-wrap, #mobile-wrap).auth-layout #main .auth-social {
 	.MuiDivider-root {
-		margin-bottom: 14px;
+		margin-bottom: 8px;
 	}
 
 	.auth-google-unavailable.MuiButton-root {
@@ -359,8 +372,18 @@
 		}
 
 		.auth-form-panel {
-			padding: 32px max(22px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
+			padding: 24px max(22px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
 				max(22px, env(safe-area-inset-left));
 		}
+	}
+}
+
+@media (max-width: 800px) {
+	#mobile-wrap.auth-layout:has(.auth-field input:focus) .mobile-bottom-navigation {
+		visibility: hidden;
+	}
+
+	.auth-layout .auth-field input {
+		scroll-margin-block: 72px;
 	}
 }

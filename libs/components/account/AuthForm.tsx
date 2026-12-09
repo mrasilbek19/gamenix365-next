@@ -240,7 +240,12 @@ export default function AuthForm({ onComplete }: { onComplete: () => void | Prom
 									</Button>
 								</div>
 							) : (
-								<form ref={form} className="auth-form" onSubmit={submit} noValidate>
+								<form
+									ref={form}
+									className={loginView ? 'auth-form' : 'auth-form auth-signup'}
+									onSubmit={submit}
+									noValidate
+								>
 									{!loginView && (
 										<>
 											<ToggleButtonGroup
@@ -293,6 +298,14 @@ export default function AuthForm({ onComplete }: { onComplete: () => void | Prom
 									/>
 									{!loginView && (
 										<>
+											<AuthField
+												required
+												label={t('Phone')}
+												type="tel"
+												autoComplete="tel"
+												inputProps={{ maxLength: 24 }}
+												{...field('phone')}
+											/>
 											{shop && (
 												<AuthField
 													required
@@ -302,14 +315,7 @@ export default function AuthForm({ onComplete }: { onComplete: () => void | Prom
 												/>
 											)}
 											<AuthField
-												required
-												label={t('Phone')}
-												type="tel"
-												autoComplete="tel"
-												inputProps={{ maxLength: 24 }}
-												{...field('phone')}
-											/>
-											<AuthField
+												className={shop ? undefined : 'auth-wide-field'}
 												label={t('Email (optional, for password recovery)')}
 												type="email"
 												autoComplete="email"

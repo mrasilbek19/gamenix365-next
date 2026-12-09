@@ -1,5 +1,11 @@
 # Completed tasks and evidence ledger
 
+## VPS authentication configuration and compact sign-in layout — 2026-12-09
+
+Reproduced a forbidden login request from an origin outside the API allowlist. The API now uses the same allowlist for HTTP CORS and authentication. Storefront builds validate public endpoints and the VPS deploy script recreates the container after configuration changes. The backend deployment guide records the exact HTTPS origin, JWT, registration, cookie, and Docker proxy configuration.
+
+TypeScript and production builds passed on Node.js 20.10.0. Production-mode API and Chrome checks used disposable MongoDB and local HTTPS. Tests covered both password account types, refresh-cookie rotation, validation, duplicate usernames, origin enforcement, pending-shop uploads, and both forms at 1920 × 1080, 1440 × 900, 1366 × 768, and 390 × 844. VPS runtime verification requires access to the deployed instance.
+
 ## Numeric input editing — 2026-12-09
 
 Homepage and catalog price filters, shop product price and stock, and shop and admin event capacity accept empty draft values and remove redundant leading zeros. A blank price bound stays separate from an entered zero. Catalog requests supply the two numeric GraphQL endpoints only when a price bound is set. Product and event forms retain their numeric validation and submit numbers. Identifier fields and quantity steppers continue to use their existing controls.
