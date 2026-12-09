@@ -1,5 +1,19 @@
 # Completed tasks and evidence ledger
 
+## Account registration enabled — 2026-12-08
+
+The signup form reads `registrationEnabled` from GraphQL. The local API sets `AUTH_ALLOW_REGISTRATION_WITHOUT_POLICIES=true` while the storefront has no published policies. Complete HTTPS policy settings still require consent and incomplete settings pause registration. The API and storefront containers were recreated on Node.js 20.10.0.
+
+TypeScript and production builds pass. Production-mode GraphQL and Chrome checks used a disposable MongoDB replica set. They covered Shopper and Shop signup and login, password validation, duplicate usernames, refresh-token rotation, policy configuration modes, and a pending shop saving its photo. Local Google OAuth was unconfigured.
+
+## Dedicated authentication page — 2026-12-08
+
+The storefront header opens `/account/join`, which uses the shared navigation above a responsive login and signup layout. The desktop visual reuses the existing gaming setup photo. The Apollo authentication calls and session handling still support password login, Google, and recovery when configured. New shops enter the existing pending approval flow and can add a shop photo from My Profile.
+
+Registration requires approved HTTPS documents in the API's `AUTH_TERMS_URL` and `AUTH_PRIVACY_URL` and a configured `AUTH_POLICY_VERSION`. These settings are absent in the local backend environment. The frontend distinguishes the API's intentional registration pause from a failed availability request and offers a retry for the latter. New Google accounts also require policy acceptance.
+
+TypeScript and the production build pass with locked Yarn dependencies on Node.js 20.10.0. Docker Compose configuration validation passes. Desktop and mobile Chrome checks with isolated GraphQL and Google fixtures cover password login, shopper and shop signup, session restoration, redirects, policy handling, and recovery availability. The local GraphQL endpoint on port 3007 was unreachable during verification.
+
 ## Frontend validation before local commits — 2026-11-11
 
 Reviewed the existing KRW price-filter, profile-upload and direct KakaoPay changes against the backend migration handoff. No application code was changed during this review. Using Node 20.19.0 and Yarn 1.22.22, `yarn tsc --noEmit --incremental false` and all eight existing regression scripts pass: product prices, profile upload, payments, basket, currency, shop names, product categories and dates. An isolated `yarn build` passes with 91 generated pages, preserving the running development server's build directory. The build reports the existing outdated Browserslist data warning. Real provider payment/domain validation was not repeated; the setup guide records the last known external blocker.

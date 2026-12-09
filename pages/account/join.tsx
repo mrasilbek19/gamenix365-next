@@ -6,6 +6,7 @@ import Head from 'next/head';
 import { useTranslation } from 'next-i18next';
 import { userVar } from '../../apollo/store';
 import AuthForm from '../../libs/components/account/AuthForm';
+import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -22,7 +23,6 @@ const Join: NextPage = () => {
 				<title>{t('Sign in to Gamenix365')}</title>
 			</Head>
 			<AuthForm
-				page
 				onComplete={async () => {
 					const { memberType, memberAuthType, memberPhone, memberStatus } = userVar();
 					const referrer = router.query.referrer;
@@ -50,4 +50,4 @@ const Join: NextPage = () => {
 	);
 };
 
-export default Join;
+export default withLayoutBasic(Join);

@@ -32,7 +32,6 @@ import { Logout } from '@mui/icons-material';
 import { communityEnabled } from '../community';
 
 import Basket from './basket/Basket';
-import AuthDialog from './account/AuthDialog';
 import { changeLanguage, isLanguage } from '../i18n';
 
 const Top = () => {
@@ -47,7 +46,10 @@ const Top = () => {
 	const [logoutAnchor, setLogoutAnchor] = React.useState<null | HTMLElement>(null);
 	const logoutOpen = Boolean(logoutAnchor);
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-	const [authOpen, setAuthOpen] = useState(false);
+	const authHref = {
+		pathname: '/account/join',
+		query: router.pathname === '/account/join' ? router.query : { referrer: router.asPath },
+	};
 	const [mobileSearch, setMobileSearch] = useState('');
 
 	/** LIFECYCLES **/
@@ -231,7 +233,6 @@ const Top = () => {
 
 		return (
 			<Stack className="mobile-header">
-				<AuthDialog open={authOpen} onClose={() => setAuthOpen(false)} />
 				<Box className="mobile-brand">
 					<Stack className="mobile-brand-start">
 						{back && (
@@ -331,17 +332,7 @@ const Top = () => {
 						)}
 						{user.memberType === MemberType.USER && <Link href="/events/registrations">{t('My registrations')}</Link>}
 						{user.memberType === MemberType.ADMIN && <Link href="/_admin/users">{t('Administration')}</Link>}
-						{!user._id && (
-							<Button
-								className="auth-trigger"
-								onClick={() => {
-									setMobileMenuOpen(false);
-									setAuthOpen(true);
-								}}
-							>
-								{t('Login/Signup')}
-							</Button>
-						)}
+						{!user._id && <Link href={authHref}>{t('Login/Signup')}</Link>}
 					</Stack>
 					<div className="mobile-preferences">{languageControls}</div>
 					{user._id && (
@@ -355,7 +346,6 @@ const Top = () => {
 	} else {
 		return (
 			<Stack className={'navbar'}>
-				<AuthDialog open={authOpen} onClose={() => setAuthOpen(false)} />
 				<div className={'announcement-bar'}>{t('Your setup. Your community. Gamenix365.')}</div>
 				<Stack className="navbar-main">
 					<Stack className={'container'}>
@@ -393,14 +383,7 @@ const Top = () => {
 									</Menu>
 								</>
 							) : (
-								<Link
-									href={'/account/join'}
-									aria-haspopup="dialog"
-									onClick={(event) => {
-										event.preventDefault();
-										setAuthOpen(true);
-									}}
-								>
+								<Link href={authHref}>
 									<div className={'join-box'}>
 										<AccountCircleOutlinedIcon />
 										<span>

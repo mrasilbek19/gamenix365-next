@@ -16,7 +16,7 @@ const withLayoutBasic = (Component: any) => {
 		const router = useRouter();
 		const { t } = useTranslation('common');
 		const device = useDeviceDetect();
-		const authHeader = router.pathname === '/account/join';
+		const authPage = router.pathname === '/account/join';
 		let title = '';
 		let desc = '';
 
@@ -60,11 +60,6 @@ const withLayoutBasic = (Component: any) => {
 				title = 'Support';
 				desc = 'We are glad to see you again!';
 				break;
-			case '/account/join':
-				title = 'Login/Signup';
-				desc = 'Authentication Process';
-
-				break;
 			case '/member':
 				title = 'Member Page';
 				desc = 'Connect with the gaming community';
@@ -90,27 +85,35 @@ const withLayoutBasic = (Component: any) => {
 					<title>Gamenix365</title>
 					<meta name={'title'} content={`Gamenix365`} />
 				</Head>
-				<Stack id={device === 'mobile' ? 'mobile-wrap' : 'pc-wrap'} className={'public-layout basic-layout'}>
+				<Stack
+					id={device === 'mobile' ? 'mobile-wrap' : 'pc-wrap'}
+					className={`public-layout basic-layout${authPage ? ' auth-layout' : ''}`}
+				>
 					<Stack id={'top'}>
 						<Top />
 					</Stack>
 
-					<Stack className={`header-basic ${authHeader && 'auth'}`}>
-						<Stack className={'container'}>
-							<strong>{t(title)}</strong>
-							<span>{t(desc)}</span>
+					{!authPage && (
+						<Stack className="header-basic">
+							<Stack className={'container'}>
+								<strong>{t(title)}</strong>
+								<span>{t(desc)}</span>
+							</Stack>
 						</Stack>
-					</Stack>
+					)}
 
 					<Stack id={'main'}>
 						<Component {...props} />
 					</Stack>
 
-					<ShoppingAssistant />
-
-					<Stack id={'footer'}>
-						<Footer />
-					</Stack>
+					{!authPage && (
+						<>
+							<ShoppingAssistant />
+							<Stack id={'footer'}>
+								<Footer />
+							</Stack>
+						</>
+					)}
 				</Stack>
 			</>
 		);

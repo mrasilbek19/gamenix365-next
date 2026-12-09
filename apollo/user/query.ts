@@ -807,6 +807,7 @@ export const GET_AUTHENTICATION_OPTIONS = gql`
 		authenticationOptions {
 			googleEnabled
 			passwordRecoveryEnabled
+			registrationEnabled
 			termsUrl
 			privacyUrl
 		}
