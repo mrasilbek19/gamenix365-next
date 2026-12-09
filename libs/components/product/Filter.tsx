@@ -21,7 +21,8 @@ import FilterListRoundedIcon from '@mui/icons-material/FilterListRounded';
 import { useTranslation } from 'next-i18next';
 import { ProductType } from '../../enums/product.enum';
 import { mobileQuery } from '../../hooks/useDeviceDetect';
-import { maximumPriceInput, setProductPriceBound } from '../../productPrices';
+import { setProductPriceBound } from '../../productPrices';
+import ProductPriceInput from './ProductPriceInput';
 
 interface FilterType {
 	searchFilter: ProductsInquiry;
@@ -123,8 +124,7 @@ const Filter = (props: FilterType) => {
 						{ scroll: false },
 					);
 				}
-			} catch (err: any) {
-			}
+			} catch (err: any) {}
 		},
 		[searchFilter, mobile, filtersOpen, draft],
 	);
@@ -167,7 +167,7 @@ const Filter = (props: FilterType) => {
 	const productPriceHandler = useCallback(
 		async (value: string, type: 'start' | 'end') => {
 			if (mobile && updateUrl && filtersOpen) {
-				setDraft(setProductPriceBound(draft, type, value));
+				setDraft((current) => setProductPriceBound(current, type, value));
 				return;
 			}
 			const inputObj = setProductPriceBound(searchFilter, type, value);
@@ -182,7 +182,7 @@ const Filter = (props: FilterType) => {
 				},
 			);
 		},
-		[searchFilter, setSearchFilter, updateUrl, router, mobile, filtersOpen, draft],
+		[searchFilter, setSearchFilter, updateUrl, router, mobile, filtersOpen],
 	);
 
 	const refreshHandler = async () => {
@@ -201,8 +201,7 @@ const Filter = (props: FilterType) => {
 				`/product?input=${JSON.stringify(initialInput)}`,
 				{ scroll: false },
 			);
-		} catch (err: any) {
-		}
+		} catch (err: any) {}
 	};
 
 	const filterOptions = (
@@ -218,29 +217,20 @@ const Filter = (props: FilterType) => {
 			<Stack className={'find-your-home'}>
 				<Typography className={'title'}>{t('Price Range')}</Typography>
 				<Stack className="square-year-input">
-					<input
-						type="number"
+					<ProductPriceInput
 						placeholder={t('₩ min')}
-						min={0}
 						aria-label={t('₩ min')}
-						value={options?.search?.pricesRange?.start ?? 0}
-						onChange={(e: any) => {
-							if (e.target.value >= 0) {
-								productPriceHandler(e.target.value, 'start');
-							}
-						}}
+						max={options.search.pricesRange?.end}
+						value={options.search.pricesRange?.start}
+						onValueChange={(value) => void productPriceHandler(value, 'start')}
 					/>
 					<div className="central-divider"></div>
-					<input
-						type="number"
+					<ProductPriceInput
 						placeholder={t('₩ max')}
 						aria-label={t('₩ max')}
-						value={maximumPriceInput(options)}
-						onChange={(e: any) => {
-							if (e.target.value >= 0) {
-								productPriceHandler(e.target.value, 'end');
-							}
-						}}
+						min={options.search.pricesRange?.start}
+						value={options.search.pricesRange?.end}
+						onValueChange={(value) => void productPriceHandler(value, 'end')}
 					/>
 				</Stack>
 			</Stack>

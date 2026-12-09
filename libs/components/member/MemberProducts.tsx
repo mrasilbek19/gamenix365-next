@@ -11,6 +11,7 @@ import { GET_PRODUCTS } from '../../../apollo/user/query';
 import ProductCategories from '../product/ProductCategories';
 import useProductBrowse from '../../hooks/useProductBrowse';
 import { selectProductTypes } from '../../productCategories';
+import { productQueryInput } from '../../productPrices';
 
 const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 	const { t } = useTranslation('common');
@@ -31,7 +32,7 @@ const MyProducts: NextPage = ({ initialInput, ...props }: any) => {
 		refetch: getProductsRefetch,
 	} = useQuery(GET_PRODUCTS, {
 		fetchPolicy: 'network-only',
-		variables: { input: searchFilter },
+		variables: { input: productQueryInput(searchFilter) },
 		skip: !searchFilter?.search?.memberId,
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: any) => {

@@ -1,5 +1,11 @@
 # Completed tasks and evidence ledger
 
+## Numeric input editing — 2026-12-09
+
+Homepage and catalog price filters, shop product price and stock, and shop and admin event capacity accept empty draft values and remove redundant leading zeros. A blank price bound stays separate from an entered zero. Catalog requests supply the two numeric GraphQL endpoints only when a price bound is set. Product and event forms retain their numeric validation and submit numbers. Identifier fields and quantity steppers continue to use their existing controls.
+
+TypeScript, the production build, and Docker Compose configuration validation passed on Node.js 20.10.0. Desktop and mobile Chrome checks against isolated GraphQL fixtures covered clearing, typing, replacement, clipboard paste, range application, and numeric product and event submission.
+
 ## Account registration enabled — 2026-12-08
 
 The signup form reads `registrationEnabled` from GraphQL. The local API sets `AUTH_ALLOW_REGISTRATION_WITHOUT_POLICIES=true` while the storefront has no published policies. Complete HTTPS policy settings still require consent and incomplete settings pause registration. The API and storefront containers were recreated on Node.js 20.10.0.

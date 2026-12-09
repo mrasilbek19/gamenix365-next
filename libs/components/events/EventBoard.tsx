@@ -39,8 +39,11 @@ import CalendarTodayOutlinedIcon from '@mui/icons-material/CalendarTodayOutlined
 import PeopleOutlineRoundedIcon from '@mui/icons-material/PeopleOutlineRounded';
 import EmojiEventsOutlinedIcon from '@mui/icons-material/EmojiEventsOutlined';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import { normalizeNumericInput, parseNumericInput } from '../../numericInput';
 
-const initialValues: EventInput = {
+type EventForm = Omit<EventInput, 'eventMaxParticipants'> & { eventMaxParticipants: string };
+
+const initialValues: EventForm = {
 	eventTitle: '',
 	eventDesc: '',
 	eventGame: '',
@@ -51,7 +54,7 @@ const initialValues: EventInput = {
 	eventDate: '',
 	eventStart: '',
 	eventEnd: '',
-	eventMaxParticipants: 1,
+	eventMaxParticipants: '1',
 };
 
 const EventBoard = ({
@@ -70,7 +73,7 @@ const EventBoard = ({
 	const [message, setMessage] = useState('');
 	const [includeDeleted, setIncludeDeleted] = useState(false);
 	const [participantsEvent, setParticipantsEvent] = useState<GamingEvent | null>(null);
-	const [form, setForm] = useState<EventInput>(initialValues);
+	const [form, setForm] = useState<EventForm>(initialValues);
 	const [editing, setEditing] = useState<GamingEvent | null>(null);
 	const [showForm, setShowForm] = useState(false);
 	const [uploading, setUploading] = useState(false);
@@ -120,7 +123,7 @@ const EventBoard = ({
 	const editEventHandler = (event: GamingEvent) => {
 		const values = { ...initialValues };
 		for (const key of Object.keys(values) as (keyof EventInput)[]) {
-			Object.assign(values, { [key]: event[key] });
+			Object.assign(values, { [key]: key === 'eventMaxParticipants' ? String(event[key]) : event[key] });
 		}
 		setForm(values);
 		setEditing(event);
@@ -141,11 +144,13 @@ const EventBoard = ({
 			const start = new Date(form.eventStart);
 			if (start >= new Date(form.eventEnd)) throw new Error('Start must be before end.');
 			if (requireFutureStart && start.getTime() <= Date.now()) throw new Error('Start must be in the future.');
+			const eventMaxParticipants = parseNumericInput(form.eventMaxParticipants);
 			const input: Partial<EventInput> = {
 				...form,
 				eventDate: new Date(form.eventDate).toISOString(),
 				eventStart: start.toISOString(),
 				eventEnd: new Date(form.eventEnd).toISOString(),
+				eventMaxParticipants,
 			};
 			if (editing) {
 				if (start.getTime() === new Date(editing.eventStart).getTime()) delete input.eventStart;
@@ -352,9 +357,10 @@ const EventBoard = ({
 						required
 						type="number"
 						label={t('Maximum participants')}
-						inputProps={{ min: 1, step: 1 }}
+						placeholder={t('Maximum participants')}
+						inputProps={{ min: 1, max: 2147483647, step: 1, inputMode: 'numeric' }}
 						value={form.eventMaxParticipants}
-						onChange={(e) => setForm({ ...form, eventMaxParticipants: Number(e.target.value) })}
+						onChange={(e) => setForm({ ...form, eventMaxParticipants: normalizeNumericInput(e.target.value) })}
 					/>
 					<Button component="label" disabled={busy}>
 						{uploading ? t('Uploading...') : t('Upload event image')}

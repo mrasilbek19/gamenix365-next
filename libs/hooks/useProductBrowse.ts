@@ -100,17 +100,17 @@ export function readProductUrl(query: ParsedUrlQuery, initial: ProductsInquiry) 
 			: query.direction === Direction.ASC
 			? Direction.ASC
 			: Direction.DESC;
-	const numberValue = (key: string, fallback: number) => {
+	const numberValue = (key: string, fallback?: number) => {
 		const raw = valueOf(query[key]);
 		const number = Number(raw);
 		return raw && Number.isInteger(number) && number >= 0 && number <= MAX_PRODUCT_FILTER_PRICE ? number : fallback;
 	};
 	const pricesRange = {
-		start: numberValue('minPrice', initial.search.pricesRange?.start ?? 0),
-		end: numberValue('maxPrice', initial.search.pricesRange?.end ?? MAX_PRODUCT_FILTER_PRICE),
+		start: numberValue('minPrice', initial.search.pricesRange?.start),
+		end: numberValue('maxPrice', initial.search.pricesRange?.end),
 	};
 	const selectedPrices =
-		pricesRange.start <= pricesRange.end
+		(pricesRange.start ?? 0) <= (pricesRange.end ?? MAX_PRODUCT_FILTER_PRICE)
 			? productPriceRange(pricesRange.start, pricesRange.end)
 			: initial.search.pricesRange;
 	const shop = valueOf(query.shop);
@@ -154,9 +154,12 @@ export function productUrlQuery(
 	else if (input.sort && input.sort !== 'createdAt') result.sort = input.sort;
 	if (input.sort !== 'productPrice' && input.direction === Direction.ASC) result.direction = Direction.ASC;
 	if (input.search.pricesRange) {
-		if (input.search.pricesRange.start !== (initial.search.pricesRange?.start ?? 0))
+		if (
+			input.search.pricesRange.start !== undefined &&
+			input.search.pricesRange.start !== initial.search.pricesRange?.start
+		)
 			result.minPrice = String(input.search.pricesRange.start);
-		if (input.search.pricesRange.end !== (initial.search.pricesRange?.end ?? MAX_PRODUCT_FILTER_PRICE))
+		if (input.search.pricesRange.end !== undefined && input.search.pricesRange.end !== initial.search.pricesRange?.end)
 			result.maxPrice = String(input.search.pricesRange.end);
 	}
 	if (input.search.memberId) result.shop = input.search.memberId;

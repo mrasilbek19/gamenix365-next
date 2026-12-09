@@ -13,12 +13,24 @@ import { userVar } from '../../../apollo/store';
 import { CREATE_PRODUCT, UPDATE_PRODUCT } from '../../../apollo/user/mutation';
 import { GET_SHOP_PRODUCTS } from '../../../apollo/user/query';
 import { PRODUCT_GROUPS, PRODUCT_TYPE_LABELS, getProductGroup } from '../../productCategories';
+import { normalizeNumericInput, parseNumericInput } from '../../numericInput';
+
+type ProductForm = Omit<ProductInput, 'productPrice' | 'productLeftCount'> & {
+	productPrice: string;
+	productLeftCount: string;
+};
+
+const productForm = (initialValues: ProductInput): ProductForm => ({
+	...initialValues,
+	productPrice: initialValues.productPrice === 0 ? '' : String(initialValues.productPrice),
+	productLeftCount: initialValues.productLeftCount === 0 ? '' : String(initialValues.productLeftCount),
+});
 
 const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 	const { t } = useTranslation('common');
 	const router = useRouter();
 	const inputRef = useRef<HTMLInputElement>(null);
-	const [insertProductData, setInsertProductData] = useState<ProductInput>(initialValues);
+	const [insertProductData, setInsertProductData] = useState(() => productForm(initialValues));
 	const productGroup = getProductGroup([insertProductData.productType]) ?? PRODUCT_GROUPS[0];
 	const productTypes = productGroup.types;
 	const [uploading, setUploading] = useState(false);
@@ -55,15 +67,15 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 	/** LIFECYCLES **/
 	useEffect(() => {
 		if (!router.query.productId) {
-			setInsertProductData(initialValues);
+			setInsertProductData(productForm(initialValues));
 			return;
 		}
 		if (!product) return;
 		setInsertProductData({
 			productName: product.productName,
-			productPrice: product.currency === 'KRW' ? product.productPrice : 0,
+			productPrice: product.currency === 'KRW' ? String(product.productPrice) : '',
 			productType: product.productType,
-			productLeftCount: product.productLeftCount,
+			productLeftCount: String(product.productLeftCount),
 			productDesc: product.productDesc ?? '',
 			productImages: product.productImages,
 		});
@@ -89,6 +101,9 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 		}
 	}
 
+	const productPrice = parseNumericInput(insertProductData.productPrice);
+	const productLeftCount = parseNumericInput(insertProductData.productLeftCount);
+
 	const doDisabledCheck = () => {
 		return (
 			(!!router.query.productId && product?.currency !== 'KRW') ||
@@ -99,11 +114,11 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 			insertProductData.productName.trim().length < 3 ||
 			insertProductData.productName.trim().length > 100 ||
 			!Object.values(ProductType).includes(insertProductData.productType) ||
-			!Number.isSafeInteger(insertProductData.productPrice) ||
-			insertProductData.productPrice < 0 ||
-			!Number.isInteger(insertProductData.productLeftCount) ||
-			insertProductData.productLeftCount < 0 ||
-			insertProductData.productLeftCount > 2147483647 ||
+			!Number.isSafeInteger(productPrice) ||
+			productPrice < 0 ||
+			!Number.isInteger(productLeftCount) ||
+			productLeftCount < 0 ||
+			productLeftCount > 2147483647 ||
 			(!!insertProductData.productDesc &&
 				(insertProductData.productDesc.length < 5 || insertProductData.productDesc.length > 500)) ||
 			insertProductData.productImages.length === 0 ||
@@ -119,8 +134,8 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 			const input: ProductInput = {
 				productName: insertProductData.productName.trim(),
 				productType: insertProductData.productType,
-				productPrice: insertProductData.productPrice,
-				productLeftCount: insertProductData.productLeftCount,
+				productPrice,
+				productLeftCount,
 				productImages: insertProductData.productImages,
 				productDesc: insertProductData.productDesc || undefined,
 			};
@@ -186,13 +201,14 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 								<Typography className="title">{t('Price (KRW)')}</Typography>
 								<input
 									type="number"
+									inputMode="numeric"
 									min={0}
 									step={1}
 									className="description-input"
 									placeholder={t('Price (KRW)')}
 									value={insertProductData.productPrice}
 									onChange={({ target: { value } }) =>
-										setInsertProductData({ ...insertProductData, productPrice: Number(value) })
+										setInsertProductData({ ...insertProductData, productPrice: normalizeNumericInput(value) })
 									}
 								/>
 							</Stack>
@@ -244,12 +260,15 @@ const AddProduct = ({ initialValues }: { initialValues: ProductInput }) => {
 							<Typography className="title">{t('ProductLeftCount')}</Typography>
 							<input
 								type="number"
+								inputMode="numeric"
 								min={0}
 								step={1}
 								className="description-input"
+								placeholder={t('ProductLeftCount')}
+								max={2147483647}
 								value={insertProductData.productLeftCount}
 								onChange={({ target: { value } }) =>
-									setInsertProductData({ ...insertProductData, productLeftCount: Number(value) })
+									setInsertProductData({ ...insertProductData, productLeftCount: normalizeNumericInput(value) })
 								}
 							/>
 						</Stack>

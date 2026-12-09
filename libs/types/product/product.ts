@@ -50,7 +50,7 @@ export interface ProductsInquiry {
 	search: {
 		memberId?: string;
 		typeList?: ProductType[];
-		pricesRange?: { start: number; end: number };
+		pricesRange?: { start?: number; end?: number };
 		periodsRange?: { start: string; end: string };
 		text?: string;
 	};

@@ -24,6 +24,7 @@ import { T } from '../../libs/types/common';
 import ProductCategories from '../../libs/components/product/ProductCategories';
 import useProductBrowse from '../../libs/hooks/useProductBrowse';
 import { selectProductTypes } from '../../libs/productCategories';
+import { productQueryInput } from '../../libs/productPrices';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -66,7 +67,7 @@ const ShopDetail: NextPage = ({ initialInput, ...props }: any) => {
 		refetch: getProductsRefetch,
 	} = useQuery(GET_PRODUCTS, {
 		fetchPolicy: 'network-only',
-		variables: { input: searchFilter },
+		variables: { input: productQueryInput(searchFilter) },
 		skip: !shopId || !searchFilter.search.memberId,
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
@@ -83,7 +84,7 @@ const ShopDetail: NextPage = ({ initialInput, ...props }: any) => {
 
 	useEffect(() => {
 		if (searchFilter.search.memberId) {
-			getProductsRefetch({ input: searchFilter }).then();
+			getProductsRefetch({ input: productQueryInput(searchFilter) }).then();
 		}
 	}, [searchFilter]);
 
@@ -103,7 +104,7 @@ const ShopDetail: NextPage = ({ initialInput, ...props }: any) => {
 				},
 			});
 
-			await getProductsRefetch({ input: searchFilter });
+			await getProductsRefetch({ input: productQueryInput(searchFilter) });
 			await sweetTopSmallSuccessAlert('success', 800);
 		} catch (err: any) {
 			sweetMixinErrorAlert(err.message).then();

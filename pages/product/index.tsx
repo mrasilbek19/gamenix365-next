@@ -18,6 +18,7 @@ import { GET_PRODUCTS } from '../../apollo/user/query';
 import { T } from '../../libs/types/common';
 import { LIKE_TARGET_PRODUCT } from '../../apollo/user/mutation';
 import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../libs/sweetAlert';
+import { productQueryInput } from '../../libs/productPrices';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -45,7 +46,7 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 		refetch: getProductsRefetch,
 	} = useQuery(GET_PRODUCTS, {
 		fetchPolicy: 'network-only',
-		variables: { input: searchFilter },
+		variables: { input: productQueryInput(searchFilter) },
 		notifyOnNetworkStatusChange: true,
 	});
 
@@ -112,7 +113,7 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 			await likeTargetProduct({
 				variables: { input: id },
 			});
-			await getProductsRefetch({ input: searchFilter });
+			await getProductsRefetch({ input: productQueryInput(searchFilter) });
 
 			await sweetTopSmallSuccessAlert('success', 800);
 		} catch (err: any) {
