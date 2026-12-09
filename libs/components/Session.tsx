@@ -112,9 +112,13 @@ export default function Session() {
 		const connect = () => {
 			const socketUrl = process.env.REACT_APP_API_WS;
 			if (!socketUrl) return;
-			const url = new URL(socketUrl);
-			if (window.location.protocol === 'https:' && url.protocol !== 'wss:') return;
-			socket = new WebSocket(url);
+			try {
+				const url = new URL(socketUrl);
+				if (window.location.protocol === 'https:' && url.protocol !== 'wss:') return;
+				socket = new WebSocket(url);
+			} catch {
+				return;
+			}
 			socket.addEventListener('open', () => {
 				if (token) socket.send(JSON.stringify({ event: 'authenticate', data: token }));
 			});

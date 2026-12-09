@@ -1,5 +1,11 @@
 # Completed tasks and evidence ledger
 
+## Deployment and authentication simplification — 2026-12-09
+
+The storefront builds from `REACT_APP_API_URL` and derives the GraphQL and WebSocket addresses unless explicit overrides are set. The API uses one exact origin list while keeping public authentication on HTTPS. Private testing uses the existing development or test environment and its own database. The API keeps its rotating HttpOnly refresh cookie and authenticates sockets with the first message.
+
+Production builds and startup passed for the API, batch and storefront on Node.js 20.10.0. A second storefront build embedded the VPS's public HTTP and WS endpoints. Disposable-database checks covered catalog loading, Shopper and Shop authentication, logout, reload, access expiry, refresh rotation, authenticated GraphQL and WebSocket origin and session checks. The existing VPS answered a read-only catalog request. No deployment was made.
+
 ## VPS authentication configuration and compact sign-in layout — 2026-12-09
 
 Reproduced a forbidden login request from an origin outside the API allowlist. The API now uses the same allowlist for HTTP CORS and authentication. Storefront builds validate public endpoints and the VPS deploy script recreates the container after configuration changes. The backend deployment guide records the exact HTTPS origin, JWT, registration, cookie, and Docker proxy configuration.
